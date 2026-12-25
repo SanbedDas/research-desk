@@ -1,0 +1,53 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{cite}
+
+\begin{document}
+
+\title{Your title}
+\author{First~Author,~\IEEEmembership{Member,~IEEE,}
+        and~Second~Author
+\thanks{F. Author and S. Author are with the Department, Institution, City, Country (e-mail: first.author@example.org).}}
+
+\maketitle
+
+\begin{abstract}
+One paragraph: the question, what you did, what you found, and why it matters.
+\end{abstract}
+
+\begin{IEEEkeywords}
+keyword one, keyword two, keyword three
+\end{IEEEkeywords}
+
+\section{Introduction}
+State the question and why it matters. Stripes and spots can form when two substances react and diffuse~\cite{turing1952},
+provided one activates nearby and the other inhibits far away~\cite{gierer1972}.
+
+\section{Model}
+\begin{equation}
+  \partial_t \rho + \nabla\cdot\mathbf{J} = 0 .
+  \label{eq:continuity}
+\end{equation}
+Equation~(\ref{eq:continuity}) expresses conservation of mass.
+
+\section{Results}
+\begin{figure}[t]
+  \centering
+  % Replace the box with \includegraphics[width=\columnwidth]{figures/your-figure}
+  \fbox{\parbox[c][3.2cm][c]{0.9\columnwidth}{\centering Figure goes here}}
+  \caption{Describe what the figure shows and what the reader should notice.}
+  \label{fig:example}
+\end{figure}
+Figure~\ref{fig:example} shows the main result.
+
+\section{Discussion}
+What the results mean, their limits, and what comes next.
+
+\section*{Acknowledgment}
+Funding and thanks.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

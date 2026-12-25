@@ -1,0 +1,8 @@
+{
+  "name": "The Journal of Physical Chemistry B",
+  "category": "Chemistry: ACS",
+  "description": "achemso, the ACS class, set for The Journal of Physical Chemistry B (journal=jpcbfk). Change the journal code to switch to any other ACS journal.",
+  "main": "main.tex",
+  "order": 31,
+  "package": "achemso"
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Langmuir",
+  "category": "Chemistry: ACS",
+  "description": "achemso, the ACS class, set for Langmuir (journal=langd5). Change the journal code to switch to any other ACS journal.",
+  "main": "main.tex",
+  "order": 32,
+  "package": "achemso"
+}

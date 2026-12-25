@@ -1,0 +1,9 @@
+{
+  "name": "Quantum",
+  "category": "Physics: other",
+  "description": "quantumarticle, the class of the open-access journal Quantum. Quantum papers go through arXiv, so the class expects pdfLaTeX.",
+  "main": "main.tex",
+  "order": 20,
+  "package": "quantumarticle",
+  "engine": "pdflatex"
+}

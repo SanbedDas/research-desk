@@ -1,0 +1,8 @@
+{
+  "name": "IEEE journal",
+  "category": "Engineering & computing",
+  "description": "IEEEtran in journal mode.",
+  "main": "main.tex",
+  "order": 60,
+  "package": "ieeetran"
+}

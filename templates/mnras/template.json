@@ -1,0 +1,8 @@
+{
+  "name": "Monthly Notices of the RAS",
+  "category": "Astronomy",
+  "description": "mnras, the MNRAS class.",
+  "main": "main.tex",
+  "order": 71,
+  "package": "mnras"
+}

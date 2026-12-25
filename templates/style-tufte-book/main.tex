@@ -1,0 +1,89 @@
+\documentclass[a4paper,justified,openany,nols]{tufte-book}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{tikz}
+\colorlet{ACC}{orange!70!black}
+\colorlet{FIGC}{black}
+\newenvironment{keyresult}{\begin{quote}\itshape}{\end{quote}}
+\hypersetup{colorlinks=true,allcolors=ACC!80!black}
+\newcommand{\aside}[1]{\sidenote{#1}}
+
+\title{Chance and the resistant cell}
+\author{Your Name}
+\publisher{Department, Institution}
+\begin{document}
+\frontmatter
+\maketitle
+\tableofcontents
+\mainmatter
+\chapter{Introduction}
+\label{sec:intro}
+When a virus is added to a dish of bacteria, almost all of them die and a few survive. Luria and Delbr\"uck asked
+when those few became resistant, and answered by counting survivors in many small cultures
+\citep{luria1943}.\aside{The idea is said to have come to Luria while he watched a slot machine.} Joshua and Esther
+Lederberg later showed the same thing directly, by stamping copies of a plate \citep{lederberg1952}.
+
+\section{The question}
+If the virus caused resistance, every culture would have about the same number of survivors. If mutations arise by
+chance beforehand, an early one leaves a large family, and a few cultures have very many.
+
+\begin{keyresult}
+The number of survivors varies far more between cultures than chance alone allows: the mutations came first.
+\end{keyresult}
+
+\chapter{Model}
+\label{sec:model}
+The number of cells $N$ grows, and each new cell mutates with a small probability $\mu$,
+\begin{equation}
+  \frac{dN}{dt} = \lambda N, \qquad m = \mu N,
+  \label{eq:model}
+\end{equation}
+where $m$ is the expected number of mutations in a culture. The fraction of cultures with no survivors is then
+\begin{equation}
+  P_0 = e^{-m},
+\end{equation}
+which gives the mutation rate from a simple count. Equation~\eqref{eq:model} is used with the values of
+Table~\ref{tab:values}.
+
+\begin{figure}[htb]
+  \centering
+  \begin{tikzpicture}
+    \foreach \x in {0,...,7} \fill[FIGC!35] (\x*0.6,0) circle (0.13);
+    \foreach \x in {0,...,3} { \fill[FIGC!35] (\x*1.2+0.3,0.7) circle (0.13); \draw[FIGC!50] (\x*1.2+0.3,0.57) -- (\x*1.2,0.13) (\x*1.2+0.3,0.57) -- (\x*1.2+0.6,0.13); }
+    \foreach \x in {0,1} { \fill[FIGC!35] (\x*2.4+0.9,1.4) circle (0.13); \draw[FIGC!50] (\x*2.4+0.9,1.27) -- (\x*2.4+0.3,0.83) (\x*2.4+0.9,1.27) -- (\x*2.4+1.5,0.83); }
+    \fill[FIGC!35] (2.1,2.1) circle (0.13); \draw[FIGC!50] (2.1,1.97) -- (0.9,1.53) (2.1,1.97) -- (3.3,1.53);
+    \fill[ACC] (3.3,1.4) circle (0.15); \foreach \x in {2.7,3.9} \fill[ACC] (\x,0.7) circle (0.15); \foreach \x in {2.4,3.0,3.6,4.2} \fill[ACC] (\x,0) circle (0.15);
+  \end{tikzpicture}
+  \caption{An early mutation (coloured) is passed to all descendants, so one culture ends with many resistant cells.}
+  \label{fig:main}
+\end{figure}
+
+\chapter{Results}
+Figure~\ref{fig:main} shows why the counts vary so much. A mutation in the last division leaves one or two
+resistant cells; the same mutation a few divisions earlier leaves a crowd.
+
+\begin{table}[htb]
+  \centering
+  \caption{A worked example (illustrative).}
+  \label{tab:values}
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Quantity & Value & Unit \\
+    \midrule
+    Cultures & 20 & -- \\
+    Cultures without survivors & 11 & -- \\
+    Mutations per culture $m$ & 0.6 & -- \\
+    Cells per culture $N$ & $10^8$ & -- \\
+    Mutation rate $\mu$ & $6\times10^{-9}$ & per cell \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\chapter{Discussion}
+The same reasoning applies to antibiotics: resistant cells are usually there before the drug is. The next step is to
+understand how mutation and selection act \emph{together} in a patient.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

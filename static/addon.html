@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add-on · Research Desk</title>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+/* An add-on's page (addons.py): its own local server, shown in a frame inside the desk window. */
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;gap:10px;padding:12px}
+header{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 16px;border-radius:18px;flex-wrap:wrap}
+header h1{font:600 20px/1 var(--serif);margin:0;display:flex;align-items:center;gap:10px}
+#frame{flex:1;width:100%;border:0;border-radius:18px;background:transparent}
+#off{margin:auto;max-width:480px;text-align:center;padding:28px;border-radius:20px}
+</style>
+</head>
+<body>
+<header class="glass">
+  <h1><span class="logo"></span><span id="name">Add-on</span></h1>
+  <span class="meta" id="desc"></span>
+  <span class="grow"></span>
+  <a class="btn" id="ext" target="_blank" title="Open it in its own browser tab">Open separately ↗</a>
+  <a class="navl" href="/desk">Desk</a><a class="navl" href="/library">Library</a><a class="navl" href="/talks">Talks</a><a class="navl" href="/feynman">Chat</a><a class="navl" href="/write">Write</a><a class="navl" href="/help" title="How to use Research Desk">Guide</a>
+</header>
+<iframe id="frame" hidden></iframe>
+<div id="off" class="glass" hidden><b id="offT"></b>
+  <p class="meta" id="offM"></p>
+  <button class="btn" onclick="location.reload()">Reload</button> <a class="btn" href="/settings#addons">Add-ons settings</a></div>
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>
+(async()=>{const A=(await (await fetch('/api/addons')).json()).addons||[];
+  const a=A.find(x=>x.nav.path===location.pathname);const $=id=>document.getElementById(id);
+  if(!a){$('offT').textContent='This add-on is not installed';$('off').hidden=false;return;}
+  document.title=a.name+' · Research Desk';$('name').textContent=a.nav.label;$('desc').textContent=a.description;$('ext').href=a.url;$('frame').title=a.name;
+  const show=()=>{$('frame').src=a.url.replace(/\/$/,'')+'/'+location.search+location.hash;$('frame').hidden=false;};
+  if(a.status==='running'||a.status==='outside')return show();
+  if(a.status==='off'){$('offT').textContent=a.name+' is turned off';$('offM').textContent='Turn it on in Settings → Add-ons.';$('off').hidden=false;return;}
+  $('offT').textContent=a.name+' is starting…';$('offM').textContent='This takes a few seconds.';$('off').hidden=false;
+  for(let i=0;i<15;i++){await new Promise(r=>setTimeout(r,1000));
+    const b=((await (await fetch('/api/addons')).json()).addons||[]).find(x=>x.id===a.id);
+    if(b&&(b.status==='running'||b.status==='outside')){$('off').hidden=true;return show();}}
+  $('offT').textContent=a.name+' did not start';$('offM').textContent='Its log is in Settings → Add-ons.';})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "Slides: Metropolis",
+  "category": "Talks & posters",
+  "description": "Beamer with the clean Metropolis theme, 16:9.",
+  "main": "main.tex",
+  "order": 101,
+  "package": "beamertheme-metropolis"
+}

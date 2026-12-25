@@ -1,0 +1,10 @@
+{
+  "name": "LaTeX tricks gallery",
+  "category": "Styles \u00b7 Showcase",
+  "description": "A catalogue of 30 unusual packages with code and result side by side: page colours, backgrounds, drop caps, ornaments, icons, boxes, diagrams, circuits, molecules, ducks. Copy what you like.",
+  "main": "main.tex",
+  "order": 0,
+  "package": "30 packages (lettrine, pgfornament, tcolorbox, awesomebox, smartdiagram, forest, circuitikz, chemfig, nicematrix, tikzducks\u2026)",
+  "fonts": "Palatino",
+  "style": true
+}

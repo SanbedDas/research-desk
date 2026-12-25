@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[charter]{mathdesign}
+\usepackage{XCharter}
+\usepackage{microtype}
+\usepackage{xcolor}
+\colorlet{ACC}{red!55!black}
+\colorlet{FIGC}{black}
+\usepackage{titlesec}
+\titleformat{\section}{\bfseries\large}{\color{ACC}\thesection}{0.8em}{}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{keyresult}{enhanced, breakable, colback=ACC!6, colframe=ACC!70!black, boxrule=0pt, leftrule=2.5pt,
+  sharp corners, left=10pt, right=8pt, top=6pt, bottom=6pt, fontupper=\itshape}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage[colorlinks=true,allcolors=ACC!80!black]{hyperref}
+\usepackage{cleveref}
+\newcommand{\aside}[1]{\footnote{#1}}
+
+\title{A clock made of three genes}
+\author{Your Name\\[2pt]\small Department, Institution}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Three genes that switch one another off in a ring can keep time inside a bacterium. We describe how the ring
+oscillates, and what sets its period.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+Cells keep time with genes that control one another. Elowitz and Leibler built such a clock from scratch: three
+repressors in \emph{Escherichia coli}, each switching off the next \citep{elowitz2000}.\aside{They called it the
+\emph{repressilator}.} In the same issue of the journal, Gardner, Cantor and Collins used two repressors to build a
+switch with a memory \citep{gardner2000}.
+
+\subsection{The question}
+Why does a ring of three genes oscillate when a pair settles down? The answer lies in the odd number: each gene
+ends up, after one turn of the ring, working against itself, and does so with a delay.
+
+\begin{keyresult}
+A ring of repressors can oscillate when their number is odd and their messages and proteins decay at similar rates.
+\end{keyresult}
+
+\section{Model}
+\label{sec:model}
+In scaled units, the messenger RNA $m_i$ of each gene is held down by the protein $p_j$ of the gene before it,
+\begin{equation}
+  \frac{dm_i}{dt} = -m_i + \frac{\alpha}{1+p_j^{\,n}} + \alpha_0,
+  \label{eq:model}
+\end{equation}
+and each protein follows its own message,
+\begin{equation}
+  \frac{dp_i}{dt} = -\beta\,(p_i - m_i),
+\end{equation}
+where $\beta$ compares the decay of protein and message. Equation~\eqref{eq:model} is solved with the values of
+Table~\ref{tab:values}.
+
+\begin{figure}[htb]
+  \centering
+  \begin{tikzpicture}
+    \foreach \a/\n in {90/A,-30/B,210/C} \node[circle, draw=ACC, very thick, text=FIGC, minimum size=8mm] (\n) at (\a:1.3) {\n};
+    \draw[FIGC!70, thick, -|, shorten >=3pt, shorten <=2pt] (A) to[bend left=20] (B);
+    \draw[FIGC!70, thick, -|, shorten >=3pt, shorten <=2pt] (B) to[bend left=20] (C);
+    \draw[FIGC!70, thick, -|, shorten >=3pt, shorten <=2pt] (C) to[bend left=20] (A);
+  \end{tikzpicture}
+  \caption{Three genes in a ring: each one switches off the next (blunt arrows).}
+  \label{fig:main}
+\end{figure}
+
+\section{Results}
+Figure~\ref{fig:main} shows the circuit. The three proteins rise and fall in turn, one third of a period apart.
+In the experiment a full turn took longer than a cell division, so the state of the clock was passed on to daughter cells.
+
+\begin{table}[htb]
+  \centering
+  \caption{Values used in the original model.}
+  \label{tab:values}
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Quantity & Value & Unit \\
+    \midrule
+    Protein half-life & 10 & \si{\minute} \\
+    mRNA half-life & 2 & \si{\minute} \\
+    Proteins per message & 20 & -- \\
+    Hill coefficient $n$ & 2 & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Discussion}
+Natural clocks add more feedback, which keeps them steady when conditions change. The next step is to understand
+how noisy cells can keep time \emph{together}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

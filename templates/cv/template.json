@@ -1,0 +1,8 @@
+{
+  "name": "Academic CV",
+  "category": "Letters & CV",
+  "description": "moderncv, classic style.",
+  "main": "main.tex",
+  "order": 112,
+  "package": "moderncv"
+}

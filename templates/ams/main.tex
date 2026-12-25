@@ -1,0 +1,43 @@
+\documentclass{amsart}
+\usepackage{amssymb}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\begin{document}
+
+\title{Your title}
+\author{First Author}
+\address{Department, Institution, City, Country}
+\email{first.author@example.org}
+
+\begin{abstract}
+One paragraph: the question, what you did, and what you proved.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+Motivation, with references~\cite{hodgkin1952}.
+
+\begin{definition}
+A definition.
+\end{definition}
+
+\begin{theorem}\label{thm:main}
+The main statement.
+\end{theorem}
+
+\begin{proof}
+The argument.
+\end{proof}
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

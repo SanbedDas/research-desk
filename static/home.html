@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Research Desk</title>
+<script src="/appearance.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+/* Home: where the research stands, from the desk's own database. One card per activity; each links to its page. */
+body{display:flex;flex-direction:column;gap:12px;padding:12px;font-size:14px;line-height:1.55;overflow-y:auto}
+header{width:100%;max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:9px 12px 9px 16px;border-radius:var(--r-lg);flex-wrap:wrap;flex:none}
+header h1{font:600 20px/1 var(--serif);margin:0;display:flex;align-items:center;gap:10px}
+.today{font-size:12.5px;color:var(--muted)}
+/* Two columns that stack on their own, so no card waits for a taller neighbour: the work in progress on the left
+   (projects, reading, this week's papers), the short lists on the right (open questions, manuscripts). One column on
+   a narrow window, the open questions then coming right after the projects. */
+main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:16px;align-items:start;width:100%;max-width:1320px;margin:0 auto}
+.colm,.cols{display:flex;flex-direction:column;gap:16px;min-width:0}
+.cols{position:sticky;top:12px}
+@media (max-width:1060px){main{display:flex;flex-direction:column;align-items:stretch}.colm,.cols{display:contents}
+  #cProj{order:1}#cQ{order:2}#cRead{order:3}#cNew{order:4}#cWrite{order:5}}
+.hello{width:100%;max-width:1320px;margin:4px auto 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hello h2{margin:0;font:600 26px/1.25 var(--serif);color:var(--ink)}
+.hello .ed{border:0;background:none;color:var(--faint);cursor:pointer;font-size:12px;padding:2px 6px;border-radius:var(--r-sm)}
+.hello .ed:hover,.hello .ed:focus-visible{color:var(--accent-ink);background:var(--chip-2)}
+.hello input{font:600 22px/1.2 var(--serif);border:1px solid var(--accent);border-radius:var(--r);padding:2px 8px;background:var(--surface);color:var(--ink);outline:none;width:260px}
+.summary{width:100%;max-width:1320px;margin:0 auto;display:flex;gap:6px 22px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.summary a{color:inherit;text-decoration:none}.summary a:hover{color:var(--accent-ink)}
+.summary b{font:600 20px/1 var(--serif);color:var(--ink);margin-right:5px;font-variant-numeric:lining-nums}
+.card{border-radius:var(--r-lg);padding:14px 16px 12px;min-width:0}
+.card h2{font:var(--t-card);margin:0 0 2px;display:flex;align-items:baseline;gap:8px}
+.card h2 .n{font:500 12px var(--sans,inherit);color:var(--faint)}
+.card h2 a.all{margin-left:auto;font:400 12.5px var(--sans,inherit);text-decoration:none;color:var(--muted)}
+.card h2 a.all:hover{color:var(--ink)}
+.card .sub{font-size:12px;color:var(--faint);margin:0 0 8px}
+.it{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-top:1px solid var(--line);border-radius:var(--r)}
+.it:first-of-type{border-top:0}
+.it:hover{background:var(--chip-2)}
+.it .bd{flex:1;min-width:0}
+.it .t{font-weight:500;color:var(--ink);text-decoration:none;display:block;overflow-wrap:anywhere}
+.it a.t:hover{color:var(--accent-ink)}
+.it .m{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.it .why{font-size:12.5px;color:var(--muted);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it .acts{display:flex;gap:4px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.mini.go{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--accent-on);text-decoration:none;font-weight:600}.mini.go:hover{filter:brightness(1.08)}
+.mini{font-size:11.5px;border:1px solid var(--line-2);background:none;color:var(--accent-ink);border-radius:999px;padding:1px 9px;cursor:pointer;white-space:nowrap}
+.mini:hover{border-color:var(--accent);background:var(--chip-2)}
+.chip{display:inline-block;font-size:11px;padding:0 7px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);margin-right:4px;white-space:nowrap}
+.chip.hot{color:var(--accent-ink);border-color:var(--accent)}
+.chip.ok{color:var(--ok);border-color:var(--ok)}
+.dots{letter-spacing:1px;color:var(--accent-ink);font-size:11px}
+/* projects as rows: the project and its question on the left, where it stands on the right */
+.projects{margin-top:4px}
+.proj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:4px 22px;padding:11px 6px;border-top:1px solid var(--line);text-decoration:none;color:inherit;border-radius:var(--r)}
+.proj:first-child{border-top:0}
+.proj:hover{background:var(--chip)}
+.proj .pt{font:600 15.5px/1.3 var(--serif);color:var(--ink)}
+.proj .q{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.proj .st{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.proj .last{font-size:11.5px;color:var(--faint);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:640px){.proj{grid-template-columns:1fr}}
+.empty{color:var(--muted);font-size:13px;padding:6px 6px 4px}
+.empty a{white-space:nowrap}
+/* the cards rise in one after another when the page opens (motion: theme.css) */
+@keyframes rd-in{from{opacity:0;transform:translateY(12px)}}
+:root[data-motion="on"] :is(.hello,.summary):not(:empty){animation:rd-in .45s var(--spring) backwards}
+:root[data-motion="on"] main .card:not(:empty){animation:rd-in .55s var(--spring) backwards}
+:root[data-motion="on"] main #cQ{animation-delay:.05s}:root[data-motion="on"] main #cRead{animation-delay:.09s}
+:root[data-motion="on"] main #cWrite{animation-delay:.13s}:root[data-motion="on"] main :is(#cNew,#cTravel){animation-delay:.17s}
+</style>
+</head>
+<body>
+<header class="glass">
+  <h1><span class="logo"></span>Home</h1>
+  <span class="today" id="today"></span>
+  <span class="grow"></span>
+  <a class="btn" href="/desk" data-keep="1">Feed</a>
+  <a class="btn" href="/research" data-keep="1">Projects</a>
+  <a class="btn" href="/write" data-keep="1">Write</a>
+</header>
+<div class="hello" id="hello"></div>
+<div class="summary" id="sum" aria-label="At a glance"></div>
+<main>
+  <div class="colm">
+    <section class="card glass" id="cProj" aria-labelledby="hProj"></section>
+    <section class="card glass" id="cRead"></section>
+    <section class="card glass" id="cNew" data-disclose="ai search" data-disclose-what="which papers are important, and why" data-disclose-src="your feed (arXiv, bioRxiv and OpenAlex)"></section>
+  </div>
+  <div class="cols">
+    <section class="card glass" id="cQ"></section>
+    <section class="card glass" id="cWrite"></section>
+    <section class="card glass" id="cTravel" hidden></section>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(b||{})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));return j;};
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3000)}
+function ago(s){if(!s)return '';const t=new Date(/^\d+(\.\d+)?$/.test(String(s))?s*1000:s);if(isNaN(t))return '';
+  const d=(Date.now()-t)/1000;if(d<90)return 'just now';if(d<3600)return Math.round(d/60)+' min ago';if(d<86400)return Math.round(d/3600)+' h ago';
+  if(d<86400*14)return Math.round(d/86400)+' days ago';return t.toLocaleDateString(undefined,{day:'numeric',month:'short',year:t.getFullYear()===new Date().getFullYear()?undefined:'numeric'});}
+const first=a=>(a||'').split(/,| and /)[0].trim()+((a||'').includes(',')||/ and /.test(a||'')?' et al.':'');
+const plural=(n,w,ws)=>n+' '+(n===1?w:(ws||w+'s'));
+let H=null;
+
+$('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+
+async function load(){try{H=await (await fetch('/api/home')).json();
+  if(H.setup_needed)return location.replace('/desk');  // a new desk starts with the welcome set-up, on the Desk
+  draw();}catch(e){toast('Could not load: '+e.message);}}
+
+function head(title,n,href,label,sub){return `<h2>${title}${n!=null?` <span class="n">${n}</span>`:''}${href?`<a class="all" href="${href}">${label} →</a>`:''}</h2>${sub?`<p class="sub">${sub}</p>`:''}`;}
+
+function drawProjects(){const P=H.projects;
+  $('#cProj').innerHTML=head('<span id="hProj">Active research</span>',H.counts.projects||null,'/research','All projects','Each project’s question, where it stands and what changed last.')+
+  (P.length?`<div class="projects">${P.map(p=>{const c=p.counts||{},hy=p.hypotheses||{};
+    const chips=[p.open_questions?`<span class="chip hot">${plural(p.open_questions,'open question')}</span>`:'',
+      (hy.supported?`<span class="chip ok">${hy.supported} supported</span>`:''),(hy.refuted?`<span class="chip">${hy.refuted} refuted</span>`:''),
+      ((hy.open||0)+(hy.unsure||0)?`<span class="chip">${plural((hy.open||0)+(hy.unsure||0),'hypothesis','hypotheses')} to test</span>`:''),
+      c.result?`<span class="chip">${plural(c.result,'result')}</span>`:'',c.paper?`<span class="chip">${plural(c.paper,'paper')}</span>`:'',
+      p.to_review?`<span class="chip hot">${p.to_review} to review</span>`:''].join('');
+    return `<a class="proj" href="/research?p=${encodeURIComponent(p.id)}"><span><span class="pt">${esc(p.title)}</span>
+      ${p.question?`<span class="q">${esc(p.question)}</span>`:''}</span>
+      <span class="st"><span>${chips||'<span class="meta">Nothing recorded yet.</span>'}</span>
+      ${p.last?`<span class="last">${esc(ago(p.last.at))}: ${esc(p.last.text)}</span>`:''}</span></a>`;}).join('')}</div>`
+  :`<p class="empty">No active projects. <a href="/research">Start one in Projects</a>: its question, hypotheses, results and papers, with a timeline.</p>`);}
+
+function drawReading(){const R=H.reading;
+  $('#cRead').innerHTML=head('Waiting to be read',H.reading_total||null,'/library?view=list','Library','Library papers you have not marked read. Reading now comes first.')+
+  (R.length?R.map(p=>`<div class="it"><div class="bd"><a class="t" href="/library?paper=${encodeURIComponent(p.id)}" title="Show it in the library">${esc(p.title)}</a>
+      <div class="m">${p.queued?'<span class="chip">Queued</span>':''}${p.status==='reading'?'<span class="chip hot">Reading now</span>':''}${esc(first(p.authors))}${p.year?', '+esc(p.year):''}${p.venue?' · '+esc(p.venue):''}</div></div>
+      <div class="acts"><a class="mini go" href="/reader?paper=${encodeURIComponent(p.id)}" title="Open the PDF in the reader, with highlights and notes">Read PDF</a>${p.status!=='reading'?`<button class="mini" data-st="reading" data-id="${esc(p.id)}">Reading now</button>`:''}<button class="mini" data-st="read" data-id="${esc(p.id)}" title="Finished: take it off this list">Mark read</button></div></div>`).join('')
+  :`<p class="empty">Nothing waiting. Papers you save from the <a href="/desk">feed</a> or add to the <a href="/library">library</a> appear here until you mark them read.</p>`);}
+
+function drawNew(){const D=H.discoveries;
+  $('#cNew').innerHTML=head('Important this week',D.length||null,'/desk','Feed','New papers ranked close to your questions, or with a method you could use, in the last 7 days.')+
+  (D.length?D.map(p=>`<div class="it"><div class="bd"><a class="t" href="${esc(p.url||'#')}" target="_blank" rel="noopener">${esc(p.title)}</a>
+      <div class="m"><span class="dots" title="Closeness to your questions">${'●'.repeat(p.closeness||0)}${'○'.repeat(Math.max(0,3-(p.closeness||0)))}</span> ${esc(first(p.authors))}${p.year?', '+esc(p.year):''} · found ${esc(ago(p.added))}${p.transfer>=2?' · <span class="chip">method to reuse</span>':''}</div>
+      ${p.why?`<div class="why">${esc(p.why)}</div>`:''}</div>
+      <div class="acts"><button class="mini" data-lib="${esc(p.id)}" title="Add it to the library, under Waiting to be read">To read</button></div></div>`).join('')
+  :`<p class="empty">No closely ranked papers this week. The <a href="/desk">feed</a> has everything that came in; ranking needs your questions in Profile.</p>`);}
+
+/* add-ons (addons.py) with a home card: each one's card, as its server gives it ({title, count, items:[{title, meta, href}], notes:[]}) */
+async function drawAddons(){const el=$('#cTravel');
+  try{const A=((await (await fetch('/api/addons?cards=1')).json()).addons||[]).filter(a=>a.card);
+    el.innerHTML=A.map(a=>{const c=a.card,go=h=>a.nav.path+(h||'');
+      return head(c.title||a.name,c.count||null,a.nav.path,a.nav.label)+
+        ((c.items||[]).length?c.items.map(x=>`<div class="it"><div class="bd"><a class="t" href="${esc(go(x.href))}">${esc(x.title)}</a><div class="m">${esc(x.meta||'')}</div></div></div>`).join(''):`<p class="empty">${esc(c.empty||'Nothing here yet.')}</p>`)+
+        ((c.notes||[]).length?`<div class="m" style="margin-top:8px"><b>${esc(c.notes_title||'')}</b></div>`+c.notes.map(n=>`<div class="m">${esc(n)}</div>`).join(''):'');}).join('<hr class="sep">');
+    el.hidden=!A.length;}catch(_){el.hidden=true;}}
+function drawWrite(){const W=H.manuscripts;
+  $('#cWrite').innerHTML=head('Manuscripts in progress',W.length||null,'/write','Write')+
+  (W.length?W.map(m=>{const stale=m.compiled&&m.updated&&new Date(m.updated)>new Date(m.compiled);
+    return `<div class="it"><div class="bd"><a class="t" href="/write#p=${encodeURIComponent(m.id)}">${esc(m.name)}</a>
+      <div class="m">edited ${esc(ago(m.updated||m.created))} · ${m.compiled?(stale?'changed since the last PDF':'PDF up to date'):'not compiled yet'} · ${esc(m.main||'')}</div></div>
+      <div class="acts"><a class="mini" style="text-decoration:none" href="/write#p=${encodeURIComponent(m.id)}">Open</a></div></div>`;}).join('')
+  :`<p class="empty">No manuscripts yet. <a href="/write">Start a paper in Write</a> from one of the templates.</p>`);}
+
+function drawQuestions(){const Q=H.questions;
+  $('#cQ').innerHTML=head('Open questions',H.counts.questions||null,'/research','Research','Questions still open in your active projects.')+
+  (Q.length?Q.map(q=>`<div class="it"><div class="bd"><a class="t" href="/research?p=${encodeURIComponent(q.project)}">${esc(q.title)}</a>
+      <div class="m">${esc(q.project_title)}${q.status==='unsure'?' · unsure':''} · ${esc(ago(q.updated||q.created))}</div></div>
+      <div class="acts"><button class="mini" data-ans="${esc(q.id)}">Answered</button></div></div>`).join('')
+  :`<p class="empty">No open questions. Add them to a project in <a href="/research">Projects</a> as items of the kind “Open question”.</p>`);}
+
+function drawSummary(){const ib=H.inbox||{};const n=[[(ib.papers||0)+(ib.talks||0),'new in the inbox','new in the inbox','/inbox'],[H.counts.projects,'active project','active projects','/research'],[H.reading_total,'paper to read','papers to read','/library'],
+    [H.discoveries.length,'important this week','important this week','/desk'],[H.counts.questions,'open question','open questions','/research'],[H.manuscripts.length,'manuscript','manuscripts','/write']];
+  $('#sum').innerHTML=n.map(([k,a,b,u])=>`<a href="${u}"><b>${k||0}</b>${k===1?a:b}</a>`).join('');}
+function drawHello(){const n=(H.user_name||'').trim();
+  $('#hello').innerHTML=`<h2>Welcome${n?', '+esc(n):''}. Let’s research!</h2><button class="ed" id="nameEd" title="Change the name you are greeted by">${n?'Edit name':'Add your name'}</button>`;
+  $('#nameEd').onclick=editName;}
+function editName(){const n=H.user_name||'';
+  $('#hello').innerHTML=`<input id="nameIn" aria-label="Your name" value="${esc(n)}" placeholder="Your name" maxlength="60" autocomplete="given-name">
+    <button class="btn primary" id="nameSave">Save</button><button class="btn" id="nameX">Cancel</button>`;
+  const inp=$('#nameIn');inp.focus();inp.select();
+  const save=async()=>{try{const r=await fetch('/api/home/name',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify({name:inp.value})});
+      const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||'HTTP '+r.status);H.user_name=j.user_name;drawHello();}catch(e){toast(e.message);}};
+  $('#nameSave').onclick=save;$('#nameX').onclick=drawHello;
+  inp.onkeydown=e=>{if(e.key==='Enter')save();if(e.key==='Escape')drawHello();};}
+function draw(){drawHello();drawSummary();drawProjects();drawReading();drawNew();drawWrite();drawQuestions();drawAddons();
+  const math=()=>document.querySelectorAll('.it .t,.proj .pt,.proj .q,.it .why').forEach(renderMath);  // $φ^4$ in titles
+  window.renderMathInElement?math():addEventListener('load',math,{once:true});}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  try{
+    if(b.dataset.st){await post('/api/paper/'+encodeURIComponent(b.dataset.id),{status:b.dataset.st});toast(b.dataset.st==='read'?'Marked read.':'Marked as reading now.');}
+    else if(b.dataset.lib){await post('/api/paper/'+encodeURIComponent(b.dataset.lib),{in_library:1});toast('Added to the library, under Waiting to be read.');}
+    else if(b.dataset.ans){await post('/api/research/item',{id:b.dataset.ans,status:'answered'});toast('Marked answered.');}
+    else return;
+    load();
+  }catch(err){toast(err.message);}});
+addEventListener('focus',()=>{if(H)load();});
+load();
+</script>
+</body>
+</html>

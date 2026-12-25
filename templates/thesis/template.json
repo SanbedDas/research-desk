@@ -1,0 +1,8 @@
+{
+  "name": "PhD or master's thesis",
+  "category": "Theses & reports",
+  "description": "A book-style thesis (KOMA-Script scrbook) with one file per chapter, front matter, appendix and bibliography.",
+  "main": "main.tex",
+  "order": 90,
+  "package": "koma-script"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Charter paper",
+  "category": "Styles \u00b7 Papers",
+  "description": "Charter: sturdy, open letters that stay sharp on screens and cheap printers. Plain, confident, technical.",
+  "main": "main.tex",
+  "order": 3,
+  "package": "XCharter, mathdesign, microtype",
+  "fonts": "Charter (XCharter) with Charter maths",
+  "style": true
+}

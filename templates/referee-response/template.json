@@ -1,0 +1,7 @@
+{
+  "name": "Response to referees",
+  "category": "Letters & CV",
+  "description": "A reply to reviewers: each comment quoted, your response below it, and changes to the manuscript in colour.",
+  "main": "main.tex",
+  "order": 111
+}

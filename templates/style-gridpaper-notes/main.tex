@@ -1,0 +1,42 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{libertinus}
+\usepackage[left=2.4cm,right=5cm,marginparwidth=3.4cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{xcolor}
+\definecolor{gridc}{HTML}{9EC5E0}
+\definecolor{marker}{HTML}{FFF176}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage[pages=all]{background}
+\backgroundsetup{scale=1,angle=0,opacity=1,contents={\begin{tikzpicture}
+  \draw[gridc!45,step=5mm] (0,0) grid (\paperwidth,\paperheight);
+  \draw[red!45,thick] (2cm,0) -- (2cm,\paperheight);
+\end{tikzpicture}}}
+\usepackage{soul}\sethlcolor{marker}
+\usepackage{pifont}
+\newcommand{\done}{\textcolor{green!50!black}{\ding{51}}}
+\newcommand{\open}{\textcolor{red!60!black}{\ding{55}}}
+\usepackage{marginnote}
+\usepackage[textsize=footnotesize]{todonotes}
+\newcommand{\sticky}[1]{\todo[color=yellow!60,bordercolor=yellow!60!black]{#1}}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{blue!60!black}}{}{0em}{}[\vspace{-2pt}{\color{blue!60!black}\rule{\linewidth}{0.8pt}}]
+\usepackage[numbers]{natbib}
+\usepackage[colorlinks,allcolors=blue!60!black]{hyperref}
+\begin{document}
+{\Huge\bfseries Lab book}\hfill{\large\itshape Your Name \textperiodcentered\ Vol.~1}\par\medskip
+\section{Mon 1 Dec --- fluctuation test}
+Twenty small cultures from one colony, left to grow overnight. \hl{Same broth, same start.}\sticky{Count cells before plating!}
+\begin{itemize}\item[\done] Pour the plates \item[\done] Start 20 cultures \item[\open] Titrate the virus\end{itemize}
+\section{Tue 2 Dec --- the idea}
+If mutations come before the virus \citep{luria1943}, the share of plates with no survivors is
+\begin{equation}
+  P_0 = e^{-m}, \qquad m = \mu N .
+\end{equation}
+\hl{Key idea:} an early mutation leaves a large family.\sticky{Compare with replica plating \citep{lederberg1952}.}
+\section{Wed 3 Dec --- counting}
+Eleven plates are empty, eight have a few colonies, and one has 107. If the virus caused resistance, the counts would
+all be similar. \hl{They are not: the mutations came first.} With $P_0 = 11/20$ this gives $m \approx 0.6$ mutations per
+culture, and with $10^8$ cells in each a rate of about $6\times10^{-9}$ per cell.
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

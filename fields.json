@@ -1,0 +1,1288 @@
+{
+ "_about": "Field starter packs: chosen at set-up (or in Talks › Sources) to fill the feed's arXiv / bioRxiv categories and example search terms, the Talks topics, and a few lecture channels and podcasts for the field. Every channel was looked up on YouTube or its feed when added. Add a field by adding an entry.",
+ "fields": [
+  {
+   "id": "biophysics",
+   "name": "Biophysics & soft matter",
+   "arxiv": [
+    "physics.bio-ph",
+    "cond-mat.soft",
+    "cond-mat.stat-mech",
+    "q-bio.CB",
+    "q-bio.TO"
+   ],
+   "biorxiv": [
+    "biophysics",
+    "cell biology"
+   ],
+   "terms": [
+    "active matter",
+    "cell mechanics",
+    "collective cell migration",
+    "cytoskeleton",
+    "tissue mechanics"
+   ],
+   "topics": {
+    "active matter": {
+     "weight": 3,
+     "terms": [
+      "active matter",
+      "active nematic",
+      "active fluid",
+      "active gel",
+      "active colloid",
+      "active particle",
+      "active brownian",
+      "self-propelled",
+      "self propelled",
+      "microswimmer",
+      "swimmer",
+      "phoretic",
+      "non-reciprocal",
+      "nonreciprocal",
+      "motility-induced",
+      "odd elastic",
+      "odd viscosity",
+      "chiral active"
+     ]
+    },
+    "collective behaviour": {
+     "weight": 3,
+     "terms": [
+      "flocking",
+      "flock",
+      "collective motion",
+      "collective behavior",
+      "collective behaviour",
+      "swarm",
+      "vicsek",
+      "schooling",
+      "herding",
+      "collective cell"
+     ]
+    },
+    "cytoskeleton & motors": {
+     "weight": 3,
+     "terms": [
+      "cytoskeleton",
+      "cytoskeletal",
+      "actin",
+      "actomyosin",
+      "microtubule",
+      "myosin",
+      "kinesin",
+      "dynein",
+      "molecular motor",
+      "spindle",
+      "cilia",
+      "cilium",
+      "flagella",
+      "flagellum"
+     ]
+    },
+    "tissues & morphogenesis": {
+     "weight": 3,
+     "terms": [
+      "morphogenesis",
+      "tissue mechanics",
+      "tissue flow",
+      "embryo",
+      "embryogenesis",
+      "organoid",
+      "gastrulation",
+      "epithelia",
+      "epithelial",
+      "developmental biology",
+      "development and evolution",
+      "growth and form"
+     ]
+    },
+    "cell mechanics": {
+     "weight": 3,
+     "terms": [
+      "cell mechanics",
+      "mechanobiology",
+      "cell migration",
+      "cell motility",
+      "cell shape",
+      "cell membrane",
+      "membrane mechanics",
+      "cell cortex",
+      "mechanotransduction",
+      "bacterial motility",
+      "swimming bacteria",
+      "biofilm"
+     ]
+    },
+    "biophysics": {
+     "weight": 3,
+     "terms": [
+      "biophysics",
+      "biological physics",
+      "physics of life",
+      "physics of living",
+      "living matter",
+      "living systems",
+      "biomechanics",
+      "phase separation",
+      "condensate",
+      "chromatin"
+     ]
+    },
+    "non-equilibrium & soft matter": {
+     "weight": 2,
+     "terms": [
+      "non-equilibrium",
+      "nonequilibrium",
+      "out of equilibrium",
+      "far from equilibrium",
+      "soft matter",
+      "liquid crystal",
+      "colloid",
+      "pattern formation",
+      "self-organization",
+      "self-organisation",
+      "self-assembly",
+      "hydrodynamics"
+     ]
+    },
+    "statistical mechanics": {
+     "weight": 3,
+     "terms": [
+      "statistical mechanics",
+      "statistical physics",
+      "stat mech",
+      "stochastic thermodynamics",
+      "entropy production",
+      "fluctuation theorem",
+      "fluctuation-dissipation",
+      "phase transition",
+      "critical phenomena",
+      "renormalization",
+      "renormalisation",
+      "ising model",
+      "spin glass",
+      "large deviation",
+      "brownian motion",
+      "langevin",
+      "fokker-planck",
+      "random walk",
+      "stochastic process",
+      "kinetic theory",
+      "glass transition",
+      "jamming"
+     ]
+    },
+    "biology": {
+     "weight": 1,
+     "terms": [
+      "cell",
+      "cells",
+      "biology",
+      "biological",
+      "protein",
+      "evolution",
+      "organism",
+      "gene",
+      "neuron"
+     ]
+    }
+   },
+   "sources": [
+    {
+     "id": "bppb",
+     "name": "BPPB Seminar",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@bppbseminar134",
+     "channel_id": "UCs9imIZVa00roYUmdo9qhug",
+     "filter": 0,
+     "about": "Biological physics and physical biology seminars: chromatin, tissues, condensates, cell mechanics. Every talk is kept."
+    },
+    {
+     "id": "icts",
+     "name": "ICTS Bengaluru",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@ICTStalks",
+     "channel_id": "UCO3xnVTHzB7l-nc8mABUJIQ",
+     "filter": 1,
+     "about": "Programs and discussion meetings in statistical and biological physics, including active matter schools."
+    },
+    {
+     "id": "newton",
+     "name": "Isaac Newton Institute",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@IsaacNewtonInstitute",
+     "channel_id": "UCrIzp-iUXd7YL4PacS2Qt4A",
+     "filter": 1,
+     "about": "Program seminars in Cambridge, often on active and living matter."
+    },
+    {
+     "id": "mpipks",
+     "name": "MPIPKS Dresden",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@MPIPKS",
+     "channel_id": "UCOVNPgzbesFriVzxF5KhDBw",
+     "filter": 1,
+     "about": "Workshops and seminars from the Max Planck Institute for the Physics of Complex Systems."
+    },
+    {
+     "id": "flatiron",
+     "name": "Flatiron Institute",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@FlatironInstitute",
+     "channel_id": "UC2aqMBNMpvgp8mbRAzJfOkA",
+     "filter": 1,
+     "about": "Talks from the Center for Computational Biology and others, including biophysics and development."
+    },
+    {
+     "id": "kitp",
+     "name": "KITP",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@KITPTalks",
+     "channel_id": "UCfekxBUMcEmmb3HqR81shIw",
+     "filter": 1,
+     "about": "Kavli Institute for Theoretical Physics: programme talks."
+    }
+   ]
+  },
+  {
+   "id": "physics",
+   "name": "Condensed matter & statistical physics",
+   "arxiv": [
+    "cond-mat.stat-mech",
+    "cond-mat.soft",
+    "cond-mat.str-el",
+    "cond-mat.mes-hall",
+    "cond-mat.mtrl-sci"
+   ],
+   "biorxiv": [],
+   "terms": [
+    "phase transition",
+    "non-equilibrium",
+    "topological",
+    "many-body",
+    "critical phenomena"
+   ],
+   "topics": {
+    "statistical physics": {
+     "weight": 3,
+     "terms": [
+      "statistical mechanics",
+      "statistical physics",
+      "stat mech",
+      "stochastic thermodynamics",
+      "entropy production",
+      "fluctuation theorem",
+      "fluctuation-dissipation",
+      "phase transition",
+      "critical phenomena",
+      "renormalization",
+      "renormalisation",
+      "ising model",
+      "spin glass",
+      "large deviation",
+      "brownian motion",
+      "langevin",
+      "fokker-planck",
+      "random walk",
+      "stochastic process",
+      "kinetic theory",
+      "glass transition",
+      "jamming"
+     ]
+    },
+    "condensed matter": {
+     "weight": 3,
+     "terms": [
+      "condensed matter",
+      "superconduct",
+      "topological",
+      "many-body",
+      "quantum material",
+      "phase transition",
+      "magnetism",
+      "spin glass"
+     ]
+    },
+    "soft matter": {
+     "weight": 2,
+     "terms": [
+      "non-equilibrium",
+      "nonequilibrium",
+      "out of equilibrium",
+      "far from equilibrium",
+      "soft matter",
+      "liquid crystal",
+      "colloid",
+      "pattern formation",
+      "self-organization",
+      "self-organisation",
+      "self-assembly",
+      "hydrodynamics"
+     ]
+    }
+   },
+   "sources": [
+    {
+     "id": "icts",
+     "name": "ICTS Bengaluru",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@ICTStalks",
+     "channel_id": "UCO3xnVTHzB7l-nc8mABUJIQ",
+     "filter": 1,
+     "about": "Programs and discussion meetings in statistical and biological physics, including active matter schools."
+    },
+    {
+     "id": "newton",
+     "name": "Isaac Newton Institute",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@IsaacNewtonInstitute",
+     "channel_id": "UCrIzp-iUXd7YL4PacS2Qt4A",
+     "filter": 1,
+     "about": "Program seminars in Cambridge, often on active and living matter."
+    },
+    {
+     "id": "mpipks",
+     "name": "MPIPKS Dresden",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@MPIPKS",
+     "channel_id": "UCOVNPgzbesFriVzxF5KhDBw",
+     "filter": 1,
+     "about": "Workshops and seminars from the Max Planck Institute for the Physics of Complex Systems."
+    },
+    {
+     "id": "flatiron",
+     "name": "Flatiron Institute",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@FlatironInstitute",
+     "channel_id": "UC2aqMBNMpvgp8mbRAzJfOkA",
+     "filter": 1,
+     "about": "Talks from the Center for Computational Biology and others, including biophysics and development."
+    },
+    {
+     "id": "aps",
+     "name": "American Physical Society",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@APSPhysics",
+     "channel_id": "UC471PiF0kKzg5pb_HoT2xHA",
+     "filter": 1,
+     "about": "APS meeting talks and physics explainers."
+    },
+    {
+     "id": "physicsworld-yt",
+     "name": "Physics World (video)",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@physicsworldtv",
+     "channel_id": "UCjGqxn7_-dqXmS6MAITkmTw",
+     "filter": 1,
+     "about": "Short videos and interviews from Physics World."
+    },
+    {
+     "id": "physicsworld",
+     "name": "Physics World Weekly",
+     "kind": "podcast",
+     "url": "https://physicsworld.com/feed/podcast-weekly/",
+     "filter": 1,
+     "about": "Weekly physics news and interviews."
+    },
+    {
+     "id": "perimeter",
+     "name": "Perimeter Institute",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@PIOutreach",
+     "channel_id": "UCpHvNclapYpq8b0ZnGRoMeg",
+     "filter": 1,
+     "about": "Perimeter Institute for Theoretical Physics: lectures and public talks."
+    },
+    {
+     "id": "ictp",
+     "name": "ICTP",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@ICTPchannel",
+     "channel_id": "UChFTAv9bS-LJjXSVkFBkK5g",
+     "filter": 1,
+     "about": "International Centre for Theoretical Physics: schools and lectures."
+    }
+   ]
+  },
+  {
+   "id": "quantum-hep",
+   "name": "Quantum, particle & gravitational physics",
+   "arxiv": [
+    "quant-ph",
+    "hep-th",
+    "hep-ph",
+    "gr-qc"
+   ],
+   "biorxiv": [],
+   "terms": [
+    "quantum information",
+    "entanglement",
+    "dark matter",
+    "quantum gravity",
+    "particle physics"
+   ],
+   "topics": {
+    "quantum": {
+     "weight": 3,
+     "terms": [
+      "quantum",
+      "entanglement",
+      "qubit",
+      "quantum computing",
+      "quantum information"
+     ]
+    },
+    "particles and fields": {
+     "weight": 3,
+     "terms": [
+      "particle physics",
+      "standard model",
+      "higgs",
+      "dark matter",
+      "neutrino",
+      "collider",
+      "string theory",
+      "quantum field theory"
+     ]
+    },
+    "gravity": {
+     "weight": 3,
+     "terms": [
+      "gravity",
+      "black hole",
+      "gravitational wave",
+      "general relativity",
+      "cosmology"
+     ]
+    }
+   },
+   "sources": [
+    {
+     "id": "cern",
+     "name": "CERN",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@CERN",
+     "channel_id": "UCrHXK2A9JtiexqwHuWGeSMg",
+     "filter": 1,
+     "about": "CERN: particle physics talks and explainers."
+    },
+    {
+     "id": "perimeter",
+     "name": "Perimeter Institute",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@PIOutreach",
+     "channel_id": "UCpHvNclapYpq8b0ZnGRoMeg",
+     "filter": 1,
+     "about": "Perimeter Institute for Theoretical Physics: lectures and public talks."
+    },
+    {
+     "id": "ictp",
+     "name": "ICTP",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@ICTPchannel",
+     "channel_id": "UChFTAv9bS-LJjXSVkFBkK5g",
+     "filter": 1,
+     "about": "International Centre for Theoretical Physics: schools and lectures."
+    },
+    {
+     "id": "kitp",
+     "name": "KITP",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@KITPTalks",
+     "channel_id": "UCfekxBUMcEmmb3HqR81shIw",
+     "filter": 1,
+     "about": "Kavli Institute for Theoretical Physics: programme talks."
+    },
+    {
+     "id": "aps",
+     "name": "American Physical Society",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@APSPhysics",
+     "channel_id": "UC471PiF0kKzg5pb_HoT2xHA",
+     "filter": 1,
+     "about": "APS meeting talks and physics explainers."
+    }
+   ]
+  },
+  {
+   "id": "astro",
+   "name": "Astronomy & astrophysics",
+   "arxiv": [
+    "astro-ph.CO",
+    "astro-ph.GA",
+    "astro-ph.HE",
+    "astro-ph.SR",
+    "astro-ph.EP"
+   ],
+   "biorxiv": [],
+   "terms": [
+    "exoplanet",
+    "galaxy formation",
+    "dark energy",
+    "black hole",
+    "stellar evolution"
+   ],
+   "topics": {
+    "astronomy": {
+     "weight": 3,
+     "terms": [
+      "astronomy",
+      "astrophysics",
+      "telescope",
+      "galaxy",
+      "galaxies",
+      "star formation",
+      "stellar",
+      "supernova",
+      "exoplanet",
+      "cosmology",
+      "dark energy",
+      "black hole",
+      "jwst"
+     ]
+    }
+   },
+   "sources": [
+    {
+     "id": "eso",
+     "name": "ESO",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@ESO",
+     "channel_id": "UC3wdzpEoLU7X0jK84FSMj-w",
+     "filter": 1,
+     "about": "European Southern Observatory."
+    },
+    {
+     "id": "nasagoddard",
+     "name": "NASA Goddard",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@NASAGoddard",
+     "channel_id": "UCAY-SMFNfynqz1bdoaV8BeQ",
+     "filter": 1,
+     "about": "NASA Goddard Space Flight Center: science talks and explainers."
+    },
+    {
+     "id": "kitp",
+     "name": "KITP",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@KITPTalks",
+     "channel_id": "UCfekxBUMcEmmb3HqR81shIw",
+     "filter": 1,
+     "about": "Kavli Institute for Theoretical Physics: programme talks."
+    },
+    {
+     "id": "astrocast",
+     "name": "Astronomy Cast",
+     "kind": "podcast",
+     "url": "https://rss.libsyn.com/shows/18112/destinations/11189.xml",
+     "filter": 1,
+     "about": "Weekly astronomy podcast."
+    }
+   ]
+  },
+  {
+   "id": "chemistry",
+   "name": "Chemistry & materials",
+   "arxiv": [
+    "physics.chem-ph",
+    "cond-mat.mtrl-sci",
+    "cond-mat.soft"
+   ],
+   "biorxiv": [
+    "biochemistry"
+   ],
+   "terms": [
+    "catalysis",
+    "polymer",
+    "electrochemistry",
+    "molecular dynamics",
+    "battery materials"
+   ],
+   "topics": {
+    "chemistry": {
+     "weight": 3,
+     "terms": [
+      "chemistry",
+      "chemical",
+      "catalysis",
+      "catalyst",
+      "synthesis",
+      "molecule",
+      "molecular",
+      "polymer",
+      "electrochemistry",
+      "spectroscopy"
+     ]
+    },
+    "materials": {
+     "weight": 3,
+     "terms": [
+      "materials",
+      "materials science",
+      "battery",
+      "batteries",
+      "semiconductor",
+      "nanomaterial",
+      "2d material",
+      "crystal"
+     ]
+    }
+   },
+   "sources": [
+    {
+     "id": "rsc",
+     "name": "Royal Society of Chemistry",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@RoyalSocietyofChemistry",
+     "channel_id": "UCRaqrYgbZAdqCl-_tpG150Q",
+     "filter": 1,
+     "about": "Royal Society of Chemistry."
+    },
+    {
+     "id": "acs",
+     "name": "American Chemical Society",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@AmerChemSociety",
+     "channel_id": "UCBNvvmhKeuZZhWCA7Yddkig",
+     "filter": 1,
+     "about": "American Chemical Society."
+    },
+    {
+     "id": "mrs",
+     "name": "Materials Research Society",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@MaterialsResearchSociety",
+     "channel_id": "UCUV2hA7GQaaXirmMmQskzTg",
+     "filter": 1,
+     "about": "Materials Research Society: meeting talks."
+    },
+    {
+     "id": "chemworld",
+     "name": "Chemistry World Podcast",
+     "kind": "podcast",
+     "url": "https://rss.libsyn.com/shows/83563/destinations/393838.xml",
+     "filter": 1,
+     "about": "Chemistry World's weekly podcast."
+    }
+   ]
+  },
+  {
+   "id": "cellbio",
+   "name": "Molecular & cell biology, genetics",
+   "arxiv": [
+    "q-bio.CB",
+    "q-bio.MN",
+    "q-bio.GN",
+    "q-bio.BM"
+   ],
+   "biorxiv": [
+    "cell biology",
+    "molecular biology",
+    "genetics",
+    "genomics",
+    "developmental biology"
+   ],
+   "terms": [
+    "gene regulation",
+    "single-cell",
+    "CRISPR",
+    "protein structure",
+    "signalling pathway"
+   ],
+   "topics": {
+    "cell and molecular biology": {
+     "weight": 3,
+     "terms": [
+      "cell biology",
+      "molecular biology",
+      "protein",
+      "gene expression",
+      "transcription",
+      "signalling",
+      "signaling",
+      "organelle",
+      "crispr",
+      "single-cell",
+      "single cell"
+     ]
+    },
+    "genetics and genomics": {
+     "weight": 3,
+     "terms": [
+      "genetics",
+      "genomics",
+      "genome",
+      "dna",
+      "rna",
+      "sequencing",
+      "epigenetic",
+      "mutation"
+     ]
+    },
+    "development": {
+     "weight": 3,
+     "terms": [
+      "development",
+      "developmental",
+      "embryo",
+      "morphogenesis",
+      "stem cell"
+     ]
+    }
+   },
+   "sources": [
+    {
+     "id": "broad",
+     "name": "Broad Institute",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@BroadInstitute",
+     "channel_id": "UCv4IbnP9j9RC_aZAs8wqdeQ",
+     "filter": 1,
+     "about": "Broad Institute of MIT and Harvard."
+    },
+    {
+     "id": "cshl",
+     "name": "Cold Spring Harbor Laboratory",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@CSHL",
+     "channel_id": "UCeMUZN7Q0zIaseLQUSZzqpA",
+     "filter": 1,
+     "about": "Cold Spring Harbor Laboratory: talks and lectures."
+    },
+    {
+     "id": "embl",
+     "name": "EMBL",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@EMBLorg",
+     "channel_id": "UCyd8h6EUXckAJh7xKN1d28g",
+     "filter": 1,
+     "about": "European Molecular Biology Laboratory."
+    },
+    {
+     "id": "wellcome",
+     "name": "Wellcome",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@WellcomeTrust",
+     "channel_id": "UCwAOBu5maiCev_T-XXF_INg",
+     "filter": 1,
+     "about": "Wellcome: biomedical research."
+    },
+    {
+     "id": "bppb",
+     "name": "BPPB Seminar",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@bppbseminar134",
+     "channel_id": "UCs9imIZVa00roYUmdo9qhug",
+     "filter": 0,
+     "about": "Biological physics and physical biology seminars: chromatin, tissues, condensates, cell mechanics. Every talk is kept."
+    }
+   ]
+  },
+  {
+   "id": "neuro",
+   "name": "Neuroscience",
+   "arxiv": [
+    "q-bio.NC"
+   ],
+   "biorxiv": [
+    "neuroscience",
+    "animal behavior and cognition"
+   ],
+   "terms": [
+    "neural circuits",
+    "neural coding",
+    "synaptic plasticity",
+    "brain imaging",
+    "computational neuroscience"
+   ],
+   "topics": {
+    "neuroscience": {
+     "weight": 3,
+     "terms": [
+      "neuroscience",
+      "neuron",
+      "neurons",
+      "neural",
+      "brain",
+      "cortex",
+      "synapse",
+      "synaptic",
+      "cognition",
+      "memory",
+      "perception",
+      "neuroimaging"
+     ]
+    }
+   },
+   "sources": [
+    {
+     "id": "allen",
+     "name": "Allen Institute",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@AllenInstitute",
+     "channel_id": "UCGkP8eCPut_4mW-KEKKnzqw",
+     "filter": 1,
+     "about": "Allen Institute: brain science talks."
+    },
+    {
+     "id": "neuromatch",
+     "name": "Neuromatch",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@neuromatch",
+     "channel_id": "UCAem97k7pKWNYPyGSLtLuAA",
+     "filter": 1,
+     "about": "Neuromatch: computational neuroscience."
+    },
+    {
+     "id": "cbmm",
+     "name": "MIT CBMM",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@MITCBMM",
+     "channel_id": "UCGoxKRfTs0jQP52cfHCyyRQ",
+     "filter": 1,
+     "about": "MIT Center for Brains, Minds and Machines: lectures."
+    },
+    {
+     "id": "mindmatter",
+     "name": "Mind & Matter",
+     "kind": "podcast",
+     "url": "https://rss.buzzsprout.com/1535644.rss",
+     "filter": 1,
+     "about": "Long interviews with scientists, including cell biologists and biophysicists."
+    },
+    {
+     "id": "braininspired",
+     "name": "Brain Inspired",
+     "kind": "podcast",
+     "url": "https://braininspired.co/feed/podcast/brain-inspired/",
+     "filter": 1,
+     "about": "Neuroscience and AI conversations."
+    }
+   ]
+  },
+  {
+   "id": "ecology",
+   "name": "Ecology, evolution & environment",
+   "arxiv": [
+    "q-bio.PE"
+   ],
+   "biorxiv": [
+    "ecology",
+    "evolutionary biology",
+    "plant biology",
+    "zoology"
+   ],
+   "terms": [
+    "biodiversity",
+    "climate change",
+    "population dynamics",
+    "community ecology",
+    "adaptation"
+   ],
+   "topics": {
+    "ecology": {
+     "weight": 3,
+     "terms": [
+      "ecology",
+      "ecological",
+      "ecosystem",
+      "ecosystems",
+      "biodiversity",
+      "species",
+      "habitat",
+      "conservation",
+      "population dynamics",
+      "community"
+     ]
+    },
+    "evolution": {
+     "weight": 3,
+     "terms": [
+      "evolution",
+      "evolutionary",
+      "natural selection",
+      "adaptation",
+      "phylogen",
+      "speciation"
+     ]
+    },
+    "climate and environment": {
+     "weight": 3,
+     "terms": [
+      "climate",
+      "climate change",
+      "drought",
+      "environment",
+      "environmental",
+      "carbon",
+      "forest",
+      "ocean"
+     ]
+    }
+   },
+   "sources": [
+    {
+     "id": "cornelllab",
+     "name": "Cornell Lab of Ornithology",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@CornellLab",
+     "channel_id": "UC3f1BA-UQk-y_amoXCrlTDA",
+     "filter": 1,
+     "about": "Cornell Lab of Ornithology."
+    },
+    {
+     "id": "evolsoc",
+     "name": "Society for the Study of Evolution",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@EvolutionSociety",
+     "channel_id": "UCK_MbIptLkUZ6FPOvDhKzjQ",
+     "filter": 1,
+     "about": "Society for the Study of Evolution: talks."
+    },
+    {
+     "id": "ipcc",
+     "name": "IPCC",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@IPCC",
+     "channel_id": "UCMdGZHsyb-GQIIQIY0z8POQ",
+     "filter": 1,
+     "about": "Intergovernmental Panel on Climate Change."
+    },
+    {
+     "id": "agu",
+     "name": "AGU",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@AGUvideos",
+     "channel_id": "UCAmvZawnAXogfsrXWKpPTVw",
+     "filter": 1,
+     "about": "American Geophysical Union."
+    }
+   ]
+  },
+  {
+   "id": "earth",
+   "name": "Earth & climate science",
+   "arxiv": [
+    "physics.ao-ph",
+    "physics.geo-ph"
+   ],
+   "biorxiv": [],
+   "terms": [
+    "climate model",
+    "atmospheric dynamics",
+    "ocean circulation",
+    "extreme weather",
+    "remote sensing"
+   ],
+   "topics": {
+    "earth and climate": {
+     "weight": 3,
+     "terms": [
+      "climate",
+      "atmosphere",
+      "atmospheric",
+      "ocean",
+      "oceanography",
+      "weather",
+      "geophysics",
+      "earthquake",
+      "glacier",
+      "sea level",
+      "earth system"
+     ]
+    }
+   },
+   "sources": [
+    {
+     "id": "agu",
+     "name": "AGU",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@AGUvideos",
+     "channel_id": "UCAmvZawnAXogfsrXWKpPTVw",
+     "filter": 1,
+     "about": "American Geophysical Union."
+    },
+    {
+     "id": "ipcc",
+     "name": "IPCC",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@IPCC",
+     "channel_id": "UCMdGZHsyb-GQIIQIY0z8POQ",
+     "filter": 1,
+     "about": "Intergovernmental Panel on Climate Change."
+    },
+    {
+     "id": "climatecentral",
+     "name": "Climate Central",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@ClimateCentral",
+     "channel_id": "UCsjQVs2e8swdVXQWGP6uFPg",
+     "filter": 1,
+     "about": "Climate Central: climate science."
+    },
+    {
+     "id": "nasagoddard",
+     "name": "NASA Goddard",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@NASAGoddard",
+     "channel_id": "UCAY-SMFNfynqz1bdoaV8BeQ",
+     "filter": 1,
+     "about": "NASA Goddard Space Flight Center: science talks and explainers."
+    }
+   ]
+  },
+  {
+   "id": "cs-ai",
+   "name": "Computer science & AI",
+   "arxiv": [
+    "cs.LG",
+    "cs.AI",
+    "cs.CL",
+    "stat.ML"
+   ],
+   "biorxiv": [],
+   "terms": [
+    "large language models",
+    "reinforcement learning",
+    "deep learning",
+    "interpretability",
+    "graph neural networks"
+   ],
+   "topics": {
+    "machine learning and AI": {
+     "weight": 3,
+     "terms": [
+      "machine learning",
+      "deep learning",
+      "neural network",
+      "artificial intelligence",
+      "language model",
+      "llm",
+      "transformer",
+      "reinforcement learning",
+      "ai"
+     ]
+    },
+    "theory of computing": {
+     "weight": 3,
+     "terms": [
+      "algorithm",
+      "complexity",
+      "cryptography",
+      "theory of computing",
+      "optimization"
+     ]
+    }
+   },
+   "sources": [
+    {
+     "id": "simonsinst",
+     "name": "Simons Institute",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@SimonsInstitute",
+     "channel_id": "UCW1C2xOfXsIzPgjXyuhkw9g",
+     "filter": 1,
+     "about": "Simons Institute for the Theory of Computing."
+    },
+    {
+     "id": "msr",
+     "name": "Microsoft Research",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@MicrosoftResearch",
+     "channel_id": "UCCb9_Kn8F_Opb3UCGm-lILQ",
+     "filter": 1,
+     "about": "Microsoft Research talks."
+    },
+    {
+     "id": "deepmind",
+     "name": "Google DeepMind",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@googledeepmind",
+     "channel_id": "UCP7jMXSY2xbc3KCAE0MHQ-A",
+     "filter": 1,
+     "about": "Google DeepMind."
+    },
+    {
+     "id": "stanfordonline",
+     "name": "Stanford Online",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@stanfordonline",
+     "channel_id": "UCBa5G_ESCn8Yd4vw5U-gIcg",
+     "filter": 1,
+     "about": "Stanford Online: courses and seminars."
+    },
+    {
+     "id": "talkingmachines",
+     "name": "Talking Machines",
+     "kind": "podcast",
+     "url": "https://feeds.acast.com/public/shows/6310c29b8aeabb0014b25f40",
+     "filter": 1,
+     "about": "Machine learning conversations."
+    }
+   ]
+  },
+  {
+   "id": "math",
+   "name": "Mathematics",
+   "arxiv": [
+    "math.PR",
+    "math.AP",
+    "math.DS",
+    "math.CO",
+    "math.OC"
+   ],
+   "biorxiv": [],
+   "terms": [
+    "stochastic processes",
+    "partial differential equations",
+    "dynamical systems",
+    "combinatorics",
+    "optimization"
+   ],
+   "topics": {
+    "mathematics": {
+     "weight": 3,
+     "terms": [
+      "mathematics",
+      "mathematical",
+      "theorem",
+      "proof",
+      "probability",
+      "geometry",
+      "topology",
+      "algebra",
+      "analysis",
+      "number theory",
+      "combinatorics",
+      "differential equation",
+      "dynamical system"
+     ]
+    }
+   },
+   "sources": [
+    {
+     "id": "ias",
+     "name": "Institute for Advanced Study",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@videosfromIAS",
+     "channel_id": "UC8aRaZ6_0weiS50pvCmo0pw",
+     "filter": 1,
+     "about": "Institute for Advanced Study: seminars and lectures."
+    },
+    {
+     "id": "ipam",
+     "name": "IPAM",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@IPAMUCLA",
+     "channel_id": "UCGzuiiLdQZu9wxDNJHO_JnA",
+     "filter": 1,
+     "about": "Institute for Pure & Applied Mathematics: workshops."
+    },
+    {
+     "id": "3b1b",
+     "name": "3Blue1Brown",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@3blue1brown",
+     "channel_id": "UCYO_jab_esuFRV4b17AJtAw",
+     "filter": 1,
+     "about": "Visual mathematics."
+    },
+    {
+     "id": "numberphile",
+     "name": "Numberphile",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@numberphile",
+     "channel_id": "UCoxcjq-8xIDTYp3uz647V5A",
+     "filter": 1,
+     "about": "Mathematics explained."
+    },
+    {
+     "id": "mathmoments",
+     "name": "Mathematical Moments (AMS)",
+     "kind": "podcast",
+     "url": "https://www.ams.org/rss/mathmoments.xml",
+     "filter": 1,
+     "about": "American Mathematical Society."
+    }
+   ]
+  },
+  {
+   "id": "medicine",
+   "name": "Medicine & public health",
+   "arxiv": [
+    "q-bio.QM"
+   ],
+   "biorxiv": [
+    "immunology",
+    "cancer biology",
+    "epidemiology",
+    "pharmacology and toxicology"
+   ],
+   "terms": [
+    "clinical trial",
+    "immunotherapy",
+    "epidemiology",
+    "public health",
+    "drug discovery"
+   ],
+   "topics": {
+    "medicine and health": {
+     "weight": 3,
+     "terms": [
+      "medicine",
+      "medical",
+      "clinical",
+      "patient",
+      "disease",
+      "therapy",
+      "treatment",
+      "public health",
+      "epidemiology",
+      "vaccine",
+      "cancer",
+      "immunology",
+      "drug"
+     ]
+    }
+   },
+   "sources": [
+    {
+     "id": "nih",
+     "name": "NIH VideoCast",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@NIHVideoCast",
+     "channel_id": "UCgyzPgagPZxXM8dOAjE9B2w",
+     "filter": 1,
+     "about": "US National Institutes of Health: lectures."
+    },
+    {
+     "id": "wellcome",
+     "name": "Wellcome",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@WellcomeTrust",
+     "channel_id": "UCwAOBu5maiCev_T-XXF_INg",
+     "filter": 1,
+     "about": "Wellcome: biomedical research."
+    },
+    {
+     "id": "broad",
+     "name": "Broad Institute",
+     "kind": "youtube",
+     "url": "https://www.youtube.com/@BroadInstitute",
+     "channel_id": "UCv4IbnP9j9RC_aZAs8wqdeQ",
+     "filter": 1,
+     "about": "Broad Institute of MIT and Harvard."
+    },
+    {
+     "id": "lancet",
+     "name": "The Lancet Voice",
+     "kind": "podcast",
+     "url": "https://feed.podbean.com/lancetvoice/feed.xml",
+     "filter": 1,
+     "about": "The Lancet's podcast."
+    }
+   ]
+  }
+ ]
+}

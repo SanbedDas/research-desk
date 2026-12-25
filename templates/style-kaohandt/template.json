@@ -1,0 +1,10 @@
+{
+  "name": "Kao lecture notes",
+  "category": "Styles \u00b7 Notes",
+  "description": "kaobook's handout class: margin notes, margin figures and margin table of contents. Notes that read like a beautiful book.",
+  "main": "main.tex",
+  "order": 1,
+  "package": "kaohandt (shipped with the template)",
+  "fonts": "Palatino (newpx)",
+  "style": true
+}

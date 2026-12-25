@@ -1,0 +1,65 @@
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\usepackage{libertinus}
+\usepackage{microtype}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{xcolor}
+\definecolor{night}{HTML}{0F1A2E}
+\definecolor{gold}{HTML}{D4AF37}
+\definecolor{mist}{HTML}{E8E4D8}
+\pagecolor{night}\color{mist}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{shadings,calc}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{result}{enhanced,colback=night!88!gold,colframe=gold,coltext=mist,boxrule=0.4pt,arc=0pt,
+  left=12pt,right=12pt,borderline west={3pt}{0pt}{gold},fonttitle=\scshape\color{night},title=Result,
+  attach boxed title to top left={yshift=-2mm,xshift=8mm},boxed title style={colback=gold,arc=0pt,boxrule=0pt}}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]{\raggedleft}{\fontsize{90}{90}\selectfont\color{gold}\thechapter}{-6pt}
+  {\Huge\scshape\color{mist}}[{\color{gold}\titlerule[0.6pt]}]
+\titleformat{\section}{\Large\color{gold}}{\thesection}{0.8em}{}
+\usepackage{etoc}
+\etocsettocstyle{\chapter*{\color{gold}Contents}}{}
+\usepackage[numbers]{natbib}
+\usepackage[colorlinks,allcolors=gold]{hyperref}
+
+\begin{document}
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \shade[top color=night!60!black,bottom color=night!70!blue!60!black] (current page.south west) rectangle (current page.north east);
+  \foreach \r/\o in {9/0.06,7/0.09,5/0.12,3/0.18}
+     \fill[gold,opacity=\o] ($(current page.north east)+(-3,-5)$) circle (\r);
+  \draw[gold,line width=0.8pt] ($(current page.north west)+(2,-2)$) rectangle ($(current page.south east)+(-2,2)$);
+  \node[anchor=west,text width=13cm,align=flush left] at ($(current page.west)+(3,2)$)
+     {{\fontsize{40}{44}\selectfont\color{mist}A clock made\\of three genes\par}\vspace{16pt}{\Large\color{gold}\scshape Your Name}};
+  \node[anchor=south west,text width=13cm,align=left] at ($(current page.south west)+(3,3)$)
+     {\color{mist}\scshape A thesis submitted for the degree of Doctor of Philosophy\\ Department, Institution \textperiodcentered\ \the\year};
+\end{tikzpicture}
+\end{titlepage}
+\tableofcontents
+\chapter{Introduction}
+Cells keep time with genes that control one another. Elowitz and Leibler built such a clock from scratch: three
+repressors in \emph{Escherichia coli}, each switching off the next \citep{elowitz2000}.
+\begin{result}A ring of repressors can oscillate when their number is odd and their messages and proteins decay at similar rates.\end{result}
+\section{Background}
+Why does a ring of three genes oscillate when a pair settles down? The answer lies in the odd number: each gene
+ends up, after one turn of the ring, working against itself, and does so with a delay.
+
+In scaled units, the messenger RNA $m_i$ of each gene is held down by the protein $p_j$ of the gene before it,
+\begin{equation}
+  \frac{dm_i}{dt} = -m_i + \frac{\alpha}{1+p_j^{\,n}} + \alpha_0.
+\end{equation}
+
+\chapter{Model}
+Each gene makes a protein that stops the next one from being read. A pair of such genes settles into one of two states
+and remembers it \citep{gardner2000}; a ring of three never settles, and the proteins rise and fall in turn.
+\colorlet{ACC}{gold}\colorlet{FIGC}{mist}
+\begin{center}\begin{tikzpicture}
+    \foreach \a/\n in {90/A,-30/B,210/C} \node[circle, draw=ACC, very thick, text=FIGC, minimum size=8mm] (\n) at (\a:1.3) {\n};
+    \draw[FIGC!70, thick, -|, shorten >=3pt, shorten <=2pt] (A) to[bend left=20] (B);
+    \draw[FIGC!70, thick, -|, shorten >=3pt, shorten <=2pt] (B) to[bend left=20] (C);
+    \draw[FIGC!70, thick, -|, shorten >=3pt, shorten <=2pt] (C) to[bend left=20] (A);
+\end{tikzpicture}\end{center}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

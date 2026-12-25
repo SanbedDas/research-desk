@@ -1,0 +1,7 @@
+{
+  "name": "Conference abstract",
+  "category": "Talks & posters",
+  "description": "A one-page abstract for a meeting or workshop: several authors with numbered affiliations and full addresses, a corresponding author, keywords, an optional figure and a few references.",
+  "main": "main.tex",
+  "order": 99
+}

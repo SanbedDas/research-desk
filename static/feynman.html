@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat · Research Desk</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+body{display:flex;gap:12px;padding:12px;overflow:hidden}
+
+/* ---------- sidebar ---------- */
+#side{width:272px;flex:none;display:flex;flex-direction:column;min-height:0;border-radius:var(--r-lg)}
+.side-top{display:flex;align-items:center;gap:8px;padding:16px 14px 10px}
+.brand{font:600 20px/1 var(--serif);letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+#newBtn{margin:4px 14px 10px;justify-content:center;padding:9px;font-weight:600;border-radius:var(--r-lg)}
+#search{margin:0 14px 8px;border:1px solid var(--line);background:var(--glass-3);border-radius:var(--r);padding:7px 11px;font-size:13px;outline:none}
+#search:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
+#list{flex:1;overflow-y:auto;padding:0 8px 16px}
+.grp{font:var(--t-label);color:var(--faint);padding:14px 10px 5px;text-transform:uppercase;letter-spacing:var(--t-label-ls)}
+.item{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:var(--r);cursor:pointer;font-size:13.5px;color:var(--ink);position:relative;transition:background .15s}
+.item:hover{background:var(--chip-2)}
+.item.on{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+.item.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--grad)}
+.item .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .del{visibility:hidden;font-size:12px} .item:hover .del{visibility:visible}
+.live{width:8px;height:8px;border-radius:50%;background:var(--accent-2);flex:none;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.side-foot{padding:12px 14px;border-top:1px solid var(--line);font-size:11.5px}
+.side-foot code{font-size:11px;background:var(--chip);padding:0 4px;border-radius:4px}
+
+/* ---------- main column ---------- */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#top{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px;border-radius:var(--r-lg);min-height:50px;margin-bottom:4px}
+#title{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text;border-radius:var(--r);padding:3px 8px}
+#title:hover{background:var(--chip-2)}
+#titleIn{font-weight:600;font-size:14.5px;border:1px solid var(--accent);border-radius:var(--r);padding:3px 8px;background:var(--glass-2);min-width:260px;outline:none}
+#status{display:flex;align-items:center;gap:6px}
+#status:not(:empty)::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent-2);animation:pulse 1.2s infinite}
+#sideToggle,#focusBtn{display:inline-flex;align-items:center;justify-content:center}
+@media (min-width:861px){
+  #side{transition:width .25s ease,margin .25s ease,opacity .2s ease;overflow:hidden}
+  body.side-hidden #side{width:0;margin-right:-12px;opacity:0;pointer-events:none;border-width:0}
+}
+/* focus: only the conversation, like a full-screen chat */
+body.focus #side,body.focus #files{display:none}
+body.focus #top{background:transparent;box-shadow:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.focus #top>:not(#sideToggle):not(#title):not(.grow):not(#status):not(#focusBtn){display:none!important}
+body.focus #sideToggle{display:none}
+.seg{display:inline-flex;padding:3px;border-radius:var(--r-lg);background:var(--glass-3);border:1px solid var(--line);gap:2px}
+.seg button{border:0;background:none;color:var(--muted);font-size:12.5px;padding:4px 12px;border-radius:var(--r);cursor:pointer;display:flex;align-items:center;gap:6px}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--chip-2);color:var(--ink);box-shadow:0 0 0 1px var(--line-2) inset}
+.seg .dotA{width:7px;height:7px;border-radius:50%}
+.dotA.feynman{background:var(--accent)}.dotA.claude{background:#c98f6f}.dotA.chatgpt{background:#6fb39a}.dotA.gemini{background:#8f9be0}.dotA.ollama{background:#b8b8b8}.dotA.more{background:#d4a94a}
+.badge{font-size:10px;border-radius:999px;padding:0 6px;border:1px solid var(--line-2);color:var(--muted);flex:none}
+.badge.claude{color:#d7a487;border-color:rgba(201,143,111,.4)} .badge.chatgpt{color:#86c7ae;border-color:rgba(111,179,154,.4)}
+.badge.gemini{color:#aab4ea;border-color:rgba(143,155,224,.4)} .badge.ollama{color:#c8c8c8;border-color:rgba(184,184,184,.35)}
+:root[data-mode=light] .badge.claude{color:#a35a32}:root[data-mode=light] .badge.chatgpt{color:#2f7d62}:root[data-mode=light] .badge.gemini{color:#4d5bb3}:root[data-mode=light] .badge.ollama{color:#5f6470}
+:root[data-mode=light] .orb{}
+.sidenav{display:flex;flex-direction:column;gap:1px;padding:0 8px 6px}
+.sidenav button{border:0;background:none;color:var(--muted);text-align:left;padding:7px 10px;border-radius:var(--r);cursor:pointer;font-size:13.5px;display:flex;gap:9px;align-items:center}
+.sidenav button:hover,.sidenav button.on{background:var(--chip-2);color:var(--ink)}
+.sidenav svg{width:16px;height:16px;flex:none}
+.ptag{font-size:10.5px;color:var(--faint);flex:none;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pchip{font-size:12px;color:var(--accent-ink);border:1px solid var(--line-2);background:var(--chip);border-radius:999px;padding:2px 10px;cursor:pointer;white-space:nowrap}
+#pane{flex:1;overflow-y:auto;min-height:0}
+#pane[hidden]{display:none}
+.pw{max-width:900px;margin:0 auto;padding:26px 22px 60px}
+.pw h1{font:500 28px/1.2 var(--serif);margin:0 0 6px}
+.pw h2{font:600 15px var(--sans);margin:26px 0 10px;color:var(--ink)}
+.pw .lead{color:var(--muted);margin:0 0 18px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.pcard{border-radius:var(--r-lg);padding:16px;cursor:pointer;transition:border-color .2s,transform .2s}
+.pcard:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.pcard b{display:block;font-size:15px;margin-bottom:4px}.pcard p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.fld{width:100%;border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r-lg);padding:9px 12px;outline:none;color:var(--ink)}
+.fld:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+textarea.fld{min-height:120px;resize:vertical;font:13.5px/1.55 var(--sans)}
+textarea.fld.code{font:13px/1.55 var(--mono)}
+.lbl{display:block;font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:16px 0 6px}
+.frow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--glass-3);margin-bottom:6px;font-size:13.5px}
+.frow .grow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick{max-height:320px;overflow-y:auto;margin-top:8px}
+.limitbox{border:1px solid rgba(201,160,106,.45);background:rgba(201,160,106,.07);border-radius:var(--r-lg);padding:10px 13px;margin:8px 0;font-size:13.5px}
+.limitbox .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.conn{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.acct{border:1px solid var(--line-2);border-radius:var(--r-lg);padding:12px 14px;margin:8px 0;background:var(--glass-3);display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.acct .ic{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+.acct .tx{flex:1;min-width:220px}.acct .tx b{font-size:14px}.acct .tx .meta{display:block;margin-top:2px;line-height:1.5}
+.acct .st{font-size:12px;margin-top:4px}.acct .st.ok{color:var(--ok)}.acct .st.warn{color:#d9a441}
+.acct .bt{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.disclose{border-left:3px solid var(--accent);padding:8px 12px;background:var(--glass-3);border-radius:0 10px 10px 0;font-size:13px;line-height:1.6;color:var(--muted)}
+.disclose b{color:var(--ink)}
+.dlg-bg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}
+.dlg{width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:var(--r-lg);padding:18px 20px;background:var(--glass-2);border:1px solid var(--line-2);box-shadow:var(--shadow)}
+.dlg h2{font:var(--t-sec);margin:0 0 10px}
+.dlg ol{margin:6px 0 10px;padding-left:20px;line-height:1.75;font-size:13.5px}
+.dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.dlg .note{font-size:12.5px;color:var(--muted);line-height:1.55;background:var(--glass-3);border-radius:var(--r);padding:8px 11px;margin-top:8px}
+#aiLine{font-size:11.5px;color:var(--faint);margin-top:2px}
+.conn.prov{flex-wrap:wrap}.conn .btn.sm{padding:4px 10px;font-size:12.5px}.conn .fld.sm{padding:5px 9px;font-size:12.5px;width:200px;max-width:100%}.conn .grow{flex:1;min-width:160px}
+.conn code{font:12px var(--mono);background:var(--chip-2);padding:2px 7px;border-radius:6px;user-select:all}
+.navl{font-size:12.5px;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:var(--r)}.navl:hover{color:var(--ink);background:var(--chip-2)}
+.login code{font:13px var(--mono);background:var(--chip-2);border:1px solid var(--line);padding:6px 10px;border-radius:var(--r);display:inline-block;margin:6px 0 14px;user-select:all}
+#scroll{flex:1;overflow-y:auto;min-height:0;mask-image:linear-gradient(transparent 0,#000 18px,#000 calc(100% - 24px),transparent 100%)}
+#thread{max-width:800px;margin:0 auto;padding:26px 22px 40px}
+
+/* messages */
+.u{display:flex;justify-content:flex-end;margin:22px 0 10px;animation:rise .25s ease-out}
+.u .bub{background:var(--grad);color:var(--user-ink);border-radius:var(--r-lg) 20px 6px 20px;padding:10px 16px;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere;
+  box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 30%,transparent),0 1px 0 rgba(255,255,255,.35) inset}
+.u .bub details summary{cursor:pointer;color:rgba(255,255,255,.8);font-size:12.5px}
+.chipnote{font-size:11px;color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:1px 9px;margin-bottom:6px;display:inline-block}
+.u img{max-width:170px;border-radius:var(--r-lg);display:block;margin-bottom:6px;border:1px solid rgba(255,255,255,.3)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.u.old,.a.old{animation:none}
+.a{margin:8px 0 6px;position:relative;padding-left:38px;animation:rise .25s ease-out}
+.a::before{content:"";position:absolute;left:2px;top:3px;width:24px;height:24px;border-radius:50%;
+  background:var(--accent-fill)}
+.a .acts{display:flex;gap:2px;margin-top:4px;opacity:.45;transition:opacity .15s}
+.a:hover .acts{opacity:1}
+.md{overflow-wrap:anywhere}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4{font-family:var(--serif);line-height:1.25;margin:20px 0 8px;letter-spacing:-.005em}
+.md h1{font-size:24px}.md h2{font-size:20px}.md h3,.md h4{font-size:16.5px}
+.md p{margin:0 0 12px}.md ul,.md ol{padding-left:22px;margin:4px 0 12px}.md li{margin:3px 0}.md li::marker{color:var(--accent)}
+.md b,.md strong{color:var(--ink);font-weight:650}
+.md code{font:13px var(--mono);background:var(--chip-2);border:1px solid var(--line);border-radius:6px;padding:0 5px}
+.md pre{font:12.5px/1.55 var(--mono);background:var(--glass-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;overflow-x:auto;margin:10px 0}
+.md table{border-collapse:separate;border-spacing:0;font-size:13.5px;margin:10px 0;display:block;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--glass-3)}
+.md td,.md th{border-bottom:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+.md tr:last-child td{border-bottom:0}
+.md th{background:var(--chip-2);font-weight:600}
+.md a{text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)} .md a:hover{border-bottom-color:var(--accent)}
+.cursor::after{content:"";display:inline-block;width:8px;height:16px;margin-left:3px;border-radius:2px;background:var(--grad);vertical-align:-3px;animation:pulse 1s infinite}
+
+.think{margin:4px 0 12px;padding:6px 12px;border-radius:var(--r-lg);background:var(--glass-3);border:1px solid var(--line);color:var(--muted);font-size:13.5px}
+.think:not([open]){width:fit-content;padding:4px 12px;border-radius:999px}
+.think summary{cursor:pointer;list-style:none;font-size:12.5px;color:var(--faint);display:flex;align-items:center;gap:6px}
+.think summary::-webkit-details-marker{display:none}
+.think summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.think[open] summary::before{transform:rotate(45deg)}
+.think .md{margin-top:8px;white-space:pre-wrap}
+
+.tool{margin:4px 0;font-size:13px}
+.tool>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;color:var(--muted);padding:5px 12px 5px 8px;border-radius:var(--r-lg);width:fit-content;max-width:100%;
+  background:var(--glass-3);border:1px solid var(--line);transition:border-color .15s,background .15s}
+.tool>summary::-webkit-details-marker{display:none}
+.tool>summary:hover{border-color:var(--line-2);background:var(--chip-2)}
+.tool .lbl{color:var(--ink);white-space:nowrap;font-weight:500}
+.tool .arg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-family:var(--mono);font-size:11.5px}
+.tool .st{width:18px;height:18px;flex:none;display:grid;place-items:center;font-size:10px;border-radius:50%}
+.tool.run .st::before{content:"";width:11px;height:11px;border:2px solid var(--line-2);border-top-color:var(--accent-2);border-radius:50%;animation:spin .8s linear infinite}
+.tool.ok .st{background:rgba(67,214,194,.15)} .tool.ok .st::before{content:"✓";color:var(--ok);font-weight:700}
+.tool.err .st{background:rgba(255,120,100,.15)} .tool.err .st::before{content:"!";color:var(--red);font-weight:800}
+.tool.err .lbl{color:var(--red)}
+.tool.run>summary{border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tool .body{margin:6px 0 10px 26px}
+.tool pre{font:12px/1.5 var(--mono);background:var(--glass-2);border:1px solid var(--line);border-radius:var(--r);padding:9px 11px;max-height:300px;overflow:auto;margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.notice{font-size:12.5px;color:var(--muted);text-align:center;margin:14px auto;width:fit-content;padding:4px 12px;border-radius:999px;background:var(--glass-3);border:1px solid var(--line)}
+.notice.err{color:var(--red);border-color:rgba(255,120,100,.35)}
+.errbox{border:1px solid rgba(255,120,100,.45);background:rgba(255,120,100,.08);color:var(--red);border-radius:var(--r-lg);padding:9px 13px;font-size:13.5px;margin:8px 0}
+.working{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:10px 0 10px 38px}
+.working .dots::after{content:"";animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.spark{width:18px;height:18px;border-radius:50%;background:conic-gradient(from 0deg,var(--accent),transparent);animation:spin 1.6s linear infinite;flex:none;
+  -webkit-mask:radial-gradient(circle,transparent 4px,#000 5px);mask:radial-gradient(circle,transparent 4px,#000 5px)}
+
+/* ---------- empty state ---------- */
+.hello{max-width:720px;margin:7vh auto 0;text-align:center;padding:0 20px}
+.orb{width:92px;height:92px;margin:0 auto 22px;background:url(/logo.png) center/contain no-repeat;
+  }
+@keyframes float{50%{transform:translateY(-8px)}}
+.hello h1{font:500 36px/1.15 var(--serif);margin:0 0 10px;letter-spacing:-.015em;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hello p{color:var(--muted);margin:0 auto 28px;max-width:560px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;text-align:left}
+.card{border-radius:var(--r-lg);padding:14px 15px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:transform .2s,box-shadow .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 50%,transparent);box-shadow:var(--glow)}
+.card .ic{width:34px;height:34px;flex:none;border-radius:var(--r);display:grid;place-items:center;background:var(--grad);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent)}
+.card .ic svg{width:18px;height:18px}
+.card b{display:block;font-size:14px;margin-bottom:2px} .card span{font-size:12.5px;color:var(--muted);line-height:1.45}
+
+/* ---------- composer ---------- */
+#composerWrap{padding:6px 10px 4px;position:relative}
+#composer,#queue,#cmdMenu .box,.hint,#attach{max-width:800px;margin-left:auto;margin-right:auto}
+#composer{border-radius:var(--r-lg);padding:12px 12px 9px 16px;transition:box-shadow .2s,border-color .2s}
+#composer:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:var(--glow)}
+#input{width:100%;border:0;background:transparent;resize:none;outline:none;max-height:240px;min-height:26px;padding:2px 2px 8px;line-height:1.55;font-size:15px}
+#input::placeholder{color:var(--faint)}
+.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bar select{border:1px solid var(--line);background:var(--glass-3);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--muted);cursor:pointer;max-width:190px;outline:none;-webkit-appearance:none;appearance:none}
+.bar select:hover{border-color:var(--accent);color:var(--ink)}
+.bar select option{background:var(--bg0);color:var(--ink)}
+.tog{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);border:1px solid var(--line);background:var(--glass-3);border-radius:999px;padding:3px 11px;cursor:pointer;user-select:none;transition:all .15s}
+.tog::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.tog.on{color:var(--accent-ink);border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.tog.on::before{background:var(--accent-2)}
+.tog input{display:none}
+#sendBtn{width:38px;height:38px;border-radius:50%;border:0;background:var(--grad);color:#fff;cursor:pointer;font-size:17px;font-weight:700;display:grid;place-items:center;
+  box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 45%,transparent),0 1px 0 rgba(255,255,255,.35) inset;transition:transform .15s,opacity .15s,box-shadow .15s}
+#sendBtn:hover:not(:disabled){transform:scale(1.06);box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 60%,transparent)}
+#sendBtn:disabled{opacity:.35;cursor:default;box-shadow:none}
+#sendBtn.stop{background:var(--glass-2);color:var(--ink);border:1px solid var(--line-2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+#sendBtn.stop::before{content:"";width:11px;height:11px;background:currentColor;border-radius:3px}
+.hint{font-size:11.5px;color:var(--faint);text-align:center;margin-top:8px}
+#queue{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+#queue div{font-size:12.5px;color:var(--muted);background:var(--glass);border:1px solid var(--line);border-radius:var(--r-lg);padding:5px 12px;}
+#attach{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#attach .im{position:relative} #attach img{height:58px;border-radius:var(--r-lg);display:block;border:1px solid var(--line-2)}
+#attach .im button{position:absolute;top:-7px;right:-7px;border-radius:50%;border:1px solid var(--line-2);background:var(--glass-2);width:21px;height:21px;font-size:11px;cursor:pointer;padding:0}
+#cmdMenu{position:absolute;bottom:100%;left:0;right:0;margin-bottom:-2px;padding:0 10px}
+#cmdMenu .box{border-radius:var(--r-lg);max-height:340px;overflow-y:auto;padding:7px;background:var(--glass-2)}
+.cmd{display:flex;gap:12px;padding:8px 11px;border-radius:var(--r);cursor:pointer;align-items:baseline}
+.cmd.on,.cmd:hover{background:var(--accent-soft)}
+.cmd b{font-family:var(--mono);font-size:13px;white-space:nowrap;color:var(--accent-ink)} .cmd span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmdh{font:var(--t-label);color:var(--faint);padding:8px 11px 3px;text-transform:uppercase;letter-spacing:var(--t-label-ls)}
+
+/* ---------- files drawer ---------- */
+#files{width:410px;flex:none;display:flex;flex-direction:column;min-height:0;border-radius:var(--r-lg)}
+#files[hidden]{display:none}
+#files header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px}
+#filesBody{flex:1;overflow-y:auto;padding:12px 16px}
+#act{width:410px;flex:none;display:flex;flex-direction:column;min-height:0;border-radius:var(--r-lg)}
+#act[hidden]{display:none}
+#act header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#actBody{flex:1;overflow-y:auto;padding:12px 14px;font-size:13px}
+#actBody h4{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:14px 0 6px}
+.seg2{display:inline-flex;border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden}
+.seg2 button{border:0;background:none;color:var(--muted);padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}.seg2 button.on{background:var(--chip-2);color:var(--ink)}
+.ae{display:flex;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.45}
+.ae .at{font:11px var(--mono);color:var(--faint);flex:none;padding-top:1px}
+.ae.model-done>div>div:first-child{color:var(--ink)}.ae.tool>div>div:first-child{color:var(--accent-ink)}.ae.error>div>div:first-child{color:var(--red)}.ae.done>div>div:first-child{font-weight:600}
+.ae pre{font:11px/1.4 var(--mono);white-space:pre-wrap;word-break:break-word;background:var(--glass-3);padding:6px 8px;border-radius:var(--r);margin:4px 0 0;max-height:160px;overflow:auto}
+.src{display:flex;gap:8px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line)}
+.src .sl{flex:1;min-width:0;display:flex;flex-direction:column}.src .sl a{font-weight:600;font-size:12.5px;color:var(--accent-ink);text-decoration:none}
+.src .sl .meta{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.src .via{font:10.5px var(--mono);color:var(--faint)}
+.src .btn.sm,.pill{padding:3px 8px;font-size:11.5px}.pill{border:1px solid var(--line-2);border-radius:999px;color:var(--ok)}
+table.ut{width:100%;border-collapse:collapse;font-size:12.5px}.ut td{padding:4px 2px;border-bottom:1px solid var(--line)}.ut td:last-child{text-align:right;font-variant-numeric:tabular-nums}.ut tr.tot td{font-weight:600}
+.meter{height:8px;border-radius:99px;background:var(--chip-2);overflow:hidden}.meter span{display:block;height:100%;background:var(--grad)}
+.usage{font:11px var(--mono);color:var(--faint);margin:4px 0 2px;cursor:help}
+.citeadd{border:1px solid var(--line-2);background:var(--glass-3);color:var(--accent-ink);border-radius:999px;font-size:10.5px;padding:0 6px;margin-left:4px;cursor:pointer;vertical-align:1px}
+.citeadd:disabled{color:var(--ok);cursor:default}
+.popm{position:fixed;z-index:70;min-width:230px;border-radius:var(--r-lg);padding:5px;background:var(--glass-2);border:1px solid var(--line-2);box-shadow:var(--shadow)}
+.popm button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:7px 10px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px}.popm button:hover{background:var(--chip-2)}
+@media (max-width:860px){#act{position:fixed;inset:8px 8px 8px auto;width:min(410px,calc(100vw - 16px));z-index:5;background:var(--glass-2)}}
+.file{padding:9px 11px;border-radius:var(--r-lg);cursor:pointer;font-size:13.5px;border:1px solid transparent;transition:all .15s;margin-bottom:2px}
+.file:hover{background:var(--chip-2);border-color:var(--line)} .file .meta{font-size:11.5px}
+#filesBody .md{font-size:14px}
+
+@media (max-width:860px){
+  body{padding:8px;gap:0}
+  #side{position:fixed;inset:8px auto 8px 8px;z-index:5;transform:translateX(calc(-100% - 20px));transition:transform .25s;background:var(--glass-2)}
+  body.side-open #side{transform:none}
+  #files{position:fixed;inset:8px 8px 8px auto;width:min(410px,calc(100vw - 16px));z-index:5;background:var(--glass-2)}
+  #thread{padding:16px 10px 30px} #composerWrap{padding:6px 0 2px}
+  .a{padding-left:0} .a::before{display:none} .working{margin-left:0}
+  .hello h1{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* narrow windows: the assistants not in use keep a short name */
+@media (max-width:1180px){#asst button:not(.on){padding-left:8px;padding-right:8px}#asst button:not(.on) .al[data-s]{font-size:0}#asst button:not(.on) .al[data-s]::after{content:attr(data-s);font-size:12.5px}}
+.modechip{font-size:11.5px;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:2px 9px;white-space:nowrap;cursor:help}
+.u{flex-wrap:wrap}
+.u .uacts{flex-basis:100%;display:flex;justify-content:flex-end;gap:2px;opacity:0;transition:opacity .12s;margin-top:2px}
+.u:hover .uacts,.u .uacts:focus-within{opacity:1}
+.u .uacts button{border:0;background:none;color:var(--faint);font-size:11.5px;padding:2px 6px;border-radius:var(--r-sm);cursor:pointer}
+.u .uacts button:hover{color:var(--ink);background:var(--chip-2)}
+.u .uedit{flex-basis:100%;max-width:min(680px,90%);margin-left:auto}
+.u .uedit textarea{width:100%;border:1px solid var(--accent);border-radius:var(--r-lg);padding:10px 12px;background:var(--surface);color:var(--ink);font:inherit;resize:vertical}
+.u .uedit .row{display:flex;gap:6px;align-items:center;margin-top:6px}
+.u .srcs{margin:6px 0 0 auto;max-width:min(640px,88%);font-size:12px;color:var(--muted);text-align:left}
+.u .srcs summary{cursor:pointer;list-style:none}.u .srcs summary::-webkit-details-marker{display:none}
+.u .srcs div{padding:3px 0;border-top:1px solid var(--line);line-height:1.45}
+.a .acts .chk-btn{font-size:11.5px;padding:1px 9px;margin-left:4px}
+.cfold{margin:0 0 6px;padding:2px 0 6px;border-bottom:1px solid var(--line)}
+.cf-h{display:flex;align-items:center;padding:0 4px}.cf-tg{border:0;background:none;color:var(--faint);font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.07em;cursor:pointer;padding:4px 2px}
+.cf{display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--muted)}
+.cf:hover{background:var(--chip)}.cf.on{background:var(--chip-2);color:var(--ink)}.cf.drop{outline:2px dashed var(--accent);outline-offset:-2px}
+.cf .ic{width:14px;text-align:center;color:var(--faint)}.cf .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cf .c{font-size:11px;color:var(--faint)}
+.cf .fx,.cf-h .fx{border:0;background:none;color:var(--faint);cursor:pointer;padding:0 3px;font-size:12px}.cf .fx{display:none}.cf:hover .fx{display:inline}
+#list .item .more{visibility:hidden;font-size:14px;padding:0 4px;line-height:1}#list .item:hover .more,#list .item .more.open{visibility:visible}
+@media (hover:none){#list .item .more{visibility:visible}}
+.item .t input{width:100%;font:inherit;color:var(--ink);background:var(--glass-3);border:1px solid var(--accent);border-radius:6px;padding:1px 5px;outline:0}
+.cfmenu button.danger{color:var(--red)}.cfmenu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+#list .item .ftag{font-size:10.5px;color:var(--faint);white-space:nowrap;margin-left:4px}
+.cfmenu{position:fixed;z-index:90;display:flex;flex-direction:column;min-width:200px;max-height:60vh;overflow-y:auto;padding:4px;border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.cfmenu button{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;text-align:left;padding:6px 10px;border-radius:var(--r);cursor:pointer}
+.cfmenu button:hover:not(:disabled){background:var(--chip-2)}.cfmenu button:disabled{color:var(--faint)}
+</style>
+</head>
+<body>
+<aside id="side" class="glass" aria-label="Conversations">
+  <div class="side-top"><span class="brand"><span class="logo"></span>Chats</span><span class="grow"></span><a class="btn" href="/" title="Back to Research Desk">Desk</a></div>
+  <button class="btn primary" id="newBtn">+ New chat</button>
+  <nav class="sidenav">
+    <button data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects</button>
+    <button data-view="skills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m13 2-9 12h7l-1 8 9-12h-7z"/></svg>Skills</button>
+    <button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Instructions &amp; models</button>
+  </nav>
+  <input id="search" type="search" placeholder="Search chats" aria-label="Search chats">
+  <nav id="list"></nav>
+  <div class="side-foot meta">Switch model anytime: the chat carries on. Feynman chats are shared with the <code>feynman</code> terminal app.</div>
+</aside>
+
+<div id="main">
+  <div id="top" class="glass">
+    <button class="icon" id="sideToggle" aria-label="Hide or show the chat list" title="Hide the chat list (⌘\ or Ctrl+\)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+    <div class="seg" id="asst" data-collapse="0.1" role="tablist" aria-label="Assistant">
+      <button data-a="feynman" title="Research agent: searches papers and the web, reads PDFs, runs code"><span class="dotA feynman"></span><span class="al">Feynman</span></button>
+      <button data-a="feynman-local" title="Feynman, the research agent, on a model running on this computer through Ollama"><span class="dotA feynman"></span><span class="al" data-s="Local">Feynman · local</span></button>
+      <button data-a="ollama" title="Chat with a local model through Ollama: free and private. Models that can use tools get web search and the research databases"><span class="dotA ollama"></span><span class="al">Ollama</span></button>
+    </div>
+    <div id="title" data-collapse="0.8" title="Click to rename">New chat</div>
+    <span class="pchip" id="projChip" hidden></span>
+    <span class="grow"></span>
+    <span class="meta" id="status"></span>
+    <button class="btn" id="tokBtn" data-collapse="2" title="Tokens and cost of this chat">Tokens</button>
+    <button class="btn" id="actBtn" data-collapse="2" title="What happens behind the scenes: each model call, tool call and source">Activity</button>
+    <button class="btn" id="expBtn" data-collapse="2" title="Save to notes, or download as Markdown or LaTeX">Export ▾</button>
+    <button class="btn" id="jrnBtn" hidden>Save to notes</button>
+    <a class="navl" href="/library">Library</a><a class="navl" href="/talks">Talks</a>
+    <a class="navl" href="/equations">Equations</a>
+    <a class="navl" href="/write">Write</a><a class="navl" href="/journals">Journals</a><a class="navl" href="/help" title="How to use Research Desk">Guide</a>
+    <button class="btn" id="filesBtn" data-collapse="1">Files</button>
+    <button class="icon" id="focusBtn" aria-label="Focus mode" title="Focus: only the conversation (⌘⇧F or Ctrl+Shift+F; Esc leaves)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div id="pane" hidden></div>
+  <div id="scroll"><div id="thread" data-disclose="ai search" data-disclose-what="the answers, and any searches the agent ran" data-disclose-src="the web and paper databases"></div></div>
+  <div id="composerWrap">
+    <div id="cmdMenu" hidden><div class="box glass" id="cmdBox"></div></div>
+    <div id="queue"></div>
+    <div id="attach"></div>
+    <form id="composer" class="glass" autocomplete="off">
+      <textarea id="input" rows="1" placeholder="Ask Feynman anything, or type / for a workflow" aria-label="Message"></textarea>
+      <div class="bar">
+        <button type="button" class="icon" id="slashBtn" title="Workflows and skills" style="font-family:var(--mono);font-size:14px">/</button>
+        <button type="button" class="icon" id="imgBtn" title="Attach an image (or paste one)">⊕</button>
+        <input type="file" id="imgFile" accept="image/*" multiple hidden>
+        <label class="tog" id="profTog" title="Start new chats with your research profile from the desk, so answers fit your work"><input type="checkbox" id="profile">My profile</label>
+        <span class="grow"></span>
+        <span class="modechip" id="modeChip" hidden></span>
+        <select id="model" aria-label="Model"></select>
+        <select id="thinking" aria-label="Thinking"></select>
+        <button id="sendBtn" type="submit" aria-label="Send" disabled>↑</button>
+      </div>
+    </form>
+    <div class="hint" id="hint"></div><div id="aiLine"></div>
+  </div>
+</div>
+
+<aside id="act" class="glass" hidden aria-label="Activity">
+  <header><span class="seg2"><button data-at="activity" class="on">Activity</button><button data-at="sources">Sources</button><button data-at="usage">Usage</button><button data-at="check" title="Check an answer's citations against the sources">Check</button></span><span class="grow"></span><button class="icon" id="actClose" aria-label="Close">✕</button></header>
+  <div id="actBody"></div>
+</aside>
+<aside id="files" class="glass" hidden aria-label="Files">
+  <header><button class="icon" id="filesBack" hidden aria-label="Back to files">←</button><span id="filesTitle" class="grow">Files</span><button class="icon" id="filesClose" aria-label="Close files">✕</button></header>
+  <div id="filesBody"></div>
+</aside>
+
+<dialog id="uiDlg"></dialog>
+<div id="toast" role="status"></div>
+
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const thread=$('#thread'), scroller=$('#scroll'), input=$('#input'), sendBtn=$('#sendBtn');
+let C=null;            // the open chat: {cid, seq, state, messages, commands, models, levels}
+let es=null, lastSeq=0, streaming=false, sessions=[], profile=null, images=[];
+let group=null, cur=null, tools={}, echoes=0, working=null;
+const SLASH_FIRST=['lit','deepresearch','review','compare','summarize','draft','audit','replicate','autoresearch','recipe','log'];
+
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',4000)}
+async function api(path,body){
+  const r=await fetch('/api/fy/'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({error:'Bad response from the desk server.'}));
+  if(!r.ok||j.error){const e=new Error(j.error||('HTTP '+r.status));e.data=j;throw e;}
+  return j;
+}
+const nearBottom=()=>scroller.scrollHeight-scroller.scrollTop-scroller.clientHeight<120;
+function toBottom(force){if(force||nearBottom()) scroller.scrollTop=scroller.scrollHeight}
+
+/* ------------------------------------------------ sessions sidebar */
+let CFOLDERS=[], chatFolder=(()=>{try{return localStorage.getItem('rd.chat.folder')||'all'}catch(e){return 'all'}})(),
+  foldOpen=(()=>{try{return localStorage.getItem('rd.chat.folders')!=='closed'}catch(e){return true}})();
+async function loadSessions(){
+  try{const r=await api('sessions');sessions=r.sessions;CFOLDERS=r.folders||[];}catch(e){sessions=[]}
+  if(!/^(all|unfiled)$/.test(chatFolder)&&!CFOLDERS.some(f=>f.id===chatFolder))chatFolder='all';
+  drawList();
+}
+const cfName=id=>(CFOLDERS.find(f=>f.id===id)||{}).name||'';
+const currentFolder=()=>/^(all|unfiled)$/.test(chatFolder)?'':chatFolder;  // where a new chat goes
+function setChatFolder(id){chatFolder=id;try{localStorage.setItem('rd.chat.folder',id)}catch(e){}drawList();}
+async function chatFolderCall(path,body){try{const r=await api(path,body);CFOLDERS=r.folders||CFOLDERS;return r;}catch(e){toast(e.message);return null;}}
+async function newChatFolder(){const name=prompt('New folder name');if(!name||!name.trim())return null;
+  const r=await chatFolderCall('chat-folder',{name});return r&&r.folder;}
+async function moveChat(path,folder){const r=await chatFolderCall('chat-move',{path,folder});
+  if(r){const s=sessions.find(x=>x.path===path);if(s)s.folder=folder;toast(folder?'Moved to '+cfName(folder)+'.':'Moved out of its folder.');drawList();}}
+function folderMenu(btn,s){
+  document.querySelectorAll('.cfmenu').forEach(x=>x.remove());
+  const m=document.createElement('div');m.className='cfmenu glass';
+  m.innerHTML=`<div class="meta" style="padding:4px 8px">Move to</div>${CFOLDERS.map(f=>`<button data-f="${esc(f.id)}" ${s.folder===f.id?'disabled':''}>▸ ${esc(f.name)}</button>`).join('')}
+    ${s.folder?'<button data-f="">◌ No folder</button>':''}<button data-new>+ New folder…</button>`;
+  document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.top=Math.min(r.bottom+4,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.min(r.left,innerWidth-230)+'px';
+  setTimeout(()=>document.addEventListener('mousedown',function out(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('mousedown',out);}}),0);
+  m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{m.remove();moveChat(s.path,b.dataset.f);});
+  m.querySelector('[data-new]').onclick=async()=>{m.remove();const f=await newChatFolder();if(f)moveChat(s.path,f.id);};}
+function chatMenu(btn,s,at){
+  document.querySelectorAll('.cfmenu').forEach(x=>x.remove());
+  const m=document.createElement('div');m.className='cfmenu glass';
+  m.innerHTML=`<button data-a="ren">✎ Rename</button><button data-a="mv">▸ Move to folder…</button><hr><button data-a="del" class="danger">✕ Delete</button>`;
+  document.body.appendChild(m);btn&&btn.classList.add('open');
+  const r=at||btn.getBoundingClientRect();m.style.top=Math.min((at?at.y:r.bottom+4),innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.min((at?at.x:r.left),innerWidth-230)+'px';
+  const close=()=>{m.remove();btn&&btn.classList.remove('open');};
+  setTimeout(()=>document.addEventListener('mousedown',function out(e){if(!m.contains(e.target)){close();document.removeEventListener('mousedown',out);}}),0);
+  m.querySelector('[data-a=ren]').onclick=()=>{close();renameChat(s);};
+  m.querySelector('[data-a=mv]').onclick=()=>{close();folderMenu(btn||{getBoundingClientRect:()=>({bottom:at.y,left:at.x})},s);};
+  m.querySelector('[data-a=del]').onclick=()=>{close();deleteChat(s);};}
+/* rename in place: Enter saves, Esc cancels, an empty name goes back to the first message */
+function renameChat(s){
+  const row=[...document.querySelectorAll('#list [data-s]')].find(x=>x.dataset.s===s.path),t=row&&row.querySelector('.t');
+  if(!t){const v=prompt('Rename chat',s.name||s.title);if(v!==null)saveName(s,v);return;}
+  const old=s.name||s.title||'';t.innerHTML='';const inp=document.createElement('input');inp.value=old;inp.setAttribute('aria-label','Chat name');t.appendChild(inp);
+  row.draggable=false;inp.focus();inp.select();let done=false;
+  const finish=save=>{if(done)return;done=true;row.draggable=true;const v=inp.value.trim();if(save&&v!==old)saveName(s,v);else drawList();};
+  inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();finish(true);}if(e.key==='Escape')finish(false);};
+  inp.onclick=e=>e.stopPropagation();inp.onblur=()=>finish(true);}
+async function saveName(s,v){
+  try{const r=await api('rename-session',{path:s.path,name:v});s.name=r.name;
+    if(C&&C.state.sessionFile===s.path){C.state.name=r.name;setTitle();}drawList();toast(r.name?'Renamed.':'Name cleared: the first message is shown.');}
+  catch(e){toast(e.message);drawList();}}
+async function deleteChat(s){
+  if(!confirm(`Delete "${s.name||s.title}"? The chat is removed for good, here and in the terminal app.`))return;
+  try{await api('delete',{path:s.path});if(C&&C.state.sessionFile===s.path)newChat();loadSessions();toast('Chat deleted.');}catch(err){toast(err.message)}}
+function drawList(){
+  const q=$('#search').value.trim().toLowerCase(), now=new Date();
+  const cnt=f=>sessions.filter(f).length;
+  const fRow=(id,label,n,own)=>`<div class="cf ${chatFolder===id&&!q?'on':''}" data-cf="${esc(id)}" ${own||id==='unfiled'?'data-drop="1"':''}>
+      <span class="ic">${id==='all'?'▤':id==='unfiled'?'◌':'▸'}</span><span class="nm">${esc(label)}</span><span class="c">${n||''}</span>
+      ${own?`<button class="fx" data-cfr="${esc(id)}" title="Rename folder">✎</button><button class="fx" data-cfd="${esc(id)}" title="Delete folder (its chats are kept)">✕</button>`:''}</div>`;
+  const folders=`<div class="cfold ${foldOpen?'':'closed'}"><div class="cf-h"><button class="cf-tg" id="cfTg" title="Show or hide folders">${foldOpen?'▾':'▸'} Folders</button><span class="grow"></span><button class="fx" id="cfAdd" title="New folder">+</button></div>
+    ${foldOpen?fRow('all','All chats',sessions.length)+CFOLDERS.map(f=>fRow(f.id,f.name,cnt(s=>s.folder===f.id),true)).join('')+(CFOLDERS.length?fRow('unfiled','Not in a folder',cnt(s=>!s.folder)):''):''}</div>`;
+  const inView=s=>q||chatFolder==='all'||(chatFolder==='unfiled'?!s.folder:s.folder===chatFolder);
+  const day=d=>{const x=new Date(d*1000),diff=(new Date(now.toDateString())-new Date(x.toDateString()))/864e5;
+    return diff<=0?'Today':diff<=1?'Yesterday':diff<=7?'Previous 7 days':diff<=30?'Previous 30 days':'Older'};
+  let html='',last='';
+  for(const s of sessions){
+    const t=s.name||s.title||'Untitled';
+    if(q&&!(t+' '+cfName(s.folder)).toLowerCase().includes(q)) continue;
+    if(!inView(s))continue;
+    const g=day(s.updated); if(g!==last){html+=`<div class="grp">${g}</div>`;last=g;}
+    const on=C&&C.state.sessionFile===s.path;
+    const b=s.kind==='feynman'?'':(BRAND[(s.model||'').split('/')[0]]||'');
+    const ftag=s.folder&&(q||chatFolder==='all')?`<span class="ftag">▸ ${esc(cfName(s.folder))}</span>`:'';
+    html+=`<div class="item ${on?'on':''}" data-s="${esc(s.path)}" draggable="true" title="${esc(t)}${s.project?' · '+esc(s.project):''}${s.folder?' · in '+esc(cfName(s.folder)):''}">${s.live?'<span class="live" title="Working"></span>':''}<span class="t">${esc(t)}</span>${ftag}${s.project?`<span class="ptag">${esc(s.project)}</span>`:''}${b?`<span class="badge ${b}">${LABEL[b]}</span>`:''}
+      <button class="icon more" data-more="${esc(s.path)}" aria-label="Rename, move or delete" title="Rename, move or delete">⋯</button></div>`;
+  }
+  $('#list').innerHTML=folders+(q?`<div class="grp">${html?'Matches in all folders':''}</div>`:'')+(html||`<p class="meta" style="padding:8px">${q?'No chats match.':chatFolder==='all'?'No chats yet.':'No chats in this folder yet. Drag a chat here, or start one while the folder is open.'}</p>`);
+  const L=$('#list');
+  L.querySelectorAll('[data-s]').forEach(it=>it.ondragstart=e=>{e.dataTransfer.setData('text/x-chat',it.dataset.s);e.dataTransfer.effectAllowed='move';});
+  L.querySelectorAll('.cf[data-drop]').forEach(f=>{f.ondragover=e=>{if([...e.dataTransfer.types].includes('text/x-chat')){e.preventDefault();f.classList.add('drop');}};
+    f.ondragleave=()=>f.classList.remove('drop');
+    f.ondrop=e=>{e.preventDefault();f.classList.remove('drop');const p=e.dataTransfer.getData('text/x-chat');if(p)moveChat(p,f.dataset.cf==='unfiled'?'':f.dataset.cf);};});
+}
+$('#search').oninput=drawList;
+$('#list').oncontextmenu=e=>{const it=e.target.closest('[data-s]');if(!it||e.target.closest('input'))return;e.preventDefault();
+  chatMenu(it.querySelector('[data-more]'),sessions.find(x=>x.path===it.dataset.s),{x:e.clientX,y:e.clientY});};
+$('#list').ondblclick=e=>{const t=e.target.closest('[data-s] .t');if(t&&!t.querySelector('input')){e.preventDefault();renameChat(sessions.find(x=>x.path===t.closest('[data-s]').dataset.s));}};
+$('#list').onclick=async e=>{
+  if(e.target.closest('#cfTg')){foldOpen=!foldOpen;try{localStorage.setItem('rd.chat.folders',foldOpen?'open':'closed')}catch(_){}drawList();return;}
+  if(e.target.closest('#cfAdd')){const f=await newChatFolder();if(f){foldOpen=true;setChatFolder(f.id);}return;}
+  const ren=e.target.closest('[data-cfr]');
+  if(ren){e.stopPropagation();const name=prompt('Rename folder',cfName(ren.dataset.cfr));if(name&&name.trim()&&await chatFolderCall('chat-folder',{id:ren.dataset.cfr,name}))drawList();return;}
+  const fdel=e.target.closest('[data-cfd]');
+  if(fdel){e.stopPropagation();const k=sessions.filter(s=>s.folder===fdel.dataset.cfd).length;
+    if(!confirm(`Delete the folder "${cfName(fdel.dataset.cfd)}"?${k?` Its ${k} chat${k>1?'s are':' is'} kept.`:''}`))return;
+    if(await chatFolderCall('chat-folder-delete',{id:fdel.dataset.cfd})){sessions.forEach(s=>{if(s.folder===fdel.dataset.cfd)s.folder='';});if(chatFolder===fdel.dataset.cfd)chatFolder='all';drawList();}return;}
+  const cf=e.target.closest('[data-cf]');if(cf){$('#search').value='';setChatFolder(cf.dataset.cf);return;}
+  const more=e.target.closest('[data-more]');if(more){e.stopPropagation();chatMenu(more,sessions.find(x=>x.path===more.dataset.more));return;}
+  if(e.target.closest('.t input'))return;
+  const it=e.target.closest('[data-s]'); if(it){document.body.classList.remove('side-open');showView('chat');openChat(it.dataset.s);}
+};
+$('#newBtn').onclick=()=>{document.body.classList.remove('side-open');showView('chat');newChat()};
+/* hide the chat list (any width) and focus mode, remembered */
+const wideScreen=()=>innerWidth>860;
+function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function sideLabel(){const hidden=wideScreen()?document.body.classList.contains('side-hidden'):!document.body.classList.contains('side-open');
+  $('#sideToggle').title=(hidden?'Show':'Hide')+' the chat list (⌘\\ or Ctrl+\\)';}
+function toggleSide(){
+  if(document.body.classList.contains('focus'))return setFocus(false);
+  if(wideScreen()){const h=document.body.classList.toggle('side-hidden');store('rd.chat.side',h?'hidden':'shown');}
+  else document.body.classList.toggle('side-open');
+  sideLabel();setTimeout(()=>typeof fitBars==='function'&&fitBars(),280);}
+function setFocus(on){document.body.classList.toggle('focus',on);store('rd.chat.focus',on?'1':'');
+  $('#focusBtn').title=on?'Leave focus (Esc)':'Focus: only the conversation (⌘⇧F or Ctrl+Shift+F; Esc leaves)';
+  setTimeout(()=>typeof fitBars==='function'&&fitBars(),50);}
+$('#sideToggle').onclick=toggleSide;
+$('#focusBtn').onclick=()=>setFocus(!document.body.classList.contains('focus'));
+try{if(localStorage.getItem('rd.chat.side')==='hidden')document.body.classList.add('side-hidden');
+  if(localStorage.getItem('rd.chat.focus'))document.body.classList.add('focus');}catch(e){}
+sideLabel();
+document.addEventListener('keydown',e=>{
+  const mod=e.metaKey||e.ctrlKey;
+  if(mod&&!e.shiftKey&&!e.altKey&&(e.key==='\\'||e.code==='Backslash')){e.preventDefault();toggleSide();}
+  else if(mod&&e.shiftKey&&!e.altKey&&e.code==='KeyF'){e.preventDefault();setFocus(!document.body.classList.contains('focus'));}
+  else if(e.key==='Escape'&&document.body.classList.contains('focus')&&$('#cmdMenu').hidden&&!document.querySelector('.modal:not([hidden])')&&e.target.id!=='titleIn')setFocus(false);
+});
+
+/* ------------------------------------------------ opening a chat */
+const LABEL={feynman:'Feynman','feynman-local':'Feynman (local model)',claude:'Claude',chatgpt:'ChatGPT',gemini:'Gemini',ollama:'Ollama',more:'More models'};
+const BRAND={anthropic:'claude','openai-codex':'chatgpt',openai:'chatgpt',google:'gemini',ollama:'ollama'};
+const brandOf=model=>BRAND[String(model||'').split('/')[0]]||'more';
+let assistant='feynman', SKILLS=[], LOCAL_CAPS={}, LAST_USER_RAW='';
+const COMPANY={anthropic:'Anthropic',openai:'OpenAI','openai-codex':'OpenAI',google:'Google',ollama:'',huggingface:'Hugging Face',
+  moonshotai:'Moonshot AI','moonshotai-cn':'Moonshot AI','kimi-coding':'Moonshot AI',deepseek:'DeepSeek',mistral:'Mistral AI',xai:'xAI',
+  openrouter:'OpenRouter',groq:'Groq',cerebras:'Cerebras',together:'Together AI',fireworks:'Fireworks AI',zai:'Z.ai',minimax:'MiniMax','qwen-token-plan':'Alibaba Cloud',nvidia:'NVIDIA'};
+function drawAiLine(){const el=$('#aiLine');if(!el)return;if(!C||!C.state||!C.state.model){el.textContent='';return;}
+  const id=C.state.model,prov=id.split('/')[0],m=(C.models||[]).find(x=>x.id===id),name=m?m.name:id.split('/').slice(1).join('/');
+  const how=C.mode==='tools'?' It can search the web (Exa, then DuckDuckGo) and the research databases, and read your library and notes; only those searches leave this computer.'
+    :C.mode==='grounded'?' It cannot use tools, so Research Desk searches OpenAlex and your library for each message and hands it what it finds.'
+    :C.kind==='feynman'?' Feynman runs on it with all its tools (its web searches and paper lookups go out to those services); small models may struggle with long workflows.':'';
+  el.textContent=prov==='ollama'?`Answers come from ${name}, running on this computer.${how||' Nothing leaves it.'}`
+    :`Answers come from ${name} by ${COMPANY[prov]||prov}, through the ${COMPANY[prov]||prov} account you set up in Feynman. Research Desk has no AI of its own.`;}
+function setAssistant(a){assistant=a;document.querySelectorAll('#asst button').forEach(b=>b.classList.toggle('on',b.dataset.a===a));
+  const mode=C&&C.mode;
+  $('#hint').textContent=a==='feynman'?'Feynman searches papers and the web, runs code and writes files in ~/.research-desk/feynman. Check its sources.'
+    :a==='feynman-local'?'Feynman on a local model: the same tools and workflows, on this computer. Slower, and small models can lose track of long workflows.'
+    :mode==='tools'?'This local model can use tools: web search, the research databases and your library. Check its sources.'
+    :mode==='grounded'?'This local model cannot use tools: Research Desk searches OpenAlex and your library for each message and gives it the results.'
+    :`${LABEL[a]||'This model'} answers from what it knows. Switch model anytime from the picker; the chat carries on.`;
+  drawModeChip();
+  if(!streaming)input.placeholder=placeholder();drawAiLine();}
+const placeholder=()=>assistant==='feynman'||assistant==='feynman-local'?'Ask Feynman anything, or type / for a workflow or skill':`Message ${LABEL[assistant]}, or type / for a skill`;
+document.querySelectorAll('#asst button').forEach(b=>b.onclick=()=>{
+  const empty=C&&!C.messages.some(m=>m.role==='user');
+  if(C&&empty&&assistant===b.dataset.a)return;
+  document.body.classList.remove('side-open');showView('chat');newChat('',b.dataset.a,empty&&C.project?C.project.id:null);});
+async function newChat(prefill,a,projectId){return openChat(null,prefill,a||assistant,projectId)}
+const LOGIN_TEXT={ollama:'Ollama runs models on this computer: free, private and offline.','feynman-local':'Feynman can run on a model on this computer through Ollama.'};
+/* which tools an Ollama chat has: shown next to the model picker */
+function drawModeChip(){const el=$('#modeChip');if(!el)return;const m=C&&C.mode;el.hidden=!m&&!(C&&C.kind==='feynman'&&String(C.state.model).startsWith('ollama/'));
+  if(el.hidden)return;
+  el.textContent=m==='tools'?'🔧 web + databases':m==='grounded'?'📚 desk searches first':'Feynman · local';
+  el.title=m==='tools'?'This model can call tools: web_search and fetch_content (keyless web search), scholarly_search, paper_details, citations, verify_citation, and searching your library, notes, equations and papers. Read-only: it cannot change anything.'
+    :m==='grounded'?'This model cannot call tools. For each message, Research Desk searches OpenAlex and your library and attaches the best matches, which the model is told to cite. Turn this off under Instructions & models.'
+    :'Feynman with all its tools, running on a local model.';}
+async function openChat(session,prefill,a,projectId){
+  if(es){es.close();es=null}
+  if(!session)setAssistant(a||assistant);
+  thread.innerHTML=`<div class="working" style="justify-content:center;margin-top:20vh;margin-left:0"><span class="spark"></span>Starting ${session?'chat':LABEL[assistant]}<span class="dots"></span></div>`;
+  setStreaming(false);sendBtn.disabled=true;C=null;
+  try{C=await api('open',session?{session}:{assistant,project_id:projectId||undefined,folder:currentFolder()||undefined});}
+  catch(e){
+    if(e.data&&e.data.login){thread.innerHTML=`<div class="hello login"><div class="orb"></div><h1>Connect ${esc(LABEL[assistant])}</h1>
+      <p>${esc(LOGIN_TEXT[assistant]||'')} ${esc(e.message)}</p>
+      <code>${esc(e.data.login)}</code><br><a class="btn" href="https://ollama.com/download" target="_blank" rel="noopener">Get Ollama ↗</a> <button class="btn primary" id="retryLogin">Try again</button></div>`;
+      $('#retryLogin').onclick=()=>newChat('',assistant,projectId);return;}
+    thread.innerHTML=`<div class="hello"><h1>${esc(LABEL[assistant])} did not start</h1><p>${esc(e.message)}</p><button class="btn" onclick="location.reload()">Try again</button></div>`;return;}
+  LOCAL_CAPS=C.local_caps||{};
+  setAssistant(C.kind==='feynman'?(String(C.state.model).startsWith('ollama/')?'feynman-local':'feynman'):brandOf(C.state.model));
+  const pc=$('#projChip');pc.hidden=!C.project;if(C.project){pc.textContent='▣ '+C.project.name;pc.onclick=()=>openProject(C.project.id);}
+  history.replaceState(null,'',session?'/feynman?session='+encodeURIComponent(C.state.sessionFile):(assistant==='feynman'?'/feynman':'/feynman?a='+assistant));
+  lastSeq=C.seq;
+  drawOptions();renderHistory(C.messages);setTitle();drawList();ACT.stats=null;drawTokBtn();refreshStats();if(!$('#act').hidden)drawAct();
+  setStreaming(C.state.streaming);
+  if(prefill){input.value=prefill;autosize();}
+  input.focus();input.setSelectionRange(input.value.length,input.value.length);
+  sendBtn.disabled=false;updateSend();
+  connect();
+}
+function connect(){
+  if(es) es.close();
+  const cid=C.cid;
+  es=new EventSource(`/api/fy/stream/${cid}?after=${lastSeq}`);
+  es.onmessage=ev=>{if(!C||C.cid!==cid)return;if(ev.lastEventId)lastSeq=+ev.lastEventId;try{handle(JSON.parse(ev.data))}catch(err){console.error(err)}};
+  es.onerror=()=>{es.close();es=null;setTimeout(()=>{if(C&&C.cid===cid&&!es&&C.alive!==false)connect()},1500)};
+}
+function setTitle(){const s=sessions.find(x=>x.path===C.state.sessionFile);
+  const t=C.state.name||(s&&(s.name||s.title))||firstUserText()||'New chat';$('#title').textContent=t;document.title=t+' · Chat';}
+function firstUserText(){const m=(C.messages||[]).find(m=>m.role==='user');return m?stripProfile(textOf(m.content)).text.slice(0,80):''}
+function titleClick(){
+  if(!C||!C.state.sessionFile)return;
+  const t=$('#title'), old=t.textContent, inp=document.createElement('input');inp.id='titleIn';inp.value=old;
+  t.replaceWith(inp);inp.focus();inp.select();
+  let finished=false;
+  const done=async save=>{if(finished)return;finished=true;const v=inp.value.trim();
+    inp.replaceWith(t);t.textContent=save&&v?v:old;
+    if(save&&v&&v!==old){try{await api('rename/'+C.cid,{name:v});C.state.name=v;setTitle();loadSessions();}catch(e){toast(e.message);t.textContent=old}}};
+  inp.onkeydown=e=>{if(e.key==='Enter')done(true);if(e.key==='Escape')done(false)};inp.onblur=()=>done(true);
+}
+$('#title').onclick=titleClick;
+
+/* ------------------------------------------------ model / thinking pickers */
+function drawOptions(){
+  const ms=C.models||[], cur=C.state.model;
+  const short=m=>m.name.replace(/^Claude\s+/i,'');
+  const groups={};ms.forEach(m=>(groups[m.group||'Other']=groups[m.group||'Other']||[]).push(m));
+  $('#model').innerHTML=Object.entries(groups).map(([g,list])=>`<optgroup label="${esc(g)}">${list.map(m=>
+    `<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(short(m))}</option>`).join('')}</optgroup>`).join('')||`<option>${esc(cur)}</option>`;
+  const lv=Array.isArray(C.levels)&&C.levels.length?C.levels:['off','minimal','low','medium','high','xhigh','max'];
+  $('#thinking').innerHTML=lv.map(l=>`<option value="${l}" ${l===C.state.thinking?'selected':''}>Thinking: ${l}</option>`).join('');
+  drawAiLine();
+}
+async function switchModel(id,quiet){
+  const before=C.mode,r=await api('set/'+C.cid,{model:id});C.mode=r.mode;delete r.mode;
+  C.state=Object.assign(C.state,r);drawOptions();
+  if(C.kind!=='feynman')setAssistant(brandOf(C.state.model));else setAssistant(String(id).startsWith('ollama/')?'feynman-local':'feynman');
+  const name=((C.models||[]).find(m=>m.id===id)||{name:id}).name;
+  if(!quiet)toast(before&&C.mode!==before?(C.mode==='tools'?`Now using ${name}. It can use tools, so it now has web search and the research databases.`
+      :`Now using ${name}. ${(LOCAL_CAPS[String(id).slice(7)]||[]).includes('tools')?'Tool use is off in Instructions & models':'It cannot use tools'}, so Research Desk will search for each message and attach the results.`)
+    :'Now using '+name+'. The conversation carries on.');
+  if(C.kind==='feynman'&&String(id).startsWith('ollama/')&&LOCAL_CAPS&&!(LOCAL_CAPS[id.slice(7)]||[]).includes('tools'))
+    notice(`${name} cannot use tools, and Feynman needs them for searching and reading. Pick a model that can (Qwen 3, Llama 3.1+, Mistral, Gemma 4).`,true);}
+$('#model').onchange=async e=>{try{await switchModel(e.target.value)}catch(err){toast(err.message);drawOptions()}};
+$('#thinking').onchange=async e=>{try{C.state=Object.assign(C.state,await api('set/'+C.cid,{thinking:e.target.value}));drawOptions()}catch(err){toast(err.message);drawOptions()}};
+
+/* ------------------------------------------------ rendering messages */
+const textOf=c=>typeof c==='string'?c:(c||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');
+function splitSources(t){const m=String(t||'').match(/\s*<desk-sources>\n?([\s\S]*?)\n?<\/desk-sources>\s*/);
+  return m?{text:(t.slice(0,m.index)+t.slice(m.index+m[0].length)).trim(),sources:m[1]}:{text:t,sources:''};}
+function sourcesBox(lines){const items=lines.filter(l=>/^\[\d+\]/.test(l));if(!items.length)return '';
+  return `<details class="srcs"><summary>📚 Research Desk attached ${items.length} source${items.length>1?'s':''} from OpenAlex and your library</summary>${items.map(l=>{
+    const doi=(l.match(/doi:(\S+?)[;)]/)||[])[1];return `<div>${esc(l.replace(/\s*\(.*$/,''))}${doi?` <a href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener">doi:${esc(doi)}</a>`:''}</div>`;}).join('')}</details>`;}
+function stripProfile(t){t=splitSources(t).text;
+  const m=t.match(/^<(research-profile|desk-context)>[\s\S]*?<\/\1>\s*/)||t.match(/\s*<desk-context>[\s\S]*?<\/desk-context>\s*$/);
+  return m?{text:(t.slice(0,m.index)+t.slice(m.index+m[0].length)).trim(),profile:true}:{text:t,profile:false}}
+function emptyState(){
+  const cq=profile&&profile.current?profile.current.split(/[.:]/)[0].slice(0,110):'';
+  const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const cards=[
+    ['Literature review','/lit ','Primary-source review of a topic, lab or author',I('<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6M9 11h6"/>')],
+    ['Deep research','/deepresearch ','A thorough, cited research brief',I('<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8v6M8 11h6"/>')],
+    ['Stress-test an idea','/review ','Likely objections, with severity and a revision plan',I('<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>')],
+    ['Compare sources','/compare ','Where papers agree, disagree, and how sure we are',I('<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>')],
+    ['Summarize a paper','/summarize ','Paste an arXiv link, DOI or PDF path',I('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h4"/>')],
+    ['Teach me a method','Teach me ','Explained with your own data and tools',I('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')],
+  ];
+  const plain=[
+    ['Explain a concept','Explain, intuition first: ','Intuition first, then the details',I('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')],
+    ['Check a derivation','Check this derivation step by step and flag any error:\n\n','Paste LaTeX or plain text',I('<path d="M4 7h16M4 12h10M4 17h7"/><path d="m15 17 2 2 4-4"/>')],
+    ['Improve my writing','Tighten this paragraph for a physics paper, keeping the meaning:\n\n','Abstracts, rebuttals, emails',I('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')],
+    ['Debug code','Why does this code give the wrong result?\n\n','Paste the code and what you expected',I('<path d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/>')],
+    ['Brainstorm','Give me five concrete ideas for ','Then pick them apart with Feynman',I('<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/>')],
+    ['Make a plan','Help me plan ','Experiments, simulations, a chapter',I('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>')],
+  ];
+  const isF=assistant==='feynman'||assistant==='feynman-local';
+  thread.innerHTML=`<div class="hello"><div class="orb"></div><h1>${isF?'What shall we work out today?':'Ask '+LABEL[assistant]}</h1>
+    <p>${isF?(cq?'Your current question: '+esc(cq)+(profile.current.length>110?'…':''):'Ask a research question, or start a workflow.')
+      :C&&C.mode==='tools'?'A local model with web search and the research databases. Turn on My profile so it knows your work.'
+      :C&&C.mode==='grounded'?'A local model. Research Desk searches the databases and your library for each message. Turn on My profile so it knows your work.'
+      :'A plain conversation, without web search or tools. Turn on My profile so it knows your work.'}</p>
+    <div class="cards">${(isF?cards:plain).map(([b,ins,s,ic])=>`<div class="card glass" data-ins="${esc(ins)}"><div class="ic">${ic}</div><div><b>${b}</b><span>${s}</span></div></div>`).join('')}</div></div>`;
+  thread.querySelectorAll('[data-ins]').forEach(c=>c.onclick=()=>{input.value=c.dataset.ins;autosize();input.focus();updateSend();});
+}
+function renderHistory(msgs){
+  thread.innerHTML='';group=null;cur=null;tools={};echoes=0;working=null;
+  const shown=msgs.filter(m=>m.role!=='system');
+  if(!shown.length){emptyState();return;}
+  for(const m of shown) addMessage(m);
+  thread.querySelectorAll('.u,.a').forEach(el=>el.classList.add('old'));  // only new messages animate in
+  thread.querySelectorAll('.md').forEach(renderMath);
+  enhanceCitations(thread);historyActivity(shown);
+  toBottom(true);
+}
+function clearEmpty(){const h=thread.querySelector('.hello');if(h)thread.innerHTML='';}
+function userBubble(content){
+  clearEmpty();endGroup();
+  const raw=textOf(content), {text,profile:hadProfile}=stripProfile(raw), src=splitSources(raw).sources;
+  LAST_USER_RAW=raw;
+  const imgs=Array.isArray(content)?content.filter(b=>b.type==='image'):[];
+  const el=document.createElement('div');el.className='u';
+  const long=text.length>1400;
+  el.innerHTML=`<div class="bub">${hadProfile?'<span class="chipnote">with your project, profile and instructions</span><br>':''}${imgs.map(i=>`<img src="data:${esc(i.mimeType)};base64,${i.data}" alt="">`).join('')}${
+    long?`${esc(text.slice(0,280))}…<details><summary>Show full prompt</summary>${esc(text.slice(280))}</details>`:esc(text)}</div>${src?sourcesBox(src.split('\n')):''}
+    ${imgs.length?'':'<div class="uacts"><button type="button" data-ue title="Change this message and continue the chat from here">Edit</button><button type="button" data-ur title="Send this message again: the chat continues from here">Resend</button><button type="button" data-uc title="Copy this message">Copy</button></div>'}`;
+  el._text=text;
+  const acts=el.querySelector('.uacts');
+  if(acts){
+    acts.querySelector('[data-uc]').onclick=()=>navigator.clipboard.writeText(el._text).then(()=>toast('Copied.'));
+    acts.querySelector('[data-ur]').onclick=()=>rewindTo(el,el._text);
+    acts.querySelector('[data-ue]').onclick=()=>{const bub=el.querySelector('.bub');if(el.querySelector('.uedit'))return;
+      const box=document.createElement('div');box.className='uedit';
+      box.innerHTML=`<textarea rows="4" aria-label="Edit your message">${esc(el._text)}</textarea><div class="row"><span class="meta">The chat continues from here; the original stays in your chat list.</span><span class="grow"></span><button type="button" class="btn" data-x>Cancel</button><button type="button" class="btn primary" data-s>Send edited</button></div>`;
+      bub.hidden=true;acts.hidden=true;el.appendChild(box);const ta=box.querySelector('textarea');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+      const done=()=>{box.remove();bub.hidden=false;acts.hidden=false;};
+      box.querySelector('[data-x]').onclick=done;
+      box.querySelector('[data-s]').onclick=()=>{const t=ta.value.trim();if(!t)return;rewindTo(el,t);};
+      ta.onkeydown=e=>{if(e.key==='Escape')done();if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();box.querySelector('[data-s]').click();}};};}
+  thread.appendChild(el);return el;
+}
+/* Edit or resend one of your messages: the chat branches just before it (Feynman's fork), then the text is sent. */
+async function rewindTo(el,text){
+  if(!C)return;if(streaming){toast('Wait for the answer to finish, or stop it, before editing.');return;}
+  const n=[...thread.querySelectorAll('.u')].indexOf(el);if(n<0)return;
+  let r;try{r=await api('rewind/'+C.cid,{n});}catch(e){toast(e.message);return;}
+  C.messages=r.messages;C.state=r.state;C.seq=r.seq;lastSeq=r.seq;
+  history.replaceState(null,'','/feynman?session='+encodeURIComponent(C.state.sessionFile));
+  renderHistory(C.messages);
+  try{await loadSessions?.();}catch(_){}drawList();
+  input.value=text;autosize();updateSend();submit();}
+function ensureGroup(){
+  if(group) return group;
+  clearEmpty();
+  group=document.createElement('div');group.className='a';
+  group.innerHTML='<div class="blocks"></div><div class="acts"><button class="icon" title="Copy reply" data-copy>⧉</button><button class="btn chk-btn" title="Look up what this answer cites and find the passage in each source (no AI)" data-check>✓ Check sources</button></div>';
+  group._ctx=LAST_USER_RAW;  // the question, with any sources the desk attached: [n] in the answer may point into them
+  group.querySelector('[data-check]').onclick=e=>{const g=e.target.closest('.a');
+    checkAnswer([...g.querySelectorAll('.blocks > .md')].map(x=>x.dataset.raw||x.innerText).join('\n\n'),g._ctx||'');};
+  group.querySelector('[data-copy]').onclick=e=>{const g=e.target.closest('.a');
+    navigator.clipboard.writeText([...g.querySelectorAll('.blocks > .md')].map(x=>x.dataset.raw||x.innerText).join('\n\n')).then(()=>toast('Copied.'))};
+  thread.appendChild(group);return group;
+}
+function endGroup(){if(group)group.querySelectorAll('.md').forEach(renderMath);group=null;}
+function blocksEl(){return ensureGroup().querySelector('.blocks')}
+
+function textBlock(raw,live){const d=document.createElement('div');d.className='md'+(live?' cursor':'');d.dataset.raw=raw;d.innerHTML=md(raw);return d}
+function thinkBlock(raw,live){const d=document.createElement('details');d.className='think';
+  d.innerHTML=`<summary>${live?'Thinking…':'Thought process'}</summary><div class="md"></div>`;d.querySelector('.md').textContent=raw;return d}
+
+/* tool calls: friendly labels for Feynman's usual tools */
+const TOOLS={
+  web_search:['Searched the web','Searching the web',a=>a.query||(a.queries||[]).join(' · ')],
+  fetch_content:['Read','Reading',a=>a.url||(a.urls||[]).join(', ')],
+  alpha_search:['Searched papers','Searching papers',a=>a.query],
+  alpha_get_paper:['Opened paper','Opening paper',a=>a.id||a.paper||a.url||a.arxiv_id],
+  alpha_ask_paper:['Asked a paper','Asking a paper',a=>a.question],
+  alpha_read_code:['Read paper code','Reading paper code',a=>a.url||a.repo],
+  feynman_science_database_search:['Searched science databases','Searching science databases',a=>a.query],
+  read:['Read file','Reading file',a=>a.path], write:['Wrote','Writing',a=>a.path], edit:['Edited','Editing',a=>a.path],
+  bash:['Ran','Running',a=>a.command], grep:['Searched files','Searching files',a=>a.pattern], find:['Found files','Finding files',a=>a.pattern||a.path], ls:['Listed','Listing',a=>a.path],
+  subagent:['Delegated to a subagent','Working with a subagent',a=>a.task||a.agent||a.description],
+  parse_document:['Parsed document','Parsing document',a=>a.path||a.url],
+  document_parse:['Parsed document','Parsing document',a=>a.path||a.url||a.file],
+};
+function toolLabel(name,args,done){
+  const t=TOOLS[name];let arg='';
+  try{arg=t?t[2](args||{}):Object.values(args||{}).find(v=>typeof v==='string')||''}catch(e){}
+  const lbl=t?(done?t[0]:t[1]+'…'):String(name||'tool').replace(/_/g,' ');
+  return {lbl,arg:String(arg||'').replace(/\s+/g,' ').slice(0,160)};
+}
+function toolEl(id,name,args,stateCls){
+  let el=tools[id];
+  if(!el){el=document.createElement('details');el.className='tool';el.innerHTML='<summary><span class="st"></span><span class="lbl"></span><span class="arg meta"></span></summary><div class="body"></div>';
+    blocksEl().appendChild(el);if(id)tools[id]=el;}
+  el.dataset.name=name||el.dataset.name||'';
+  if(args) el._args=args;
+  el.className='tool '+stateCls;
+  const {lbl,arg}=toolLabel(el.dataset.name,el._args,stateCls!=='run');
+  el.querySelector('.lbl').textContent=lbl;el.querySelector('.arg').textContent=arg;
+  drawToolBody(el);
+  return el;
+}
+function drawToolBody(el){
+  const args=el._args, res=el._result;
+  const path=args&&(args.path||'');
+  const file=path&&/\.(md|tex|txt|bib)$/.test(path)?workspaceRel(path):'';
+  el.querySelector('.body').innerHTML=
+    (file?`<button class="btn" data-open="${esc(file)}" style="margin:2px 0 4px">Open ${esc(file.split('/').pop())}</button>`:'')+
+    (args?`<div class="meta">Input</div><pre>${esc(JSON.stringify(args,null,2).slice(0,3000))}</pre>`:'')+
+    (res!==undefined?`<div class="meta">Result${el._dur?` · ${(el._dur/1000).toFixed(1)} s`:''}</div><pre>${esc(resultText(res).slice(0,6000))}</pre>`:'');
+  const b=el.querySelector('[data-open]');if(b)b.onclick=e=>{e.preventDefault();openFile(b.dataset.open)};
+}
+function resultText(r){if(r==null)return'';if(typeof r==='string')return r;
+  const c=r.content||r;return Array.isArray(c)?c.map(b=>b.type==='text'?b.text:b.type==='image'?'[image]':JSON.stringify(b)).join('\n'):JSON.stringify(r,null,2)}
+function workspaceRel(p){const root=(C&&C.state.cwd||'').replace(/\/$/,'');
+  if(p.startsWith(root+'/'))return p.slice(root.length+1);
+  return p.startsWith('/')?'':p.replace(/^\.\//,'');}
+
+function addMessage(m){
+  if(m.role==='user'){userBubble(m.content);return;}
+  if(m.role==='assistant'){drawAssistant(m,blocksEl());return;}
+  if(m.role==='toolResult'){const el=tools[m.toolCallId]||toolEl(m.toolCallId,m.toolName,null,'run');
+    el._result={content:m.content};toolEl(m.toolCallId,m.toolName,null,m.isError?'err':'ok');return;}
+  if(m.role==='compactionSummary'){endGroup();notice('Earlier messages were summarized to save context.');return;}
+  if(m.role==='branchSummary'){endGroup();notice('Branch summary: '+m.summary.slice(0,200));return;}
+  if(m.role==='bashExecution'){const id='bash'+m.timestamp;toolEl(id,'bash',{command:m.command},m.exitCode?'err':'ok');tools[id]._result=m.output;drawToolBody(tools[id]);return;}
+  if(m.role==='custom'&&m.display){const d=document.createElement('div');d.className='md meta custom-msg';
+    // extension reports (e.g. /ars-pi-doctor) are plain text with meaningful line breaks
+    d.style.whiteSpace='pre-wrap';d.style.fontSize='13px';d.textContent=textOf(m.content);blocksEl().appendChild(d);}
+}
+function drawAssistant(m,into){
+  for(const b of m.content||[]){
+    if(b.type==='text'&&b.text.trim()) into.appendChild(textBlock(b.text));
+    else if(b.type==='thinking'&&(b.thinking||'').trim()) into.appendChild(thinkBlock(b.thinking));
+    else if(b.type==='toolCall'){const el=toolEl(b.id,b.name,b.arguments,tools[b.id]?tools[b.id].className.replace('tool ',''):'run');into.appendChild(el);}
+  }
+  if(m.role==='assistant'&&m.usage&&m.stopReason!=='error'&&!(m.content||[]).every(b=>b.type==='toolCall')){const u=usageLine(m);if(u)into.appendChild(u);}
+  if(m.stopReason==='error'){
+    const err=m.errorMessage||'The model returned an error.';
+    const limited=/limit|quota|rate|429|exceed|usage|capacity|overload|credit|billing|insufficient/i.test(err);
+    const d=document.createElement('div');d.className=limited?'limitbox':'errbox';
+    const here=(m.provider||String(C&&C.state.model||'').split('/')[0]);
+    const alts=alternatives(here);
+    d.innerHTML=`${limited?`<b>${esc(LABEL[BRAND[here]]||here)} hit a limit.</b> `:''}${esc(err.slice(0,300))}
+      <div class="row">${alts.map(a=>`<button class="btn" data-alt="${esc(a.id)}">Continue with ${esc(a.name)}</button>`).join('')}<button class="btn" data-alt="">Retry</button></div>`;
+    d.querySelectorAll('[data-alt]').forEach(b=>b.onclick=async()=>{
+      try{if(b.dataset.alt)await switchModel(b.dataset.alt,true);
+        const last=[...C.messages].reverse().find(x=>x.role==='user');
+        const txt=last?stripProfile(textOf(last.content)).text:'Please continue.';
+        d.remove();userBubble(txt);echoes++;showWorking(true);
+        await api('send/'+C.cid,{message:txt});}catch(e){toast(e.message)}});
+    into.appendChild(d);}
+  if(m.stopReason==='aborted'){const d=document.createElement('div');d.className='notice';d.textContent='Stopped.';into.appendChild(d);}
+}
+function alternatives(provider){ // the best model from each other provider, to carry a chat past a limit
+  const pref={anthropic:/opus-5-5|sonnet-5-5/,'openai-codex':/gpt-5/,openai:/gpt-5/,google:/pro/,ollama:/./};
+  const seen={},out=[];
+  for(const m of (C&&C.models)||[]){const p=m.provider;if(p===provider||seen[BRAND[p]||p])continue;
+    const best=(C.models.filter(x=>x.provider===p&&(pref[p]||/./).test(x.id))[0])||m;seen[BRAND[p]||p]=1;out.push(best);}
+  return out.slice(0,4);
+}
+function notice(t,err){const d=document.createElement('div');d.className='notice'+(err?' err':'');d.textContent=t;thread.appendChild(d);return d}
+
+/* ------------------------------------------------ live events */
+let raf=0;
+function scheduleDraw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!cur)return;
+  for(const k in cur.blocks){const b=cur.blocks[k];if(!b.dirty)continue;b.dirty=false;
+    if(b.kind==='text'){b.el.dataset.raw=b.raw;b.el.innerHTML=md(b.raw);}
+    else if(b.kind==='thinking'){b.el.querySelector('.md').textContent=b.raw;}}
+  toBottom();});}
+function showWorking(on,label){
+  if(working){working.remove();working=null}
+  if(on){working=document.createElement('div');working.className='working';working.innerHTML=`<span class="spark"></span><span>${esc(label||'Working')}</span><span class="dots"></span>`;thread.appendChild(working);toBottom();}
+}
+let agentRunning=false;
+function handle(r){
+  switch(r.type){
+  case 'agent_start': agentRunning=true;setStreaming(true);showWorking(true);break;
+  case 'agent_settled': agentRunning=false;setStreaming(false);showWorking(false);endGroup();loadSessions();break;
+  case 'message_start':
+    if(r.message.role==='user'){if(echoes>0){echoes--;}else userBubble(r.message.content);break;}
+    if(r.message.role==='assistant'){
+      if(working)working.remove();
+      const box=document.createElement('div');blocksEl().appendChild(box);cur={box,blocks:{}};
+      if(working)thread.appendChild(working);}
+    break;
+  case 'message_update':{
+    if(!cur)break;const e=r.assistantMessageEvent,i=e.contentIndex;
+    if(e.type==='text_start'){const el=textBlock('',true);cur.box.appendChild(el);cur.blocks[i]={kind:'text',el,raw:''};}
+    else if(e.type==='thinking_start'){const el=thinkBlock('',true);cur.box.appendChild(el);cur.blocks[i]={kind:'thinking',el,raw:''};}
+    else if(e.type==='text_delta'||e.type==='thinking_delta'){const b=cur.blocks[i];if(b){b.raw+=e.delta;b.dirty=true;scheduleDraw();}}
+    else if(e.type==='toolcall_start'){const el=toolEl(e.id,e.toolName,null,'run');cur.box.appendChild(el);cur.blocks[i]={kind:'tool',el};}
+    else if(e.type==='toolcall_end'){toolEl(e.toolCall.id,e.toolCall.name,e.toolCall.arguments,'run');}
+    if(working){thread.appendChild(working)}
+    break;}
+  case 'message_end':
+    if(r.message.role==='assistant'&&cur){const box=cur.box;box.innerHTML='';drawAssistant(r.message,box);
+      box.querySelectorAll('.md').forEach(renderMath);enhanceCitations(box);cur=null;C.messages.push(r.message);toBottom();}
+    else if(r.message.role==='user') C.messages.push(r.message);
+    else if(r.message.role==='custom'){addMessage(r.message);C.messages.push(r.message);toBottom();
+      if(!agentRunning){setStreaming(false);showWorking(false);}}  // an extension command (e.g. /ars-pi-doctor) ran without the model
+    break;
+  case 'tool_execution_start': toolEl(r.toolCallId,r.toolName,r.args,'run');
+    showWorking(true,toolLabel(r.toolName,r.args,false).lbl.replace(/…$/,''));break;
+  case 'tool_execution_update': {const el=tools[r.toolCallId];if(el){el._result=r.partialResult;drawToolBody(el)}break;}
+  case 'tool_execution_end': {const el=tools[r.toolCallId]||toolEl(r.toolCallId,r.toolName,null,'run');
+    el._result=r.result;el._dur=r.durationMs;toolEl(r.toolCallId,r.toolName,null,r.isError?'err':'ok');
+    if(/^(write|edit)$/.test(r.toolName)&&!$('#files').hidden&&$('#filesBack').hidden)loadFiles();
+    showWorking(true);break;}
+  case 'queue_update': drawQueue(r.steering||[],r.followUp||[]);break;
+  case 'auto_retry_start': notice(`The model is busy; retrying (attempt ${r.attempt} of ${r.maxAttempts})…`);break;
+  case 'auto_retry_end': if(!r.success)notice('Retries failed: '+(r.finalError||''),true);break;
+  case 'compaction_start': showWorking(true,'Summarizing earlier context');break;
+  case 'compaction_end': if(r.errorMessage)notice('Context summary failed: '+r.errorMessage,true);break;
+  case 'session_info_changed': C.state.name=r.name||'';setTitle();loadSessions();break;
+  case 'extension_ui_request': uiRequest(r);break;
+  case 'extension_error': console.warn('Feynman extension error',r);break;
+  case '_resync': openChat(C.state.sessionFile);break;
+  case '_exit': setStreaming(false);showWorking(false);C.alive=false;
+    const n=notice('Feynman stopped'+(r.stderr?': '+r.stderr.split('\n').pop():'.'),true);
+    n.insertAdjacentHTML('beforeend',' <button class="btn">Reopen chat</button>');n.querySelector('button').onclick=()=>openChat(C.state.sessionFile);
+    if(es){es.close();es=null}break;
+  }
+}
+function drawQueue(steer,follow){
+  $('#queue').innerHTML=steer.map(t=>`<div>Queued for the next step: ${esc(t.slice(0,140))}</div>`).join('')+follow.map(t=>`<div>Queued for when it finishes: ${esc(t.slice(0,140))}</div>`).join('');
+}
+function uiRequest(r){
+  if(r.method==='notify'){toast(r.message||'');return;}
+  const d=$('#uiDlg');
+  const reply=async body=>{d.close();try{await api('ui/'+C.cid,Object.assign({id:r.id},body))}catch(e){toast(e.message)}};
+  let inner=`<h3 style="margin:0 0 6px;font:600 17px var(--serif)">${esc(r.title||'Feynman asks')}</h3>${r.message?`<p>${esc(r.message)}</p>`:''}`;
+  if(r.method==='select') inner+=`<div style="display:flex;flex-direction:column;gap:6px;margin:10px 0">${(r.options||[]).map((o,i)=>`<button class="btn" data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
+  else if(r.method==='confirm') inner+=`<div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-n>No</button><button class="btn primary" data-y>Yes</button></div>`;
+  else inner+=`${r.method==='editor'?`<textarea rows="8">${esc(r.prefill||'')}</textarea>`:`<input placeholder="${esc(r.placeholder||'')}">`}
+    <div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-c>Cancel</button><button class="btn primary" data-ok>OK</button></div>`;
+  if(r.method==='select') inner+=`<div class="bar" style="justify-content:flex-end"><button class="btn" data-c>Cancel</button></div>`;
+  d.innerHTML=inner;d.showModal();
+  d.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>reply({value:r.options[+b.dataset.o]}));
+  d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>reply({cancelled:true}));
+  const y=d.querySelector('[data-y]'),n=d.querySelector('[data-n]'),ok=d.querySelector('[data-ok]');
+  if(y)y.onclick=()=>reply({confirmed:true});if(n)n.onclick=()=>reply({confirmed:false});
+  if(ok)ok.onclick=()=>reply({value:d.querySelector('textarea,input').value});
+  d.oncancel=()=>reply({cancelled:true});
+}
+
+/* ------------------------------------------------ composer */
+function setStreaming(on){streaming=on;sendBtn.classList.toggle('stop',on);sendBtn.setAttribute('aria-label',on?'Stop':'Send');
+  sendBtn.textContent=on?'':'↑';$('#status').textContent=on?'Working…':'';
+  input.placeholder=on?`Steer ${LABEL[assistant]}: your message is delivered after its current step`:placeholder();updateSend();}
+function updateSend(){sendBtn.disabled=!C||(!streaming&&!input.value.trim()&&!images.length)}
+function autosize(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,240)+'px'}
+input.oninput=()=>{autosize();updateSend();slashMenu()};
+input.onkeydown=e=>{
+  if(!$('#cmdMenu').hidden&&['ArrowDown','ArrowUp','Enter','Tab','Escape'].includes(e.key)){menuKey(e);return;}
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit();}
+};
+$('#composer').onsubmit=e=>{e.preventDefault();if(streaming&&!input.value.trim())stop();else submit();};
+async function stop(){try{await api('abort/'+C.cid,{});}catch(e){toast(e.message)}}
+async function submit(){
+  let text=input.value.trim();if((!text&&!images.length)||!C)return;
+  const firstWord=(text.match(/^\/[\w:.-]+/)||[''])[0];
+  if(C.kind!=='feynman'&&(/^\/(ars-|skill:)/.test(text)||CATALOG.some(c=>c.command===firstWord)&&!SKILLS.some(k=>'/'+k.name===firstWord))){ // these run on Feynman's tools (files, web search, subagents)
+    if(confirm('Feynman\'s skills and workflows (and the Research Desk and Academic Research Skills) need Feynman\'s tools. Start a Feynman chat with this message?')){
+      showView('chat');await newChat(text,'feynman',C.project?C.project.id:null);}
+    return;}
+  const first=!C.messages.some(m=>m.role==='user');
+  // an extension command such as /ars-pi-doctor runs inside Feynman without the model and adds no user message
+  const ext=!images.length&&(C.commands||[]).some(c=>c.source==='extension'&&'/'+c.name===text);
+  const ctx=first&&!ext&&($('#profile').checked||C.project||hasInstructions);
+  const shown=(ctx?'<desk-context></desk-context>':'')+text;
+  const imgs=images.map(i=>({type:'image',data:i.data,mimeType:i.mimeType}));
+  const ub=userBubble(imgs.length?[...imgs,{type:'text',text:shown}]:shown);if(!ext)echoes++;
+  if(first&&!C.state.name){$('#title').textContent=text.replace(/\s+/g,' ').slice(0,80)||'Image';document.title=$('#title').textContent+' · Chat';}
+  input.value='';images=[];drawAttach();autosize();closeMenu();updateSend();toBottom(true);
+  if(!streaming)showWorking(true);
+  actLog('send','You: '+(text||'(image)').slice(0,140));longRunNotice(text);
+  try{const sent=await api('send/'+C.cid,{message:text||'(image)',images:imgs.length?imgs:undefined,first,
+      profile:$('#profile').checked,project_id:C.project?C.project.id:undefined});
+    if(sent&&sent.grounding){const g=sent.grounding,n=g.items.length;
+      actLog('send',n?`Research Desk searched OpenAlex and your library for “${g.query}” and attached ${n} source${n>1?'s':''} to your message.`
+        :g.skipped?'Short message: Research Desk did not search for sources.':`Research Desk searched for “${g.query}” and found nothing to attach.${g.errors.length?' ('+g.errors[0]+')':''}`);
+      if(n&&ub)ub.insertAdjacentHTML('beforeend',sourcesBox(g.items.map((it,k)=>`[${k+1}] ${it.title} (${[it.year,it.doi?'doi:'+it.doi:'',it.from].filter(Boolean).join('; ')})`)));}
+    if(sent&&sent.context){const c=sent.context;actLog('send',`Research Desk added ${[c.profile&&'your research profile',c.instructions&&'your custom instructions',c.project&&'the project\'s instructions and files'].filter(Boolean).join(', ')||'context'} to this first message: ${c.chars.toLocaleString()} characters (about ${fmtTok(Math.round(c.chars/4))} tokens).`);}
+    if(ext)setTimeout(()=>{if(!agentRunning){showWorking(false);setStreaming(false);}},2500);
+    else if(first){setTimeout(loadSessions,1500);}}
+  catch(e){echoes=Math.max(0,echoes-1);showWorking(false);notice(e.message,true);}
+}
+
+/* images: paste, drop or pick */
+function addImages(files){[...files].filter(f=>f.type.startsWith('image/')).slice(0,4).forEach(f=>{
+  if(f.size>5e6){toast('Images over 5 MB are skipped.');return;}
+  const rd=new FileReader();rd.onload=()=>{images.push({data:String(rd.result).split(',')[1],mimeType:f.type,url:rd.result});drawAttach();updateSend();};rd.readAsDataURL(f);});}
+function drawAttach(){$('#attach').innerHTML=images.map((i,k)=>`<div class="im"><img src="${i.url}" alt=""><button data-rm="${k}" aria-label="Remove image">✕</button></div>`).join('');
+  $('#attach').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{images.splice(+b.dataset.rm,1);drawAttach();updateSend();});}
+input.addEventListener('paste',e=>{const f=[...(e.clipboardData||{}).files||[]];if(f.length){e.preventDefault();addImages(f);}});
+$('#composer').addEventListener('dragover',e=>e.preventDefault());
+$('#composer').addEventListener('drop',e=>{e.preventDefault();addImages(e.dataTransfer.files);});
+$('#imgBtn').onclick=()=>$('#imgFile').click();$('#imgFile').onchange=e=>{addImages(e.target.files);e.target.value='';};
+
+/* profile toggle (remembered per browser) */
+function setProf(on){$('#profile').checked=on;$('#profTog').classList.toggle('on',on);try{localStorage.setItem('fy.profile',on?'1':'0')}catch(e){}}
+$('#profile').onchange=e=>setProf(e.target.checked);
+try{setProf(localStorage.getItem('fy.profile')!=='0')}catch(e){setProf(true)}
+
+/* slash menu */
+let menuItems=[],menuIdx=0;
+function slashMenu(force){
+  const v=input.value;
+  if(!(force||/^\/[\w:-]*$/.test(v))){closeMenu();return;}
+  const q=v.slice(1).toLowerCase();
+  const mine=SKILLS.map(k=>({name:k.name,description:k.description,source:'yours'}));
+  const live=(C&&C.commands)||[],cat=CATALOG.filter(c=>!live.some(x=>x.name===c.name)).map(c=>({name:c.name,description:c.description,source:c.kind==='skill'?'skill':'prompt',group:c.group}));
+  const all=mine.concat(live.concat(cat).filter(c=>!mine.some(k=>k.name===c.name)).sort((a,b)=>{const ia=SLASH_FIRST.indexOf(a.name),ib=SLASH_FIRST.indexOf(b.name);
+    return (ia<0?99:ia)-(ib<0?99:ib)||(a.source>b.source?1:-1)||a.name.localeCompare(b.name)}));
+  menuItems=all.filter(c=>!q||c.name.toLowerCase().includes(q)||(c.description||'').toLowerCase().includes(q)).slice(0,80);
+  if(!menuItems.length){closeMenu();return;}
+  menuIdx=Math.min(menuIdx,menuItems.length-1);
+  let html='',last='';
+  const isArs=c=>/^(ars-|skill:ars-|skill:academic-)/.test(c.name);
+  menuItems=menuItems.slice().sort((a,b)=>(a.source==='yours'?0:isArs(a)?2:1)-(b.source==='yours'?0:isArs(b)?2:1));
+  const grp=c=>{const g=c.group||(CATALOG.find(x=>x.name===c.name)||{}).group;return c.source==='yours'?'Your skills':isArs(c)?'Academic Research Skills':g==='Research Desk'?'Research Desk skills':g==='Context Mode'?'Context Mode':c.source==='skill'?'Feynman skills':'Feynman workflows';};
+  const gOrder=['Your skills','Research Desk skills','Feynman workflows','Feynman skills','Academic Research Skills','Context Mode'];
+  menuItems=menuItems.slice().sort((a,b)=>gOrder.indexOf(grp(a))-gOrder.indexOf(grp(b)));
+  menuItems.forEach((c,i)=>{const h=grp(c);if(h!==last){html+=`<div class="cmdh">${h}</div>`;last=h;}
+    html+=`<div class="cmd ${i===menuIdx?'on':''}" data-i="${i}"><b>/${esc(c.name)}</b><span>${esc(c.description)}</span></div>`;});
+  $('#cmdBox').innerHTML=html;$('#cmdMenu').hidden=false;
+  $('#cmdBox').querySelectorAll('[data-i]').forEach(el=>el.onmousedown=e=>{e.preventDefault();pick(+el.dataset.i)});
+  const on=$('#cmdBox .cmd.on');if(on)on.scrollIntoView({block:'nearest'});
+}
+function closeMenu(){$('#cmdMenu').hidden=true;menuIdx=0}
+function pick(i){input.value='/'+menuItems[i].name+' ';closeMenu();autosize();input.focus();updateSend();}
+function menuKey(e){
+  if(e.key==='Escape'){closeMenu();return;}
+  e.preventDefault();
+  if(e.key==='ArrowDown')menuIdx=(menuIdx+1)%menuItems.length;
+  else if(e.key==='ArrowUp')menuIdx=(menuIdx-1+menuItems.length)%menuItems.length;
+  else {pick(menuIdx);return;}
+  slashMenu(true);
+}
+$('#slashBtn').onclick=()=>{if(!$('#cmdMenu').hidden){closeMenu();return;}if(!input.value.startsWith('/')){input.value='/';}input.focus();slashMenu(true);};
+input.onblur=()=>setTimeout(closeMenu,150);
+
+/* ------------------------------------------------ what happens behind the scenes: tokens, cost, model and tool calls
+   Every reply shows the tokens it used and what it cost (as the provider reports them); the top bar shows the whole
+   chat's total and how full the model's context window is; Activity lists each model call and tool call as it
+   happens; Sources lists the pages Feynman opened and the papers it found, with one click to save them. */
+const ACT={log:[],sources:new Map(),run:null,stats:null,tab:'activity',lib:null,pending:{}};
+const fmtTok=n=>n==null?'—':n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
+const fmtUsd=c=>c==null?'':c===0?'$0':c<0.01?'<$0.01':'$'+c.toFixed(c<1?3:2);
+function usageLine(m){const u=m.usage;if(!u)return null;
+  const d=document.createElement('div');d.className='usage';const cached=(u.cacheRead||0)+(u.cacheWrite||0);
+  d.textContent=`${fmtTok(u.input)} in · ${fmtTok(u.output)} out${cached?` · ${fmtTok(cached)} cached`:''}${u.cost&&u.cost.total!=null?' · '+fmtUsd(u.cost.total):''}${m.model?' · '+m.model:''}`;
+  d.title=`Tokens this reply: ${u.input||0} input, ${u.output||0} output${u.reasoning?` (of which ${u.reasoning} thinking)`:''}, ${u.cacheRead||0} read from cache, ${u.cacheWrite||0} written to cache.`+
+    (u.cost?`\nCost as reported by the provider: ${fmtUsd(u.cost.total)} (input ${fmtUsd(u.cost.input)}, output ${fmtUsd(u.cost.output)}, cache ${fmtUsd((u.cost.cacheRead||0)+(u.cost.cacheWrite||0))}).`:'')+
+    '\nLocal Ollama models cost nothing.';
+  return d;}
+function actLog(kind,text,detail,at){ACT.log.push({at:at||Date.now(),kind,text,detail});if(ACT.log.length>800)ACT.log.shift();if(!$('#act').hidden&&ACT.tab==='activity')drawAct();}
+function modelName(id){const m=((C&&C.models)||[]).find(x=>x.id===id);return m?m.name:String(id||'').split('/').slice(1).join('/')||id;}
+async function refreshStats(){if(!C||!C.cid)return;try{ACT.stats=await api('stats/'+C.cid);}catch(_){return;}drawTokBtn();if(!$('#act').hidden&&ACT.tab==='usage')drawAct();}
+function drawTokBtn(){const b=$('#tokBtn');if(!b)return;const s=ACT.stats;
+  if(!s||!s.tokens){b.textContent='Tokens';return;}
+  const ctx=s.contextUsage&&s.contextUsage.percent!=null?` · ${Math.round(s.contextUsage.percent)}% context`:'';
+  b.textContent=`${fmtTok(s.tokens.total)} tokens${s.cost?' · '+fmtUsd(s.cost):''}${ctx}`;
+  b.title=`This chat so far: ${s.tokens.input} input, ${s.tokens.output} output, ${s.tokens.cacheRead} cache-read and ${s.tokens.cacheWrite} cache-write tokens; ${fmtUsd(s.cost)} as reported by the provider. Click for details.`;}
+function workingLabel(){if(!ACT.run||!working)return;const sp=working.querySelector('span:nth-child(2)');if(!sp)return;
+  const base=sp.dataset.base||sp.textContent;sp.dataset.base=base;
+  sp.textContent=ACT.run.tokens?`${base} · ${fmtTok(ACT.run.tokens)} tokens${ACT.run.cost?' · '+fmtUsd(ACT.run.cost):''} so far`:base;}
+const URL_RE=/https?:\/\/[^\s"'<>)\]}]+/g;
+function noteSource(url,via,opened){url=url.replace(/[.,;:]+$/,'');if(url.length>400)return;
+  const s=ACT.sources.get(url)||{url,via,opened:false,first:Date.now()};if(opened)s.opened=true;ACT.sources.set(url,s);}
+function sourcesFrom(name,args,result){
+  if(args){for(const k of ['url','link','href'])if(typeof args[k]==='string'&&/^https?:/.test(args[k]))noteSource(args[k],name,true);
+    for(const k of ['urls','links'])if(Array.isArray(args[k]))args[k].forEach(u=>typeof u==='string'&&noteSource(u,name,true));
+    if(typeof args.arxiv_id==='string')noteSource('https://arxiv.org/abs/'+args.arxiv_id,name,true);
+    if(typeof args.doi==='string')noteSource('https://doi.org/'+args.doi,name,true);}
+  const t=resultText(result).slice(0,60000);(t.match(URL_RE)||[]).slice(0,80).forEach(u=>noteSource(u,name,false));}
+const _handle=handle;
+handle=function(r){
+  try{switch(r.type){
+    case 'agent_start':ACT.run={tokens:0,cost:0,start:Date.now(),calls:0,tools:0};actLog('run','Feynman started working');break;
+    case 'message_start':if(r.message.role==='assistant'){ACT.pending.model=Date.now();actLog('model','Asking '+modelName(C.state.model)+' ('+(COMPANY[String(C.state.model).split('/')[0]]||'local')+')');}break;
+    case 'message_end':if(r.message.role==='assistant'){const u=r.message.usage||{},dur=ACT.pending.model?((Date.now()-ACT.pending.model)/1000).toFixed(1)+' s':'';
+      if(ACT.run){ACT.run.tokens+=(u.totalTokens||((u.input||0)+(u.output||0)+(u.cacheRead||0)+(u.cacheWrite||0)));ACT.run.cost+=(u.cost&&u.cost.total)||0;ACT.run.calls++;}
+      actLog('model-done',`${r.message.model||modelName(C.state.model)} replied: ${fmtTok(u.input)} in, ${fmtTok(u.output)} out${(u.cacheRead||0)+(u.cacheWrite||0)?', '+fmtTok((u.cacheRead||0)+(u.cacheWrite||0))+' cached':''}${u.cost?', '+fmtUsd(u.cost.total):''}${dur?' · '+dur:''}${r.message.stopReason&&r.message.stopReason!=='stop'?' · '+r.message.stopReason:''}`);}break;
+    case 'tool_execution_start':ACT.pending[r.toolCallId]=Date.now();actLog('tool','Tool: '+r.toolName,JSON.stringify(r.args||{}).slice(0,600));if(ACT.run)ACT.run.tools++;break;
+    case 'tool_execution_end':{const t=ACT.pending[r.toolCallId];const size=resultText(r.result).length;
+      actLog(r.isError?'error':'tool-done',`${r.toolName} ${r.isError?'failed':'finished'}${t?' · '+((Date.now()-t)/1000).toFixed(1)+' s':''} · ${size>=1000?(size/1000).toFixed(1)+'k':size} characters back`);
+      sourcesFrom(r.toolName,(tools[r.toolCallId]||{})._args,r.result);break;}
+    case 'auto_retry_start':actLog('error',`The provider was busy; retry ${r.attempt} of ${r.maxAttempts}`);break;
+    case 'compaction_start':actLog('model','Summarizing earlier messages to free context');break;
+    case 'compaction_end':actLog('model-done','Context summarized'+(r.result&&r.result.tokensBefore?` (was ${fmtTok(r.result.tokensBefore)} tokens)`:''));break;
+    case 'agent_settled':if(ACT.run){const R=ACT.run;actLog('done',`Done in ${((Date.now()-R.start)/1000).toFixed(0)} s: ${R.calls} model call${R.calls===1?'':'s'}, ${R.tools} tool call${R.tools===1?'':'s'}, ${fmtTok(R.tokens)} tokens${R.cost?', '+fmtUsd(R.cost):''}`);}
+      ACT.run=null;setTimeout(refreshStats,400);break;}}catch(e){console.warn(e);}
+  _handle(r);
+  if(ACT.run&&(r.type==='message_end'||r.type==='tool_execution_start'||r.type==='tool_execution_end'))setTimeout(workingLabel,0);
+};
+function historyActivity(msgs){ACT.log=[];ACT.sources=new Map();const argsById={};
+  for(const m of msgs){const at=m.timestamp||undefined;if(m.role==='user'){const t=stripProfile(textOf(m.content)).text;actLog('send','You: '+t.slice(0,140),null,at);}
+    else if(m.role==='assistant'){for(const b of m.content||[])if(b.type==='toolCall'){argsById[b.id]=b.arguments;actLog('tool','Tool: '+b.name,JSON.stringify(b.arguments||{}).slice(0,600),at);}
+      const u=m.usage;if(u)actLog('model-done',`${m.model||'model'} replied: ${fmtTok(u.input)} in, ${fmtTok(u.output)} out${u.cost?', '+fmtUsd(u.cost.total):''}`,null,at);}
+    else if(m.role==='toolResult')sourcesFrom(m.toolName,argsById[m.toolCallId],{content:m.content});}}
+/* --- the panel */
+$('#tokBtn').onclick=()=>openAct('usage');$('#actBtn').onclick=()=>$('#act').hidden?openAct('activity'):($('#act').hidden=true);
+$('#actClose').onclick=()=>$('#act').hidden=true;
+document.querySelectorAll('#act [data-at]').forEach(b=>b.onclick=()=>{ACT.tab=b.dataset.at;drawAct();});
+function openAct(tab){$('#files').hidden=true;$('#act').hidden=false;ACT.tab=tab||ACT.tab;if(tab==='usage')refreshStats();drawAct();}
+async function libIds(){if(ACT.lib)return ACT.lib;try{const ps=(await (await fetch('/api/library')).json()).papers||[];
+  ACT.lib=new Set();ps.forEach(p=>{ACT.lib.add(String(p.id).toLowerCase());if(p.doi)ACT.lib.add('doi:'+p.doi.toLowerCase());});}catch(_){ACT.lib=new Set();}return ACT.lib;}
+function paperRef(url){let m=url.match(/arxiv\.org\/(?:abs|pdf)\/(\d{4}\.\d{4,5})/i);if(m)return {ref:m[1],id:'arxiv:'+m[1]};
+  m=url.match(/doi\.org\/(10\.\d{4,9}\/[^\s?#]+)/i);if(m)return {ref:decodeURIComponent(m[1]),id:'doi:'+decodeURIComponent(m[1]).toLowerCase()};return null;}
+async function saveRef(btn,ref){btn.disabled=true;btn.textContent='Saving…';
+  try{const r=await fetch('/api/library/add',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify({ref})}).then(r=>r.json());
+    if(r.error)throw new Error(r.error);btn.textContent='In library';ACT.lib=null;toast('Saved to your Library: '+r.title);}catch(e){btn.disabled=false;btn.textContent='+ Library';toast(e.message);}}
+/* Check this answer: citations looked up, passages found in the sources (checks.py, no AI) */
+async function checkAnswer(text,ctx){
+  if(!text.trim()){toast('This reply has no text to check.');return;}
+  ACT.check={status:'running',progress:'Starting',label:text.replace(/\s+/g,' ').slice(0,90)};openAct('check');
+  actLog('tool','Checking the sources of an answer (no AI): looking up its citations and the sources\' text.');
+  try{ACT.check.result=await runCheck('/api/check/answer',{text,context:ctx,label:ACT.check.label},p=>{ACT.check.progress=p;if(ACT.tab==='check'&&!$('#act').hidden)drawAct();});
+    ACT.check.status='done';const sm=ACT.check.result.summary;actLog('tool',`Check finished: ${sm.claims} cited claim${sm.claims===1?'':'s'}, ${sm.uncited} uncited.`);}
+  catch(e){ACT.check.status='failed';ACT.check.error=e.message;}
+  if(ACT.tab==='check'&&!$('#act').hidden)drawAct();}
+function drawCheck(box){const c=ACT.check;
+  if(!c){box.innerHTML=`<div class="meta" style="padding:14px;line-height:1.6">Choose <b>✓ Check sources</b> under a reply to look up what it cites, confirm each reference exists, and find the passage in each source that matches the claim. No AI is involved, so the check cannot invent support.</div>${CHK_HOW}`;return;}
+  if(c.status==='running'){box.innerHTML=`<div class="meta" style="padding:14px"><span class="spark"></span> ${esc(c.progress||'Working')}…<br><br><i>${esc(c.label)}</i><br><br>Fetching full texts can take a minute.</div>`;return;}
+  if(c.status==='failed'){box.innerHTML=`<div class="meta" style="padding:14px">The check failed: ${esc(c.error)}</div>`;return;}
+  const r=c.result;
+  box.innerHTML=`<div style="padding:4px 2px 14px"><div class="meta" style="margin-bottom:4px">Checked: <i>${esc(c.label)}…</i></div>${chkSummary(r.summary)}
+    ${r.items.length?'':'<p class="meta">This answer cites nothing that can be looked up (no DOIs, arXiv ids, numbered references or author–year citations). Any facts in it rest on the model alone.</p>'}
+    ${chkItems(r.items)}${r.truncated?'<p class="meta">Only the first 25 cited claims were checked.</p>':''}
+    ${r.uncited.length?`<h4 style="margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)">Statements with no citation</h4><p class="meta" style="margin:0 0 4px">These read like factual claims but cite nothing. Treat them as unsupported until you find a source.</p>${r.uncited.map(u=>`<div class="chk-unc">${esc(u)}</div>`).join('')}`:''}
+    ${CHK_HOW}</div>`;}
+async function drawAct(){const box=$('#actBody');document.querySelectorAll('#act [data-at]').forEach(b=>b.classList.toggle('on',b.dataset.at===ACT.tab));
+  if(ACT.tab==='check'){drawCheck(box);return;}
+  if(ACT.tab==='activity'){const items=[...ACT.log].reverse();
+    box.innerHTML=`<p class="meta" style="margin:0 0 8px">Everything Feynman does for this chat, newest first: each call to the model (with its tokens and cost) and each tool it runs.</p>`+
+      (items.length?items.map(e=>`<div class="ae ${e.kind}"><span class="at">${new Date(e.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><div><div>${esc(e.text)}</div>${e.detail?`<details><summary class="meta">input</summary><pre>${esc(e.detail)}</pre></details>`:''}</div></div>`).join('')
+      :'<p class="meta">Nothing yet. Send a message and watch it here.</p>');return;}
+  if(ACT.tab==='sources'){const lib=await libIds();const all=[...ACT.sources.values()];
+    const row=s=>{const p=paperRef(s.url);let host='';try{host=new URL(s.url).hostname.replace(/^www\./,'');}catch(_){}
+      const inLib=p&&lib.has(p.id.toLowerCase());
+      return `<div class="src"><div class="sl"><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(host)}</a><span class="meta">${esc(s.url.replace(/^https?:\/\/(www\.)?/,'').slice(host.length,host.length+90))}</span><span class="via">${esc(s.via||'')}</span></div>
+        ${p?(inLib?'<span class="pill">In library</span>':`<button class="btn sm" data-ref="${esc(p.ref)}">+ Library</button>`):''}</div>`;};
+    const opened=all.filter(s=>s.opened),seen=all.filter(s=>!s.opened);
+    box.innerHTML=`<p class="meta" style="margin:0 0 8px">Pages and papers this chat touched. Check the ones a claim rests on.</p>
+      <h4>Opened (${opened.length})</h4>${opened.map(row).join('')||'<p class="meta">None yet.</p>'}
+      <details ${opened.length?'':'open'}><summary><b>Seen in search results (${seen.length})</b></summary>${seen.slice(0,200).map(row).join('')||'<p class="meta">None.</p>'}</details>`;
+    box.querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>saveRef(b,b.dataset.ref));return;}
+  const s=ACT.stats,m=((C&&C.models)||[]).find(x=>x.id===(C&&C.state.model));
+  const t=s&&s.tokens||{},cu=s&&s.contextUsage,price=m&&m.cost&&(m.cost.input||m.cost.output)?`${fmtUsd(m.cost.input)} per million input tokens, ${fmtUsd(m.cost.output)} per million output`:'free (runs on this computer)';
+  box.innerHTML=`<p class="meta" style="margin:0 0 10px">What this chat has used, as ${esc(COMPANY[String(C&&C.state.model).split('/')[0]]||'the model')} reports it. Feynman sends the whole conversation (and its tools' results) with every call, so long chats cost more per question; it summarizes old messages when the context fills up.</p>
+    ${s&&s.tokens?`<table class="ut"><tr><td>Input tokens</td><td>${t.input.toLocaleString()}</td></tr><tr><td>Output tokens</td><td>${t.output.toLocaleString()}</td></tr>
+      <tr><td>Read from cache</td><td>${t.cacheRead.toLocaleString()}</td></tr><tr><td>Written to cache</td><td>${t.cacheWrite.toLocaleString()}</td></tr>
+      <tr class="tot"><td>Total</td><td>${t.total.toLocaleString()}</td></tr><tr class="tot"><td>Cost</td><td>${fmtUsd(s.cost)}</td></tr>
+      <tr><td>Your messages</td><td>${s.userMessages}</td></tr><tr><td>Model replies</td><td>${s.assistantMessages}</td></tr><tr><td>Tool calls</td><td>${s.toolCalls}</td></tr></table>
+      ${cu&&cu.contextWindow?`<h4>Context window</h4><div class="meter"><span style="width:${Math.min(100,cu.percent||0)}%"></span></div><p class="meta">${cu.tokens!=null?cu.tokens.toLocaleString():'—'} of ${cu.contextWindow.toLocaleString()} tokens (${cu.percent!=null?Math.round(cu.percent):'—'}%) are in play for the next question.</p>`:''}`
+      :'<p class="meta">No usage yet in this chat.</p>'}
+    <h4>Current model</h4><p class="meta">${esc(m?m.name:(C&&C.state.model)||'—')}: ${price}.</p>
+    <h4>What Research Desk adds</h4><p class="meta">Your first message carries your research profile, custom instructions and project files when they are on (the Activity tab shows how much). Nothing else is sent without you asking.</p>`;}
+/* --- heads-up before long research workflows */
+const LONG_RUN=/^\/(deepresearch|lit|review|audit|replicate|compare|draft|autoresearch|watch|ars-(full|lit-review|reviewer|deep|plan|citation-check|revision))/i;
+function longRunNotice(text){if(!C||C.kind!=='feynman'||!LONG_RUN.test(text))return;
+  const m=((C.models)||[]).find(x=>x.id===C.state.model),c=m&&m.cost;const est=t=>c?(t*0.85*(c.input||0)+t*0.15*(c.output||0))/1e6:0;
+  notice(`Heads-up: research workflows like this usually read many papers and pages and can use roughly 150k–1.5M tokens${c&&(c.input||c.output)?` (about ${fmtUsd(est(150e3))}–${fmtUsd(est(1.5e6))} on ${m.name})`:m&&m.provider==='ollama'?' (free on a local model)':''}. The count in the top bar and under "Working" is live; Stop ends it at any time.`);}
+/* --- citations in answers: papers become links with "+ Library" */
+async function enhanceCitations(root){const lib=await libIds();
+  root.querySelectorAll('a[href]').forEach(a=>{if(a.dataset.cite)return;const p=paperRef(a.href);if(!p)return;a.dataset.cite='1';
+    const b=document.createElement('button');b.className='citeadd';
+    if(lib.has(p.id.toLowerCase())){b.textContent='in library';b.disabled=true;}else{b.textContent='+ library';b.onclick=e=>{e.preventDefault();saveRef(b,p.ref);};}
+    a.after(b);});
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('a,code,pre,.katex,button')?NodeFilter.FILTER_REJECT:/10\.\d{4,9}\/\S+|arXiv:\s?\d{4}\.\d{4,5}/i.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  for(const n of nodes){const span=document.createElement('span');
+    span.innerHTML=esc(n.nodeValue).replace(/(arXiv:\s?(\d{4}\.\d{4,5}))|(\b10\.\d{4,9}\/[^\s&<>,;)\]]+[^\s&<>,;.)\]])/gi,(all,ax,id,doi)=>
+      ax?`<a href="https://arxiv.org/abs/${id}" target="_blank" rel="noopener">${all}</a>`:`<a href="https://doi.org/${doi}" target="_blank" rel="noopener">${doi}</a>`);
+    n.replaceWith(span);}
+  if(nodes.length)enhanceCitations(root);}
+/* --- export the chat */
+function chatMarkdown(){const who=m=>m.role==='user'?'You':(m.model||LABEL[C.kind==='feynman'?'feynman':brandOf(C.state.model)]||'Assistant');
+  return C.messages.filter(m=>m.role==='user'||m.role==='assistant').map(m=>{const t=(m.role==='user'?stripProfile(textOf(m.content)).text:textOf(m.content)).trim();return t?`**${who(m)}**\n\n${t}`:'';}).filter(Boolean).join('\n\n---\n\n');}
+function mdToLatex(md){
+  const esc2=t=>t.replace(/\\/g,'\\textbackslash{}').replace(/([&%#_{}$])/g,'\\$1').replace(/~/g,'\\textasciitilde{}').replace(/\^/g,'\\textasciicircum{}');
+  const inline=t=>{const keep=[];t=t.replace(/\$\$[\s\S]+?\$\$|\$[^$\n]+\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)/g,x=>{keep.push(x);return `\u0000${keep.length-1}\u0000`;});
+    t=t.replace(/`([^`]+)`/g,(a,c)=>{keep.push('\\texttt{'+esc2(c)+'}');return `\u0000${keep.length-1}\u0000`;});
+    t=t.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,(a,x,u)=>{keep.push('\\href{'+u.replace(/([%#])/g,'\\$1')+'}{'+esc2(x)+'}');return `\u0000${keep.length-1}\u0000`;});
+    t=esc2(t).replace(/\*\*([^*]+)\*\*/g,'\\textbf{$1}').replace(/\*([^*\s][^*]*)\*/g,'\\emph{$1}');
+    return t.replace(/\u0000(\d+)\u0000/g,(a,i)=>keep[+i]);};
+  const out=[];let list=null,code=false;
+  for(const line of md.split('\n')){
+    if(/^```/.test(line)){if(list){out.push(`\\end{${list}}`);list=null;}out.push(code?'\\end{verbatim}':'\\begin{verbatim}');code=!code;continue;}
+    if(code){out.push(line);continue;}
+    const h=line.match(/^(#{1,6})\s+(.*)/),li=line.match(/^\s*[-*]\s+(.*)/),ol=line.match(/^\s*\d+[.)]\s+(.*)/);
+    const want=li?'itemize':ol?'enumerate':null;
+    if(list&&want!==list){out.push(`\\end{${list}}`);list=null;}
+    if(want&&!list){out.push(`\\begin{${want}}`);list=want;}
+    if(h)out.push(`\\${['section','subsection','subsubsection','paragraph','paragraph','paragraph'][h[1].length-1]}*{${inline(h[2])}}`);
+    else if(li||ol)out.push('  \\item '+inline((li||ol)[1]));
+    else if(/^---+$/.test(line.trim()))out.push('\\medskip\\hrule\\medskip');
+    else out.push(inline(line));}
+  if(list)out.push(`\\end{${list}}`);if(code)out.push('\\end{verbatim}');
+  return `\\documentclass[11pt]{article}\n\\usepackage[margin=1in]{geometry}\n\\usepackage{amsmath,amssymb}\n\\usepackage[colorlinks=true,allcolors=blue]{hyperref}\n\\title{${esc2($('#title').textContent.trim()||'Chat')}}\n\\date{\\today}\n\\begin{document}\n\\maketitle\n\n${out.join('\n')}\n\n\\end{document}\n`;}
+async function exportChat(kind){if(!C||!C.messages.some(m=>m.role==='user')){toast('Nothing to export yet.');return;}
+  const name=($('#title').textContent.trim()||'chat').replace(/[^\w .-]/g,'_').slice(0,80);
+  try{
+    if(kind==='write'){const tex=mdToLatex(chatMarkdown());
+      const p=await fetch('/api/tex/project',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify({name,template:'blank'})}).then(r=>r.json());
+      if(p.error)throw new Error(p.error);
+      await fetch('/api/tex/save',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify({p:p.id,path:'main.tex',text:tex})});
+      location.href='/write#p='+p.id;return;}
+    const ext=kind==='tex'?'tex':'md',text=kind==='tex'?mdToLatex(chatMarkdown()):`# ${$('#title').textContent.trim()||'Chat'}\n\n`+chatMarkdown()+'\n';
+    const r=await api('export',{ext,text,name});await saveAs(r.url,name+'.'+ext,ext==='tex'?'application/x-tex':'text/markdown');}
+  catch(e){toast(e.message);}}
+$('#expBtn').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();document.querySelectorAll('.popm').forEach(x=>x.remove());
+  const m=document.createElement('div');m.className='popm';m.innerHTML=[['note','Save to notes'],['md','Download as Markdown'],['tex','Download as LaTeX'],['write','Open as a LaTeX project in Write']].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');
+  document.body.appendChild(m);m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px';
+  m.onclick=ev=>{const b=ev.target.closest('[data-k]');if(!b)return;m.remove();b.dataset.k==='note'?$('#jrnBtn').click():exportChat(b.dataset.k);};
+  setTimeout(()=>document.addEventListener('mousedown',function f(ev){if(!m.contains(ev.target)){m.remove();document.removeEventListener('mousedown',f);}}),0);};
+
+/* ------------------------------------------------ save the conversation as a note (Desk › Notes); no model call */
+$('#jrnBtn').onclick=async()=>{
+  if(!C||!C.messages.some(m=>m.role==='user')){toast('Nothing to save yet.');return;}
+  const b=$('#jrnBtn');b.disabled=true;b.textContent='Saving…';
+  const name=m=>m.role==='user'?'**You**':'**'+(LABEL[C.kind==='feynman'?'feynman':brandOf(C.state.model)]||'Assistant')+'**';
+  const body=C.messages.filter(m=>m.role==='user'||m.role==='assistant').map(m=>{
+      const t=m.role==='user'?stripProfile(textOf(m.content)).text:textOf(m.content);return t.trim()?name(m)+'\n\n'+t.trim():'';})
+    .filter(Boolean).join('\n\n---\n\n');
+  try{const r=await fetch('/api/notes/save',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},
+      body:JSON.stringify({title:$('#title').textContent.trim()||'Chat',body:body+'\n\n*Saved from a chat on '+new Date().toLocaleString()+'.*',tags:'chat'})});
+    const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||'Failed');
+    toast('Saved to Notes on the Desk.');}
+  catch(e){toast(e.message)}finally{b.disabled=false;b.textContent='Save to notes';}
+};
+
+/* ------------------------------------------------ files drawer */
+$('#filesBtn').onclick=()=>{const f=$('#files');f.hidden=!f.hidden;if(!f.hidden){$('#act').hidden=true;loadFiles();}};
+$('#filesClose').onclick=()=>$('#files').hidden=true;
+$('#filesBack').onclick=loadFiles;
+async function loadFiles(){
+  $('#filesBack').hidden=true;$('#filesTitle').textContent='Files';
+  let fs=[];try{fs=(await api('files')).files}catch(e){}
+  const ago=t=>{const s=(Date.now()/1000-t);return s<3600?Math.max(1,Math.round(s/60))+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t*1000).toLocaleDateString()};
+  $('#filesBody').innerHTML=`<p class="meta" style="margin-top:0">Reports, drafts and notes Feynman wrote in ~/.research-desk/feynman.</p>`+
+    (fs.map(f=>`<div class="file" data-f="${esc(f.path)}"><div>${esc(f.path.split('/').pop())}</div><div class="meta">${esc(f.path.split('/').slice(0,-1).join('/'))} · ${ago(f.updated)}</div></div>`).join('')||'<p class="meta">Nothing yet. Workflows like /lit and /deepresearch save their reports here.</p>');
+  $('#filesBody').querySelectorAll('[data-f]').forEach(el=>el.onclick=()=>openFile(el.dataset.f));
+}
+async function openFile(rel){
+  $('#files').hidden=false;$('#filesBack').hidden=false;$('#filesTitle').textContent=rel.split('/').pop();
+  $('#filesBody').innerHTML='<p class="meta">Loading…</p>';
+  try{const f=await api('file?path='+encodeURIComponent(rel));
+    $('#filesBody').innerHTML=(/\.md$/.test(rel)?`<div class="md">${md(f.text)}</div>`:`<pre style="white-space:pre-wrap;font:12px var(--mono)">${esc(f.text)}</pre>`)+
+      `<div class="bar" style="margin-top:12px"><button class="btn" id="askFile">Discuss in chat</button><span class="meta">${esc(rel)}</span></div>`;
+    $('#filesBody').querySelectorAll('.md').forEach(renderMath);
+    $('#askFile').onclick=()=>{input.value=`Read ${rel} and `;autosize();input.focus();updateSend();};
+  }catch(e){$('#filesBody').innerHTML=`<p class="meta">${esc(e.message)}</p>`}
+}
+
+/* ------------------------------------------------ views: projects, skills, instructions */
+let hasInstructions=false;
+const pane=$('#pane');
+function showView(v){
+  const chat=v==='chat';pane.hidden=chat;$('#scroll').hidden=!chat;$('#composerWrap').hidden=!chat;
+  ['#asst','#title','#status','#filesBtn','#tokBtn','#actBtn','#expBtn'].forEach(q=>$(q).style.visibility=chat?'':'hidden');$('#projChip').hidden=!chat||!C||!C.project;
+  document.querySelectorAll('.sidenav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v||(v==='project'&&b.dataset.view==='projects')));
+  if(!chat)document.title={projects:'Projects',project:'Project',skills:'Skills',settings:'Instructions'}[v]+' · Chat';
+}
+document.querySelectorAll('.sidenav button').forEach(b=>b.onclick=()=>{document.body.classList.remove('side-open');
+  ({projects:renderProjects,skills:renderSkills,settings:renderSettings})[b.dataset.view]();});
+const ago=t=>{const d=new Date(String(t).replace(' ','T'));return isNaN(d)?'':d.toLocaleDateString([], {day:'numeric',month:'short'})};
+
+async function renderProjects(){
+  showView('projects');pane.innerHTML='<div class="pw"><p class="meta">Loading…</p></div>';
+  const {projects}=await api('projects');
+  pane.innerHTML=`<div class="pw"><div class="row" style="display:flex;align-items:center;gap:10px"><h1 class="grow" style="flex:1">Projects</h1><button class="btn primary" id="newProj">+ New project</button></div>
+    <p class="lead">A project keeps instructions and knowledge (papers, notes, PDFs, Feynman reports) that every chat inside it starts with, whatever model you use.</p>
+    <div class="pgrid">${projects.map(p=>`<div class="pcard glass" data-p="${esc(p.id)}"><b>${esc(p.name)}</b><p>${esc(p.description||'No description')}</p>
+      <span class="meta">${p.files} file${p.files==1?'':'s'} · ${p.chats} chat${p.chats==1?'':'s'} · updated ${ago(p.updated)}</span></div>`).join('')||
+      '<p class="meta">No projects yet. Create one for a paper you are writing, a referee report, or a line of simulations.</p>'}</div></div>`;
+  $('#newProj').onclick=async()=>{const r=await api('project',{name:'New project'});openProject(r.id,true);};
+  pane.querySelectorAll('[data-p]').forEach(c=>c.onclick=()=>openProject(c.dataset.p));
+}
+async function openProject(id,fresh){
+  showView('project');
+  const {project:p,files}=await api('project/'+id);
+  const chats=sessions.filter(x=>x.project_id===id);
+  pane.innerHTML=`<div class="pw">
+    <a class="meta" href="#" id="backProj">← All projects</a>
+    <input class="fld" id="pName" value="${esc(p.name)}" style="font:500 26px var(--serif);border-color:transparent;background:none;padding:6px 0;margin:8px 0 2px">
+    <input class="fld" id="pDesc" value="${esc(p.description||'')}" placeholder="What is this project about? (one line)">
+    <div class="row" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      ${['feynman','claude','chatgpt','gemini','ollama'].map(a=>`<button class="btn ${a==='feynman'?'primary':''}" data-new="${a}">New ${LABEL[a]} chat</button>`).join('')}</div>
+    <label class="lbl" for="pIns">Project instructions</label>
+    <textarea class="fld" id="pIns" placeholder="How should the assistant work in this project? e.g. 'We are writing a paper for a physics journal. Use our notation from notation.md. Be terse.'">${esc(p.instructions||'')}</textarea>
+    <span class="meta" id="pSaved"></span>
+    <h2>Knowledge <span class="meta" style="font-weight:400">· ${files.length} item${files.length===1?'':'s'}, ${Math.round(files.reduce((a,f)=>a+(f.chars||0),0)/1000)}k characters</span></h2>
+    ${files.map(f=>`<div class="frow"><span class="meta" style="min-width:52px">${esc({paper:'Paper',report:'Report',upload:'File'}[f.kind]||f.kind)}</span><span class="grow">${esc(f.name)}</span><span class="meta">${Math.round((f.chars||0)/1000)}k</span><button class="icon" data-rmf="${esc(f.id)}" aria-label="Remove">✕</button></div>`).join('')||'<p class="meta">Nothing yet. Knowledge goes to the model with the first message of each chat in this project.</p>'}
+    <div class="row" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <button class="btn" id="upF">Upload files</button><input type="file" id="upIn" multiple hidden accept=".md,.txt,.tex,.bib,.csv,.json,.py,.m,.pdf,text/*,application/pdf">
+      <button class="btn" id="libF">Add from Library</button><button class="btn" id="repF">Add a Feynman report</button></div>
+    <div id="picker"></div>
+    <h2>Chats in this project</h2>
+    ${chats.map(c=>`<div class="frow" style="cursor:pointer" data-chat="${esc(c.path)}"><span class="grow">${esc(c.name||c.title)}</span>${c.kind!=='feynman'?`<span class="badge ${BRAND[(c.model||'').split('/')[0]]||''}">${esc(c.brand||'')}</span>`:''}</div>`).join('')||'<p class="meta">No chats yet.</p>'}
+    <div style="margin-top:30px"><button class="btn" id="delProj" style="color:var(--red)">Delete project</button> <span class="meta">Its chats are kept.</span></div></div>`;
+  $('#backProj').onclick=e=>{e.preventDefault();renderProjects();};
+  const save=async()=>{await api('project',{id,name:$('#pName').value,description:$('#pDesc').value,instructions:$('#pIns').value});
+    $('#pSaved').textContent='Saved';setTimeout(()=>{const x=$('#pSaved');if(x)x.textContent=''},1500);loadSessions();};
+  ['#pName','#pDesc','#pIns'].forEach(q=>$(q).onchange=save);
+  if(fresh){$('#pName').select();$('#pName').focus();}
+  pane.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{showView('chat');newChat('',b.dataset.new,id);});
+  pane.querySelectorAll('[data-chat]').forEach(r=>r.onclick=()=>{showView('chat');openChat(r.dataset.chat);});
+  pane.querySelectorAll('[data-rmf]').forEach(b=>b.onclick=async()=>{await api('project-file-delete/'+b.dataset.rmf,{});openProject(id);});
+  $('#delProj').onclick=async()=>{if(!confirm(`Delete the project "${p.name}"? Its instructions and knowledge go; its chats stay.`))return;
+    await api('project-delete/'+id,{});loadSessions();renderProjects();};
+  $('#upF').onclick=()=>$('#upIn').click();
+  $('#upIn').onchange=async e=>{for(const f of e.target.files){
+      if(f.size>25e6){toast(f.name+' is over 25 MB.');continue;}
+      const pdf=/\.pdf$/i.test(f.name);
+      const content=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);pdf?rd.readAsDataURL(f):rd.readAsText(f);});
+      try{await api('project-file',{project_id:id,source:'upload',name:f.name,...(pdf?{data:String(content).split(',')[1]}:{text:content})});}
+      catch(err){toast(f.name+': '+err.message)}}
+    openProject(id);};
+  $('#libF').onclick=async()=>{const d=await (await fetch('/api/library')).json();
+    $('#picker').innerHTML=`<input class="fld" id="pq" placeholder="Search your library" style="margin-top:10px"><div class="pick">${d.papers.map(x=>
+      `<div class="frow" style="cursor:pointer" data-add="${esc(x.id)}"><span class="grow">${esc(x.title)}</span><span class="meta">${esc((x.authors||'').split(',')[0])} ${esc(x.year||'')}</span></div>`).join('')}</div>`;
+    $('#pq').oninput=()=>{const q=$('#pq').value.toLowerCase();$('#picker').querySelectorAll('[data-add]').forEach(r=>r.hidden=q&&!r.textContent.toLowerCase().includes(q));};
+    $('#picker').querySelectorAll('[data-add]').forEach(r=>r.onclick=async()=>{await api('project-file',{project_id:id,source:'paper',paper_id:r.dataset.add});toast('Added.');openProject(id);});};
+  $('#repF').onclick=async()=>{const {files:fs}=await api('files');
+    $('#picker').innerHTML=`<div class="pick">${fs.map(f=>`<div class="frow" style="cursor:pointer" data-rep="${esc(f.path)}"><span class="grow">${esc(f.path)}</span></div>`).join('')||'<p class="meta">No Feynman reports yet.</p>'}</div>`;
+    $('#picker').querySelectorAll('[data-rep]').forEach(r=>r.onclick=async()=>{await api('project-file',{project_id:id,source:'report',path:r.dataset.rep});toast('Added.');openProject(id);});};
+}
+
+async function loadSkills(){try{SKILLS=(await api('skills')).skills}catch(e){SKILLS=[]}}
+/* every skill and workflow Feynman can run (its own, add-ons, Context Mode, Academic Research Skills, the Research Desk
+   skills), read from Feynman's files by the desk, so the / menu has them before a chat starts and in any chat */
+let CATALOG=[];
+async function loadCatalog(){try{CATALOG=(await api('catalog')).items||[]}catch(e){CATALOG=CATALOG||[]}return CATALOG;}
+loadCatalog();
+const CAT_ORDER=['Research Desk','Feynman','Academic Research Skills','Context Mode','Installed by you'];
+const catRank=g=>{const i=CAT_ORDER.indexOf(g);return i<0?(g.startsWith('Feynman add-ons')?2.5:9):i;};
+function useCommand(cmd){if(C&&C.kind==='feynman'){showView('chat');input.value=cmd+' ';autosize();input.focus();updateSend();return;}
+  showView('chat');newChat(cmd+' ','feynman',C&&C.project?C.project.id:null);}
+async function renderSkills(editId){
+  showView('skills');await Promise.all([loadSkills(),loadCatalog()]);
+  const ed=editId==='new'?{id:'',name:'',description:'',body:'',auto:0}:SKILLS.find(k=>k.id===editId);
+  pane.innerHTML=`<div class="pw"><div style="display:flex;align-items:center;gap:10px"><h1 style="flex:1">Skills</h1><button class="btn primary" id="newSkill">+ New skill</button></div>
+    <p class="lead">Reusable instructions. Type <code>/name</code> and your text in any chat, with any model. Write <code>{{input}}</code> where your text should go. An always-on skill is added to every new chat.</p>
+    ${ed?`<div class="glass" style="border-radius:var(--r-lg);padding:16px;margin-bottom:18px">
+      <label class="lbl" for="kName">Name</label><input class="fld" id="kName" value="${esc(ed.name)}" placeholder="e.g. referee">
+      <label class="lbl" for="kDesc">Description</label><input class="fld" id="kDesc" value="${esc(ed.description)}" placeholder="Shown in the / menu">
+      <label class="lbl" for="kBody">Instructions</label><textarea class="fld code" id="kBody" style="min-height:180px">${esc(ed.body)}</textarea>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--muted)"><input type="checkbox" id="kAuto" ${ed.auto?'checked':''}>Always on: include in every new chat</label>
+      <div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" id="kSave">Save skill</button><button class="btn" id="kCancel">Cancel</button>
+      ${ed.id?'<span class="grow" style="flex:1"></span><button class="btn" id="kDel" style="color:var(--red)">Delete</button>':''}</div></div>`:''}
+    ${SKILLS.map(k=>`<div class="frow" style="cursor:pointer" data-k="${esc(k.id)}"><b style="font-family:var(--mono);font-size:13px;min-width:110px">/${esc(k.name)}</b><span class="grow meta">${esc(k.description)}</span>${k.auto?'<span class="badge">always on</span>':''}</div>`).join('')}
+    <h2>Research Desk skills and tools</h2>
+    <p class="meta" style="margin-top:-4px">Built for research, installed into Feynman with one click. <b>Skills</b> are careful step-by-step procedures (referee report, citation check, literature map, derivation check with SymPy, response to referees and more); type <code>/skill:rd-</code> to see them, or just ask and Feynman picks the right one. <b>Tools</b> let Feynman search and add to your <b>Library</b>, <b>Notes</b>, <b>Equations</b> and <b>LaTeX papers</b>, search <b>OpenAlex, Semantic Scholar, PubMed, Europe PMC and INSPIRE</b>, and check every citation against its real record. Every tool call shows in the chat's Activity panel; the tools only ever add to your desk, never delete.</p>
+    <div id="rdBox" class="frow" style="gap:10px;align-items:center;flex-wrap:wrap"><span class="meta">Checking…</span></div>
+    <h2>Academic Research Skills</h2>
+    <p class="meta" style="margin-top:-4px">From <a href="https://github.com/Imbad0202/academic-research-skills" target="_blank" rel="noopener">Imbad0202/academic-research-skills</a> by Cheng-I Wu (CC BY-NC 4.0, for non-commercial use), installed into Feynman. They run in Feynman chats, with its web search, paper search and subagents. Start with <code>/ars-plan</code> to plan a paper, <code>/ars-reviewer</code> for a simulated review panel, or <code>/ars-full</code> for the whole pipeline. In Write, ⋯ › Academic Research Skills sends your paper to them.</p>
+    <div id="arsBox" class="frow" style="gap:10px;align-items:center"><span class="meta">Checking…</span></div>
+    <h2>Everything Feynman can run <span class="meta" style="font:400 13px var(--sans)">${CATALOG.length}</span></h2>
+    <p class="meta" style="margin-top:-4px">Every skill and workflow Feynman has: its own, its add-ons, the Research Desk skills, the Academic Research Skills and Context Mode. Type the command in a Feynman chat (the / menu lists them all), or press <b>Use</b>. Skills run on Feynman's tools, so they open a Feynman chat.</p>
+    <input class="fld" id="catQ" type="search" placeholder="Filter skills and workflows" style="max-width:420px;margin:6px 0 4px">
+    <div id="catBox"></div></div>`;
+  drawArs();drawRd();drawCatalog();
+  $('#newSkill').onclick=()=>renderSkills('new');
+  pane.querySelectorAll('[data-k]').forEach(r=>r.onclick=()=>renderSkills(r.dataset.k));
+  if(ed){$('#kCancel').onclick=()=>renderSkills();
+    $('#kSave').onclick=async()=>{try{await api('skill',{id:ed.id||undefined,name:$('#kName').value,description:$('#kDesc').value,body:$('#kBody').value,auto:$('#kAuto').checked});toast('Skill saved.');renderSkills();}catch(e){toast(e.message)}};
+    if($('#kDel'))$('#kDel').onclick=async()=>{if(!confirm('Delete /'+ed.name+'?'))return;await api('skill-delete/'+ed.id,{});renderSkills();};
+    $('#kName').focus();}
+}
+
+async function loadSettings(){try{hasInstructions=!!(await api('settings')).instructions.trim()}catch(e){}}
+async function renderSettings(){
+  showView('settings');
+  const s=await api('settings'),{instructions}=s;
+  pane.innerHTML=`<div class="pw"><h1>Instructions &amp; models</h1>
+    <p class="lead">What every chat should know about you and how to answer. This goes to every model with the first message of each new chat, together with your research profile when <i>My profile</i> is on.</p>
+    <textarea class="fld" id="gIns" style="min-height:200px" placeholder="e.g. I am a PhD student in my field. Prefer equations over prose, SI units, and say when you are unsure.">${esc(instructions||'')}</textarea>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button class="btn primary" id="gSave">Save</button><span class="meta" id="gSaved"></span></div>
+    <h2 id="acctBox">How the AI works</h2>
+    <div class="disclose"><b>Research Desk has no AI of its own.</b> There are two ways to chat:<br>
+      • <b>Feynman</b>, the research agent, runs on the model you set up in Feynman: Claude (Anthropic), ChatGPT models (OpenAI), Gemini (Google) or another provider, through <b>your own account</b> with them, or a local Ollama model. The feed's ranking and lessons and Write's AI helper use the same account.<br>
+      • <b>Ollama</b> runs open models on this computer, free. Models that can use tools get web search and the research databases; for the others, Research Desk searches for each message and hands them the results. <b>Feynman · local</b> runs the research agent itself on a local model.</div>
+    <div class="disclose" style="margin-top:8px;border-left-color:#d9a441"><b>Setting up Feynman's model.</b> In a terminal, run <code>feynman setup</code> (or <code>feynman model login anthropic</code>, <code>openai</code>, <code>google</code>) and paste an <b>API key</b> from that provider's site. A Claude Pro, Max or ChatGPT Plus login is meant for the companies' own apps, not tools like Feynman, so use a key: a separate pay-as-you-go account, usually a few cents per question. Gemini keys have a free tier; Ollama costs nothing. Step by step, with every command: <a href="/help#models">Models: set up and change</a>. Which model the desk uses for what: <a href="/settings#models">Settings → AI models</a>.</div>
+    <div id="acctList"><span class="meta">Checking…</span></div>
+    <h2>Local models and the internet</h2>
+    <p class="meta">Ollama models run on this computer. On their own they know only what they learned in training. Research Desk can connect them:</p>
+    <label class="ck" style="display:flex;gap:8px;margin:8px 0"><input type="checkbox" id="oTools" ${s.ollama_tools?'checked':''}><span><b>Give models that can use tools web search and the research databases.</b><br><span class="meta">Web search and page reading (keyless: Exa, then DuckDuckGo), OpenAlex, Semantic Scholar, PubMed, Europe PMC, INSPIRE, Crossref, citation checks, and searching your library, notes, equations and papers. Read-only. Qwen 3, Llama 3.1+, Mistral and Gemma 4 can use tools; Gemma 3 cannot.</span></span></label>
+    <label class="ck" style="display:flex;gap:8px;margin:8px 0"><input type="checkbox" id="oGround" ${s.ollama_ground?'checked':''}><span><b>For models without tools, search first.</b><br><span class="meta">Before each message, Research Desk searches OpenAlex and your library and attaches the best matches; the model is told to cite only those. No web search.</span></span></label>
+    <p class="meta">Changes apply to the next local chat, or when a chat switches model. Feynman can also run on a local model: choose <b>Feynman · local</b>.</p></div>`;
+  drawAccounts();
+  ['oTools','oGround'].forEach(id=>$('#'+id).onchange=async()=>{try{await api('settings',{ollama_tools:$('#oTools').checked,ollama_ground:$('#oGround').checked});toast('Saved. New local chats will use it.');}catch(e){toast(e.message);}});
+  $('#gSave').onclick=async()=>{await api('settings',{instructions:$('#gIns').value});hasInstructions=!!$('#gIns').value.trim();
+    $('#gSaved').textContent='Saved. New chats will use it.';};
+}
+
+async function drawAccounts(){const box=$('#acctList');if(!box)return;
+  const ms=(C&&C.models)||[],groups={};ms.forEach(m=>{if(m.provider!=='ollama')(groups[COMPANY[m.provider]||m.provider]=groups[COMPANY[m.provider]||m.provider]||[]).push(m);});
+  const local=ms.filter(m=>m.provider==='ollama');
+  box.innerHTML=`<div class="acct"><span class="ic dotA feynman"></span><div class="tx"><b>Feynman's models</b><span class="meta">The accounts Feynman is signed in to. Any Feynman chat can switch between them from the model picker.</span>
+      <div class="st ${Object.keys(groups).length?'ok':''}">${Object.keys(groups).length?Object.entries(groups).map(([c,l])=>esc(c)+' · '+l.length+' model'+(l.length>1?'s':'')).join('<br>'):C?'None yet: run <code>feynman setup</code> in a terminal.':'Open a Feynman chat to see them.'}</div></div></div>
+    <div class="acct"><span class="ic dotA ollama"></span><div class="tx"><b>Ollama (local models)</b><span class="meta">Free and private: models run on this computer and nothing is sent anywhere. Install Ollama, then pull a model, e.g. <code>ollama pull gemma3</code>.</span>
+      <div class="st ${local.length?'ok':''}">${local.length?'Ready · '+local.length+' model'+(local.length>1?'s':''):'No local models found'}</div></div>
+      <div class="bt"><a class="btn" href="https://ollama.com/download" target="_blank" rel="noopener">Get Ollama ↗</a></div></div>`;}
+
+function drawCatalog(){const box=$('#catBox');if(!box)return;const q=($('#catQ')?.value||'').trim().toLowerCase();
+  const items=CATALOG.filter(c=>!q||(c.command+' '+c.description+' '+c.group).toLowerCase().includes(q));
+  const groups=[...new Set(items.map(c=>c.group))].sort((a,b)=>catRank(a)-catRank(b)||a.localeCompare(b));
+  box.innerHTML=groups.map(g=>{const its=items.filter(c=>c.group===g).sort((a,b)=>(a.kind>b.kind?-1:a.kind<b.kind?1:0)||a.command.localeCompare(b.command));
+    return `<h3 class="lbl" style="margin:16px 0 4px">${esc(g)} <span style="text-transform:none;letter-spacing:0;font-weight:400">${its.length}</span></h3>`+its.map(c=>`<div class="frow"><b style="font-family:var(--mono);font-size:12.5px;min-width:210px">${esc(c.command)}</b><span class="grow meta">${esc(c.description)}</span><span class="badge">${c.kind==='skill'?'skill':'workflow'}</span><button class="btn" data-use="${esc(c.command)}">Use</button></div>`).join('');}).join('')
+    ||(CATALOG.length?'<p class="meta">Nothing matches.</p>':'<p class="meta">Feynman’s skills could not be read. Is Feynman installed?</p>');
+  box.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>useCommand(b.dataset.use));
+  const cq=$('#catQ');if(cq&&!cq.oninput)cq.oninput=drawCatalog;}
+
+/* ------------------------------------------------ Research Desk skills and tools for Feynman */
+async function drawRd(){const box=document.getElementById('rdBox');if(!box)return;
+  let s;try{s=await api('desk-tools');}catch(e){box.innerHTML='<span class="meta">Could not check.</span>';return;}
+  box.innerHTML=s.installed?`<span class="grow meta">Installed: <b>${s.installed_skills} skills</b> and <b>12 tools</b>${s.update?' · an update is ready':''}. They work in new Feynman chats.</span>
+      ${s.update?'<button class="btn primary" id="rdIns">Update</button>':''}<button class="btn" id="rdRm">Remove</button>`
+    :`<span class="grow meta">${s.skills.length} skills and 12 tools, not installed yet.</span><button class="btn primary" id="rdIns">Install into Feynman</button>`;
+  box.insertAdjacentHTML('beforeend',`<details style="width:100%;margin-top:6px"><summary class="meta" style="cursor:pointer">What is included</summary><div style="font-size:12.5px;line-height:1.6;margin-top:6px">${s.skills.map(k=>`<div><code>/skill:${esc(k.name)}</code> <span class="meta">${esc(k.description.split('. Use')[0])}</span></div>`).join('')}
+    <div style="margin-top:6px"><b>Tools:</b> <span class="meta">library_search, library_add, notes_search, note_save, equations_search, write_projects, write_add_text, write_add_reference, scholarly_search, paper_details, citations, verify_citation</span></div></div></details>`);
+  const ins=document.getElementById('rdIns'),rm=document.getElementById('rdRm');
+  if(ins)ins.onclick=async()=>{ins.disabled=true;ins.textContent='Installing…';try{await api('desk-tools-install',{});toast('Installed. Start a new Feynman chat to use them.');}catch(e){toast(e.message);}drawRd();};
+  if(rm)rm.onclick=async()=>{if(!confirm('Remove the Research Desk skills and tools from Feynman?'))return;try{await api('desk-tools-remove',{});toast('Removed.');}catch(e){toast(e.message);}drawRd();};}
+
+/* ------------------------------------------------ Academic Research Skills: install, update, remove */
+async function drawArs(){
+  const box=document.getElementById('arsBox');if(!box)return;
+  let s;try{s=await fetch('/api/ars/status').then(r=>r.json());}catch(e){box.innerHTML='<span class="meta">Could not check.</span>';return;}
+  const btn=(id,label,primary)=>`<button class="btn ${primary?'primary':''}" id="${id}">${label}</button>`;
+  box.innerHTML=s.installed
+    ?`<span class="grow meta">Installed: <b>v${esc(s.version||'?')}</b> <span style="font-family:var(--mono)">${esc(s.ref)}</span>${s.update?` · v${esc(s.latest_version)} is available`:''}${s.aliases?'':' · alias skills missing'}</span>
+      ${s.update||!s.aliases?btn('arsGo','Update to v'+esc(s.latest_version),true):''}${btn('arsRm','Remove')}`
+    :`<span class="grow meta">Not installed. ${s.feynman?'':'Install Feynman first. '}${s.git?'':'Needs Git (git-scm.com). '}</span>${s.feynman&&s.git?btn('arsGo','Install v'+esc(s.latest_version),true):''}`;
+  const go=document.getElementById('arsGo'),rm=document.getElementById('arsRm');
+  if(go)go.onclick=async()=>{
+    if(!s.installed&&!confirm('Academic Research Skills is licensed CC BY-NC 4.0: free for non-commercial use only. Install it into Feynman?'))return;
+    go.disabled=true;go.innerHTML='<span class="spark" style="width:14px;height:14px"></span> Installing…';
+    try{const r=await fetch('/api/ars/install',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:'{}'}).then(r=>r.json());
+      if(r.error)throw new Error(r.error);toast('Academic Research Skills v'+r.status.version+' installed. Start a new Feynman chat to use them.');}
+    catch(e){toast(e.message);}drawArs();};
+  if(rm)rm.onclick=async()=>{if(!confirm('Remove Academic Research Skills from Feynman?'))return;rm.disabled=true;
+    try{const r=await fetch('/api/ars/remove',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:'{}'}).then(r=>r.json());
+      if(r.error)throw new Error(r.error);toast('Removed.');}catch(e){toast(e.message);}drawArs();};
+}
+
+/* ------------------------------------------------ start */
+(async()=>{
+  fetch('/api/state?only=profile').then(r=>r.json()).then(s=>{profile=s.profile;if(thread.querySelector('.hello'))emptyState();}).catch(()=>{});
+  await Promise.all([loadSessions(),loadSkills(),loadSettings()]);
+  const qs=new URLSearchParams(location.search);
+  if(qs.get('view')){setTimeout(()=>({projects:renderProjects,skills:renderSkills,settings:renderSettings})[qs.get('view')]?.(),300);}
+  if(qs.get('session'))openChat(qs.get('session'));
+  else{newChat(qs.get('q')||'',['ollama','feynman-local'].includes(qs.get('a'))?qs.get('a'):'feynman',qs.get('project'));}
+})();
+</script>
+</body>
+</html>

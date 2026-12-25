@@ -1,0 +1,43 @@
+{
+  "port": 8780,
+  "claude_backend": "auto",
+  "refresh_times": [
+    "08:30",
+    "11:30",
+    "14:30",
+    "17:30",
+    "21:00"
+  ],
+  "model_fast": "claude-haiku-5-5",
+  "model_teacher": "claude-sonnet-5-5",
+  "max_claude_calls_per_day": 40,
+  "max_papers_per_refresh": 10,
+  "max_candidates_per_refresh": 10,
+  "max_topic_candidates_per_refresh": 2,
+  "min_score_to_keep": 3,
+  "topic_days": 28,
+  "arxiv_max_results": 100,
+  "arxiv_categories": [],
+  "search_terms": [],
+  "peer_categories": [],
+  "peer_max_results": 40,
+  "peer_since_years": 3,
+  "max_peer_candidates_per_refresh": 4,
+  "use_biorxiv": false,
+  "feynman_bin": "",
+  "claude_model": "anthropic/claude-opus-5-5",
+  "chatgpt_model": "",
+  "ai_model": "anthropic/claude-sonnet-5-5",
+  "ai_fallbacks": [
+    "google/gemini-2.5-pro"
+  ],
+  "feynman_timeout_minutes": 60,
+  "feynman_parallel": 1,
+  "biorxiv_categories": [],
+  "lists": {
+    "questions": "My questions",
+    "methods": "Methods",
+    "field": "My field",
+    "background": "Background"
+  }
+}

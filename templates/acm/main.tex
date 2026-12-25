@@ -1,0 +1,56 @@
+\documentclass[sigconf,review=false]{acmart}
+%% acmart: sigconf for most conferences; acmsmall / acmlarge for journals; "manuscript,review" for review copies.
+\setcopyright{none}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\begin{document}
+
+\title{Your title}
+
+\author{First Author}
+\email{first.author@example.org}
+\affiliation{\institution{Institution}\city{City}\country{Country}}
+\author{Second Author}
+\affiliation{\institution{Institution}\city{City}\country{Country}}
+
+\begin{abstract}
+One paragraph: the question, what you did, what you found, and why it matters.
+\end{abstract}
+
+\keywords{keyword one, keyword two}
+
+\maketitle
+
+\section{Introduction}
+State the question and why it matters. Three genes that switch one another off in a ring can keep time~\cite{elowitz2000},
+and two can store a memory~\cite{gardner2000}.
+
+\section{Model}
+\begin{equation}
+  \partial_t \rho + \nabla\cdot\mathbf{J} = 0 .
+  \label{eq:continuity}
+\end{equation}
+Equation~(\ref{eq:continuity}) expresses conservation of mass.
+
+\section{Results}
+\begin{figure}[t]
+  \centering
+  % Replace the box with \includegraphics[width=\columnwidth]{figures/your-figure}
+  \fbox{\parbox[c][3.2cm][c]{0.9\columnwidth}{\centering Figure goes here}}
+  \caption{Describe what the figure shows and what the reader should notice.}
+  \label{fig:example}
+\end{figure}
+Figure~\ref{fig:example} shows the main result.
+
+\section{Discussion}
+What the results mean, their limits, and what comes next.
+
+\begin{acks}
+Funding and thanks.
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,10 @@
+{
+  "name": "Libertinus paper",
+  "category": "Styles \u00b7 Papers",
+  "description": "Libertinus, a modern Linux Libertine with its own maths: crisp, slightly narrow, very readable. Sans headings in a soft colour.",
+  "main": "main.tex",
+  "order": 2,
+  "package": "libertinus, microtype",
+  "fonts": "Libertinus Serif, Sans and Math",
+  "style": true
+}

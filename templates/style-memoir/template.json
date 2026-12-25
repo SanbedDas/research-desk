@@ -1,0 +1,10 @@
+{
+  "name": "Memoir book",
+  "category": "Styles \u00b7 Theses & books",
+  "description": "memoir with the Veelo chapter style and Charter text: a strong, classic book look with black chapter tabs.",
+  "main": "main.tex",
+  "order": 4,
+  "package": "memoir, XCharter, mathdesign",
+  "fonts": "Charter",
+  "style": true
+}

@@ -1,0 +1,54 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Page scripts parse (a syntax error blanks a whole page)
+        run: python3 tests/check_pages.py
+      - name: AI pipelines with a stand-in model (no network, no real model)
+        run: python3 tests/check_pipelines.py
+      - name: Install (no prompts, no window)
+        run: bash install.sh --ci
+      - name: Smoke test
+        run: python3 tests/smoke_test.py
+      - name: Show logs on failure
+        if: failure()
+        run: cat ~/.research-desk/server.err ~/.research-desk/desk.log 2>/dev/null || true
+      - name: Uninstall
+        run: bash uninstall.sh --purge
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Page scripts parse (a syntax error blanks a whole page)
+        run: python tests/check_pages.py
+      - name: AI pipelines with a stand-in model (no network, no real model)
+        run: python tests/check_pipelines.py
+      - name: Install with Windows PowerShell 5.1 (no prompts, no window)
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File install.ps1 -CI
+      - name: Smoke test
+        run: python tests/smoke_test.py
+      - name: Show logs on failure
+        if: failure()
+        shell: powershell
+        run: Get-Content "$env:USERPROFILE\.research-desk\server.err", "$env:USERPROFILE\.research-desk\desk.log" -ErrorAction SilentlyContinue
+      - name: Uninstall
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File uninstall.ps1 -Purge

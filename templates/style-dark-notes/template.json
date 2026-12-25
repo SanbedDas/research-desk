@@ -1,0 +1,10 @@
+{
+  "name": "Dark notes",
+  "category": "Styles \u00b7 Notes",
+  "description": "White on near-black, in Fira Sans with bright accents: notes for reading on screen at night, in the style of a black slide deck.",
+  "main": "main.tex",
+  "order": 3,
+  "package": "xcolor (pagecolor), FiraSans, tcolorbox",
+  "fonts": "Fira Sans",
+  "style": true
+}

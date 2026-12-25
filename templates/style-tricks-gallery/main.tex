@@ -1,0 +1,272 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext,newpxmath}
+\usepackage{microtype}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{xcolor}
+\definecolor{ACC}{HTML}{7A3E9D}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{shadings,calc,decorations.pathmorphing}
+\usepackage[most]{tcolorbox}
+\tcbset{demo/.style={enhanced,breakable,colback=white,colframe=ACC!60,arc=2pt,boxrule=0.5pt,
+  listing options={basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true},
+  colbacklower=ACC!3,lefthand width=0.52\linewidth,segmentation style={ACC!30}}}
+% ---- the packages being shown
+\usepackage{lettrine}\usepackage{GoudyIn}
+\usepackage{pgfornament}\usepackage{fourier-orns}\usepackage{adforn}
+\usepackage{epigraph}
+\usepackage{soul}
+\usepackage{fontawesome5}\usepackage{ccicons}\usepackage{pifont}\usepackage{tikzsymbols}
+\usepackage{awesomebox}
+\usepackage{marginnote}
+\usepackage{qrcode}
+\usepackage{smartdiagram}
+\usepackage{forest}
+\usepackage{dirtree}
+\usepackage{tikz-cd}
+\usepackage[siunitx]{circuitikz}
+\usepackage{chemfig}
+\usepackage{tikz-3dplot}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\usepackage{nicematrix}
+\usepackage{tabularray}
+\usepackage{tikzducks}
+\usepackage{tikzlings}
+\usepackage{halloweenmath}
+\usepackage{progressbar}
+\usepackage{multicol}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\scshape\color{ACC}}{\thesection}{0.6em}{}[{\color{ACC}\titlerule}]
+\usepackage[colorlinks,allcolors=ACC]{hyperref}
+\title{\color{ACC}\Huge The LaTeX tricks gallery}
+\author{Unusual packages most people never meet --- code on the left, result on the right}
+\date{}
+\begin{document}
+\maketitle
+\begin{center}\pgfornament[width=6cm,color=ACC]{88}\end{center}
+\tableofcontents
+\section{Pages and paper}
+\subsection*{Coloured pages\hfill{\normalfont\small\ttfamily\color{ACC}xcolor}}
+\begin{tcblisting}{demo,listing only}
+\pagecolor{cream}  % whole document, in the preamble
+\definecolor{cream}{HTML}{F6EFDF}
+\color{ink}        % matching text colour
+% dark mode: \pagecolor{black!90}\color{white}
+\end{tcblisting}
+\subsection*{A picture or grid behind every page\hfill{\normalfont\small\ttfamily\color{ACC}eso-pic, background}}
+\begin{tcblisting}{demo,listing only}
+\usepackage{eso-pic}
+\AddToShipoutPictureBG{%
+ \begin{tikzpicture}[remember picture,overlay]
+  \draw[blue!15,step=5mm] (current page.south west)
+        grid (current page.north east);
+ \end{tikzpicture}}
+% or a watermark with the background package:
+\usepackage{background}
+\backgroundsetup{contents={DRAFT},opacity=0.1}
+\end{tcblisting}
+\subsection*{Full-bleed cover drawn in TikZ\hfill{\normalfont\small\ttfamily\color{ACC}tikz remember picture}}
+\begin{tcblisting}{demo,listing only}
+\begin{tikzpicture}[remember picture,overlay]
+ \shade[top color=blue!60!black,bottom color=black]
+   (current page.south west) rectangle
+   (current page.north east);
+ \node[white,font=\Huge] at (current page.center)
+   {My thesis};
+\end{tikzpicture}
+\end{tcblisting}
+\subsection*{A shaded band\hfill{\normalfont\small\ttfamily\color{ACC}tikz shading}}
+\begin{tcblisting}{demo,listing side text}
+\begin{tikzpicture}
+ \shade[left color=ACC,right color=orange]
+   (0,0) rectangle (5,0.8);
+ \node[white] at (2.5,0.4) {\bfseries Chapter 1};
+\end{tikzpicture}
+\end{tcblisting}
+\section{Old-book typography}
+\subsection*{Drop caps\hfill{\normalfont\small\ttfamily\color{ACC}lettrine, GoudyIn}}
+\begin{tcblisting}{demo,listing side text}
+\renewcommand{\LettrineFontHook}{%
+  \color{red!60!black}\GoudyInfamily{}}
+\lettrine[lines=3]{O}{nce upon a time} a
+cell sat still in a warm pond, waiting
+for a signal to tell it what to become.
+\end{tcblisting}
+\subsection*{Printer's ornaments\hfill{\normalfont\small\ttfamily\color{ACC}pgfornament}}
+\begin{tcblisting}{demo,listing side text}
+\pgfornament[width=4cm]{88}\par
+\pgfornament[width=2cm]{41}\quad
+\pgfornament[width=1cm]{3}
+\pgfornament[width=1cm,symmetry=v]{3}\par
+\pgfornament[width=4cm,color=ACC]{75}
+\end{tcblisting}
+\subsection*{Fleurons and dingbats\hfill{\normalfont\small\ttfamily\color{ACC}fourier-orns, adforn}}
+\begin{tcblisting}{demo,listing side text}
+\aldine\ \aldineleft\ \decoone\ \decotwo
+\floweroneleft\ \floweroneright\par
+\adforn{21}\ \adforn{12}\ \adforn{60}\
+\adforn{36}\ \adforn{43}
+\end{tcblisting}
+\subsection*{Epigraphs\hfill{\normalfont\small\ttfamily\color{ACC}epigraph}}
+\begin{tcblisting}{demo,listing side text}
+\epigraph{There is grandeur in this
+  view of life.}{Charles Darwin}
+\end{tcblisting}
+\section{Highlights, icons and boxes}
+\subsection*{Highlighter, underline, strike\hfill{\normalfont\small\ttfamily\color{ACC}soul}}
+\begin{tcblisting}{demo,listing side text}
+\sethlcolor{yellow}\hl{highlighted text},
+\ul{underlined across lines},
+\st{struck out}, and \so{letterspaced}.
+\end{tcblisting}
+\subsection*{Icons\hfill{\normalfont\small\ttfamily\color{ACC}fontawesome5, ccicons, pifont, tikzsymbols}}
+\begin{tcblisting}{demo,listing side text}
+\faAtom\ \faFlask\ \faMicroscope\ \faGithub\
+\faLightbulb[regular]\ \faRocket\par
+\ccbyncsa\quad \ding{51}\ \ding{55}\ \ding{43}
+\ding{72}\quad \Smiley\ \Winkey\ \Coffeecup
+\end{tcblisting}
+\subsection*{Note, tip and warning boxes\hfill{\normalfont\small\ttfamily\color{ACC}awesomebox}}
+\begin{tcblisting}{demo,listing side text}
+\notebox{A plain note.}
+\tipbox{A helpful tip.}
+\warningbox{Careful here.}
+\importantbox{Do not forget!}
+\end{tcblisting}
+\subsection*{Your own fancy box\hfill{\normalfont\small\ttfamily\color{ACC}tcolorbox}}
+\begin{tcblisting}{demo,listing side text}
+\begin{tcolorbox}[enhanced,colback=ACC!5,
+  colframe=ACC,arc=4pt,title=Theorem 1,
+  fonttitle=\bfseries,drop fuzzy shadow,
+  attach boxed title to top left={
+    xshift=5mm,yshift=-2mm},
+  boxed title style={colback=ACC}]
+An epidemic grows only if $R_0 > 1$.
+\end{tcolorbox}
+\end{tcblisting}
+\subsection*{Progress bars\hfill{\normalfont\small\ttfamily\color{ACC}progressbar}}
+\begin{tcblisting}{demo,listing side text}
+Chapter 1 \progressbar[filledcolor=green]{1}\\
+Chapter 2 \progressbar[filledcolor=orange]{0.6}\\
+Chapter 3 \progressbar[filledcolor=red]{0.1}
+\end{tcblisting}
+\subsection*{QR codes\hfill{\normalfont\small\ttfamily\color{ACC}qrcode}}
+\begin{tcblisting}{demo,listing side text}
+\qrcode[height=2cm]{https://ctan.org}
+Scan for CTAN.
+\end{tcblisting}
+\section{Diagrams without drawing}
+\subsection*{Cycle and flow diagrams\hfill{\normalfont\small\ttfamily\color{ACC}smartdiagram}}
+\begin{tcblisting}{demo,listing side text}
+\smartdiagram[circular diagram:clockwise]{
+ Hypothesis,Experiment,Analysis,Paper}
+\end{tcblisting}
+\subsection*{Trees\hfill{\normalfont\small\ttfamily\color{ACC}forest}}
+\begin{tcblisting}{demo,listing side text}
+\begin{forest}
+ for tree={draw=ACC,rounded corners,
+           font=\small}
+ [Life
+   [Bacteria]
+   [Archaea]
+   [Eukaryotes [Plants] [Animals]]]
+\end{forest}
+\end{tcblisting}
+\subsection*{Folder trees\hfill{\normalfont\small\ttfamily\color{ACC}dirtree}}
+\begin{tcblisting}{demo,listing side text}
+\dirtree{%
+ .1 thesis/.
+ .2 main.tex.
+ .2 chapters/.
+ .3 intro.tex.
+ .3 model.tex.
+ .2 figures/.
+}
+\end{tcblisting}
+\subsection*{Commutative diagrams\hfill{\normalfont\small\ttfamily\color{ACC}tikz-cd}}
+\begin{tcblisting}{demo,listing side text}
+\begin{tikzcd}
+ A \arrow[r,"f"] \arrow[d,"g"'] & B
+   \arrow[d,"h"] \\
+ C \arrow[r,"k"'] & D
+\end{tikzcd}
+\end{tcblisting}
+\section{Science drawings}
+\subsection*{Circuits\hfill{\normalfont\small\ttfamily\color{ACC}circuitikz}}
+\begin{tcblisting}{demo,listing side text}
+\begin{circuitikz}
+ \draw (0,0) to[V,v=$V$] (0,2.5)
+   to[R=$R$] (3,2.5) to[C=$C$] (3,0)
+   -- (0,0);
+\end{circuitikz}
+\end{tcblisting}
+\subsection*{Molecules\hfill{\normalfont\small\ttfamily\color{ACC}chemfig}}
+\begin{tcblisting}{demo,listing side text}
+\chemfig{*6((-OH)=-=(-COOH)-=-)}
+\end{tcblisting}
+\subsection*{3D axes\hfill{\normalfont\small\ttfamily\color{ACC}tikz-3dplot}}
+\begin{tcblisting}{demo,listing side text}
+\tdplotsetmaincoords{65}{120}
+\begin{tikzpicture}[tdplot_main_coords,scale=1.6]
+ \draw[->] (0,0,0)--(1,0,0) node[left]{$x$};
+ \draw[->] (0,0,0)--(0,1,0) node[right]{$y$};
+ \draw[->] (0,0,0)--(0,0,1) node[above]{$z$};
+ \draw[ACC,thick,->] (0,0,0)--(.6,.7,.8)
+   node[right]{$\mathbf p$};
+\end{tikzpicture}
+\end{tcblisting}
+\subsection*{Plots in your own fonts\hfill{\normalfont\small\ttfamily\color{ACC}pgfplots}}
+\begin{tcblisting}{demo,listing side text}
+\begin{tikzpicture}
+\begin{axis}[width=6cm,height=4.2cm,
+  xlabel={$[S]$},ylabel=$v$]
+ \addplot[ACC,very thick,domain=0:10,
+   samples=60]{x/(1+x)};
+\end{axis}
+\end{tikzpicture}
+\end{tcblisting}
+\subsection*{Hand-drawn look\hfill{\normalfont\small\ttfamily\color{ACC}tikz decorations}}
+\begin{tcblisting}{demo,listing side text}
+\begin{tikzpicture}[decoration={random steps,
+   segment length=3pt,amplitude=0.6pt}]
+ \draw[decorate,thick] (0,0) rectangle (3,1.2);
+ \node at (1.5,0.6) {\itshape sketchy!};
+\end{tikzpicture}
+\end{tcblisting}
+\section{Beautiful matrices and tables}
+\subsection*{Matrices with dots and blocks\hfill{\normalfont\small\ttfamily\color{ACC}nicematrix}}
+\begin{tcblisting}{demo,listing side text}
+$\begin{pNiceMatrix}[margin]
+ 1 & \Cdots & 1 \\
+ \Vdots & \Ddots & \Vdots \\
+ 1 & \Cdots & 1
+\end{pNiceMatrix}$
+\end{tcblisting}
+\subsection*{Easy styled tables\hfill{\normalfont\small\ttfamily\color{ACC}tabularray}}
+\begin{tcblisting}{demo,listing side text}
+\begin{tblr}{hline{1,2,Z},
+  row{1}={bg=ACC,fg=white,font=\bfseries},
+  row{even}={bg=ACC!8}}
+ Quantity & Value \\
+ Cell length & 2 µm \\
+ Division & 20 min \\
+ Genes & 4300 \\
+\end{tblr}
+\end{tcblisting}
+\section{Just for fun}
+\subsection*{Ducks and friends\hfill{\normalfont\small\ttfamily\color{ACC}tikzducks, tikzlings}}
+\begin{tcblisting}{demo,listing side text}
+\begin{tikzpicture}\duck[graduate,
+  cape=ACC]\end{tikzpicture}
+\begin{tikzpicture}\penguin\end{tikzpicture}
+\begin{tikzpicture}\bee\end{tikzpicture}
+\end{tcblisting}
+\subsection*{Spooky maths\hfill{\normalfont\small\ttfamily\color{ACC}halloweenmath}}
+\begin{tcblisting}{demo,listing side text}
+$\mathwitch \quad \mathcloud \quad
+ \mathghost \quad \mathbat$
+\end{tcblisting}
+
+\vfill\begin{center}\pgfornament[width=6cm,color=ACC,symmetry=h]{88}\end{center}
+\end{document}

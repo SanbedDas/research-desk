@@ -1,0 +1,7 @@
+{
+  "name": "Blank",
+  "category": "General",
+  "description": "An empty article.",
+  "main": "main.tex",
+  "order": 1
+}

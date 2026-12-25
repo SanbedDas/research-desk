@@ -1,0 +1,10 @@
+{
+  "name": "STIX Two paper",
+  "category": "Styles \u00b7 Papers",
+  "description": "STIX Two, the type designed for scientific publishing (used by many journals), with full Unicode maths.",
+  "main": "main.tex",
+  "order": 5,
+  "package": "fontspec, unicode-math, microtype",
+  "fonts": "STIX Two Text and Math",
+  "style": true
+}

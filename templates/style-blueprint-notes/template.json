@@ -1,0 +1,10 @@
+{
+  "name": "Blueprint notes",
+  "category": "Styles \u00b7 Showcase",
+  "description": "Engineering blueprint: blue pages with a fine white grid on every page, white line drawings, monospace headings. Striking for methods, derivations and setups.",
+  "main": "main.tex",
+  "order": 3,
+  "package": "eso-pic, tikz, circuitikz, titlesec",
+  "fonts": "Fira Sans + Fira Mono",
+  "style": true
+}

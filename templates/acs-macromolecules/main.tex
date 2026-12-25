@@ -1,0 +1,61 @@
+\documentclass[journal=mamobx,manuscript=article]{achemso}
+%% achemso: change journal=mamobx to another ACS code (e.g. jacsat, jpcbfk, langd5, ancac3, nalefd, mamobx)
+%% and manuscript=article to letter, communication, review or note as needed.
+\usepackage[version=4]{mhchem}
+\usepackage{graphicx}
+
+\author{First Author}
+\affiliation{Department, Institution, City, Country}
+\email{first.author@example.org}
+\author{Second Author}
+\affiliation{Department, Institution, City, Country}
+
+\title{Your title}
+
+\keywords{keyword one, keyword two}
+
+\begin{document}
+
+\begin{tocentry}
+A table-of-contents graphic goes here (about 8.25 cm by 4.45 cm).
+\end{tocentry}
+
+\begin{abstract}
+One paragraph: the question, what you did, what you found, and why it matters.
+\end{abstract}
+
+\section{Introduction}
+State the question and why it matters. Stripes and spots can form when two substances react and diffuse~\cite{turing1952},
+provided one activates nearby and the other inhibits far away~\cite{gierer1972}.
+
+\section{Model}
+\begin{equation}
+  \partial_t \rho + \nabla\cdot\mathbf{J} = 0 .
+  \label{eq:continuity}
+\end{equation}
+Equation~(\ref{eq:continuity}) expresses conservation of mass.
+
+\section{Results}
+\begin{figure}[t]
+  \centering
+  % Replace the box with \includegraphics[width=\columnwidth]{figures/your-figure}
+  \fbox{\parbox[c][3.2cm][c]{0.9\columnwidth}{\centering Figure goes here}}
+  \caption{Describe what the figure shows and what the reader should notice.}
+  \label{fig:example}
+\end{figure}
+Figure~\ref{fig:example} shows the main result.
+
+\section{Discussion}
+What the results mean, their limits, and what comes next.
+
+\begin{acknowledgement}
+Funding and thanks.
+\end{acknowledgement}
+
+\begin{suppinfo}
+What the Supporting Information contains.
+\end{suppinfo}
+
+\bibliography{references}
+
+\end{document}

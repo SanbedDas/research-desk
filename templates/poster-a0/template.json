@@ -1,0 +1,8 @@
+{
+  "name": "Conference poster (A0)",
+  "category": "Talks & posters",
+  "description": "tikzposter, portrait A0, two columns of blocks.",
+  "main": "main.tex",
+  "order": 102,
+  "package": "tikzposter"
+}

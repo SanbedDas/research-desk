@@ -1,0 +1,172 @@
+{
+ "_about": "Talks page defaults for every new install: the general topic \"giving talks\", general science channels and podcasts, and a few starter picks on giving talks. A researcher's own topics come from their set-up (or Talks › Sources › Your topics), and a field's channels from fields.json. Override min_score, max_items_per_source or topics under \"talks\" in ~/.research-desk/config.json.",
+ "min_score": 5,
+ "max_items_per_source": 40,
+ "refresh_days": 7,
+ "topics": {
+  "giving talks": {
+   "weight": 3,
+   "terms": [
+    "how to speak",
+    "public speaking",
+    "give a talk",
+    "giving a talk",
+    "giving talks",
+    "good talk",
+    "great talk",
+    "scientific talk",
+    "presentation skills",
+    "how to present",
+    "presenting your research",
+    "science communication",
+    "communicating science",
+    "scicomm",
+    "storytelling",
+    "speaking tips",
+    "how to give a presentation"
+   ]
+  }
+ },
+ "sources": [
+  {
+   "id": "simons",
+   "name": "Simons Foundation",
+   "kind": "youtube",
+   "url": "https://www.youtube.com/@SimonsFoundation",
+   "channel_id": "UCZVjCmJOQRpAQ_EruAIPqXg",
+   "filter": 1,
+   "about": "Public lectures on mathematics, physics and biology."
+  },
+  {
+   "id": "sfi-yt",
+   "name": "Santa Fe Institute",
+   "kind": "youtube",
+   "url": "https://www.youtube.com/@SFIscience",
+   "channel_id": "UC9rHXgUE9pikzYcGrAujMXQ",
+   "filter": 1,
+   "about": "Talks on complex systems and collective behaviour."
+  },
+  {
+   "id": "complexity",
+   "name": "COMPLEXITY (Santa Fe Institute)",
+   "kind": "podcast",
+   "url": "https://feeds.simplecast.com/OzDH_At2",
+   "filter": 1,
+   "about": "SFI's podcast; its Physics of Life season covers collectives and living matter."
+  },
+  {
+   "id": "quanta",
+   "name": "The Quanta Podcast",
+   "kind": "podcast",
+   "url": "https://quantapodcast.quantamagazine.org/",
+   "filter": 1,
+   "about": "Quanta Magazine writers on new results in physics and biology."
+  },
+  {
+   "id": "joyofwhy",
+   "name": "The Joy of Why",
+   "kind": "podcast",
+   "url": "https://joy.quantamagazine.org/",
+   "filter": 1,
+   "about": "Steven Strogatz and Janna Levin interview scientists."
+  },
+  {
+   "id": "nature",
+   "name": "Nature Podcast",
+   "kind": "podcast",
+   "url": "https://feeds.acast.com/public/shows/0185cea5-9e3b-4b82-a887-26f91f92765f",
+   "filter": 1,
+   "about": "Weekly stories from Nature."
+  },
+  {
+   "id": "mitocw",
+   "name": "MIT OpenCourseWare",
+   "kind": "youtube",
+   "url": "https://www.youtube.com/@mitocw",
+   "channel_id": "UCEBb1b_L6zDS3xTUrIALZOw",
+   "filter": 1,
+   "about": "Full MIT courses; kept when they are on statistical mechanics, biophysics or giving talks."
+  },
+  {
+   "id": "alda",
+   "name": "Alan Alda Center for Communicating Science",
+   "kind": "youtube",
+   "url": "https://www.youtube.com/@AldaCenter",
+   "channel_id": "UCzsjYdP9iEwErug-dEEDvDw",
+   "filter": 1,
+   "about": "Training scientists to communicate: talks, improv and storytelling. Every video is kept."
+  },
+  {
+   "id": "ted",
+   "name": "TED",
+   "kind": "youtube",
+   "url": "https://www.youtube.com/@TED",
+   "channel_id": "UCAuUUnT6oDeKwE6v1NGQxug",
+   "filter": 1,
+   "about": "Kept only when a talk is on your topics, including public speaking."
+  },
+  {
+   "id": "royalinst",
+   "name": "The Royal Institution",
+   "kind": "youtube",
+   "url": "https://www.youtube.com/@TheRoyalInstitution",
+   "channel_id": "UCYeF244yNGuFefuFKqxIAXw",
+   "filter": 1,
+   "about": "Public science lectures across every field."
+  },
+  {
+   "id": "sciencemag",
+   "name": "Science Magazine Podcast",
+   "kind": "podcast",
+   "url": "https://feeds.megaphone.fm/AAAS8717073854",
+   "filter": 1,
+   "about": "Science's weekly news and research podcast."
+  }
+ ],
+ "picks": [
+  {
+   "id": "yt:Unzc731iCUY",
+   "title": "How to Speak",
+   "speaker": "Patrick Winston",
+   "source_name": "MIT OpenCourseWare",
+   "published": "2019-12-20",
+   "kind": "video",
+   "url": "https://www.youtube.com/watch?v=Unzc731iCUY",
+   "topics": "giving talks",
+   "summary": "Patrick Winston's famous hour on speaking: how to start, empowerment promises, slides that help instead of hurt, and how to end."
+  },
+  {
+   "id": "yt:5OFAhBw0OXs",
+   "title": "How to give a good talk? (Part 1)",
+   "speaker": "Uri Alon",
+   "source_name": "YouTube",
+   "published": "2008-05-20",
+   "kind": "video",
+   "url": "https://www.youtube.com/watch?v=5OFAhBw0OXs",
+   "topics": "giving talks",
+   "summary": "Uri Alon, a systems biologist, on giving a scientific talk: one message, a story the audience can follow, and slides built around it."
+  },
+  {
+   "id": "yt:4w_qK-3gx7U",
+   "title": "Advice for Scientists on How to Give a Good Talk (Part 1)",
+   "speaker": "Prof. Tolman",
+   "source_name": "Surviving and Thriving in Higher Education",
+   "published": "",
+   "kind": "video",
+   "url": "https://www.youtube.com/watch?v=4w_qK-3gx7U",
+   "topics": "giving talks",
+   "summary": "Practical advice for scientists on structuring and delivering a research talk."
+  },
+  {
+   "id": "yt:-FOCpMAww28",
+   "title": "TED's secret to great public speaking",
+   "speaker": "Chris Anderson",
+   "source_name": "TED",
+   "published": "2016-04-19",
+   "kind": "video",
+   "url": "https://www.youtube.com/watch?v=-FOCpMAww28",
+   "topics": "giving talks",
+   "summary": "The head of TED on the one thing every great talk does: build a single idea in the listeners' minds."
+  }
+ ]
+}

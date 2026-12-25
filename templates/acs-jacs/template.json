@@ -1,0 +1,8 @@
+{
+  "name": "Journal of the American Chemical Society",
+  "category": "Chemistry: ACS",
+  "description": "achemso, the ACS class, set for Journal of the American Chemical Society (journal=jacsat). Change the journal code to switch to any other ACS journal.",
+  "main": "main.tex",
+  "order": 30,
+  "package": "achemso"
+}

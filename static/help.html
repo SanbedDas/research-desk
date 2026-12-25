@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide · Research Desk</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+body{display:flex;flex-direction:column;gap:12px;padding:12px;font-size:14px;line-height:1.6;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 16px;border-radius:var(--r-lg);flex-wrap:wrap}
+header h1{font:600 20px/1 var(--serif);margin:0;display:flex;align-items:center;gap:10px}
+.inp{border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r);padding:7px 11px;outline:none;font:inherit;font-size:13px;min-width:0;color:inherit;width:100%}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+main{flex:1;display:flex;gap:12px;min-height:0}
+#toc{width:250px;flex:none;overflow-y:auto;padding:14px 10px 20px;border-radius:var(--r-lg)}
+#toc .area{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);padding:12px 8px 4px}
+#toc a{display:block;padding:5px 8px;border-radius:var(--r);color:var(--muted);text-decoration:none;font-size:13px}
+#toc a:hover{background:var(--chip-2);color:var(--ink)} #toc a.on{background:var(--chip-2);color:var(--ink);font-weight:600}
+#doc{flex:1;overflow-y:auto;padding:22px max(20px,calc((100% - 760px)/2)) 60px;border-radius:var(--r-lg);min-width:0}
+#doc h2.area{font:600 13px/1 var(--sans,inherit);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:34px 0 4px}
+#doc h2.area:first-of-type{margin-top:6px}
+.topic{padding:14px 0 16px;border-bottom:1px solid var(--line);scroll-margin-top:14px}
+.topic h3{font:600 19px/1.3 var(--serif);margin:0 0 6px;display:flex;align-items:baseline;gap:10px}
+.topic h3 a.go{font:500 12px var(--mono,inherit);color:var(--accent);text-decoration:none;margin-left:auto;white-space:nowrap}
+.topic.hit{animation:hit 1.6s ease-out}
+@keyframes hit{0%{background:color-mix(in srgb,var(--accent) 18%,transparent)}100%{background:transparent}}
+.topic table{border-collapse:collapse;font-size:13px;margin:6px 0}
+.topic td,.topic th{border-bottom:1px solid var(--line);padding:5px 12px 5px 0;text-align:left}
+.topic code{font:12.5px var(--mono);background:var(--chip-2);padding:1px 5px;border-radius:5px}
+.topic pre{font:12.5px/1.5 var(--mono);background:var(--glass-3);border:1px solid var(--line);border-radius:var(--r);padding:9px 12px;overflow-x:auto}
+.topic pre code{background:none;padding:0}
+.lead{color:var(--muted);margin:0 0 6px}
+.none{color:var(--muted);padding:30px 0;text-align:center}
+@media (max-width:820px){#toc{display:none}#doc{padding:16px 14px 40px}}
+</style>
+</head>
+<body>
+<header class="glass">
+  <h1><span class="logo"></span>Guide</h1>
+  <span class="meta" id="ver" title="Research Desk version"></span>
+  <span class="grow"></span>
+  <a class="navl" href="/desk">Desk</a><a class="navl" href="/library">Library</a><a class="navl" href="/talks">Talks</a><a class="navl" href="/feynman">Chat</a><a class="navl" href="/equations">Equations</a><a class="navl" href="/write">Write</a><a class="navl" href="/journals">Journals</a>
+</header>
+<main>
+  <nav id="toc" class="glass" aria-label="Topics"><input class="inp" id="gq" type="search" placeholder="Filter the guide" aria-label="Filter the guide"><div id="tocList"></div></nav>
+  <article id="doc" class="glass"></article>
+</main>
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script src="/guide.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+fetch('/api/version').then(r=>r.json()).then(d=>{const v=String(d.v||'').split('-')[0];if(v)$('#ver').textContent='Research Desk '+v;}).catch(()=>{});
+const AREAS=[...new Set(GUIDE.map(t=>t.area))];
+function draw(){
+  const words=$('#gq').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const ok=t=>words.every(w=>[t.title,t.keywords,t.area,t.body].join(' ').toLowerCase().includes(w));
+  const shown=GUIDE.filter(ok);
+  $('#tocList').innerHTML=AREAS.map(a=>{const ts=shown.filter(t=>t.area===a);return ts.length?`<div class="area">${esc(a)}</div>`+ts.map(t=>`<a href="#${t.id}" data-t="${t.id}">${esc(t.title)}</a>`).join(''):''}).join('');
+  $('#doc').innerHTML=(words.length?'':`<p class="lead">How to use Research Desk. Press <b>${/Mac/.test(navigator.platform)?'⌘K':'Ctrl+K'}</b> on any page to search your papers, notes, equations and chats as well as this guide.</p>`)+
+    (AREAS.map(a=>{const ts=shown.filter(t=>t.area===a);return ts.length?`<h2 class="area">${esc(a)}</h2>`+ts.map(t=>`<section class="topic" id="${t.id}">
+      <h3>${esc(t.title)}${t.link&&t.link!=='/help'?`<a class="go" href="${esc(t.link)}">Open ↗</a>`:''}</h3><div class="md">${md(t.body)}</div></section>`).join(''):''}).join('')
+    ||`<p class="none">No topic matches. Try other words, or press ${/Mac/.test(navigator.platform)?'⌘K':'Ctrl+K'} to search your own papers and notes.</p>`);
+  renderMath($('#doc'));
+}
+function jump(){const id=location.hash.slice(1),el=id&&document.getElementById(id);if(!el)return;
+  el.scrollIntoView({block:'start'});el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');
+  document.querySelectorAll('#toc a').forEach(a=>a.classList.toggle('on',a.dataset.t===id));}
+$('#gq').oninput=draw;
+addEventListener('hashchange',jump);
+$('#doc').addEventListener('scroll',()=>{let cur='';for(const s of document.querySelectorAll('.topic')){if(s.getBoundingClientRect().top<160)cur=s.id;}
+  document.querySelectorAll('#toc a').forEach(a=>a.classList.toggle('on',a.dataset.t===cur));},{passive:true});
+addEventListener('load',()=>{draw();jump();});
+</script>
+</body>
+</html>

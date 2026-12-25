@@ -1,0 +1,8 @@
+{
+  "name": "Physical Review Research",
+  "category": "Physics: APS",
+  "description": "REVTeX 4.2, the APS class. Two-column reprint layout; switch \"reprint\" to \"preprint\" for a single-column draft.",
+  "main": "main.tex",
+  "order": 5,
+  "package": "revtex"
+}

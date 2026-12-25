@@ -1,0 +1,67 @@
+\documentclass[preprint,12pt]{elsarticle}
+%% elsarticle: "preprint" for submission; "3p,twocolumn" or "5p,twocolumn" to preview the journal look.
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+
+\journal{Name of the Journal}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Your title}
+
+\author[a]{First Author\corref{cor1}}
+\ead{first.author@example.org}
+\author[b]{Second Author}
+\cortext[cor1]{Corresponding author}
+
+\affiliation[a]{organization={Department, Institution}, city={City}, country={Country}}
+\affiliation[b]{organization={Department, Institution}, city={City}, country={Country}}
+
+\begin{abstract}
+One paragraph: the question, what you did, what you found, and why it matters.
+\end{abstract}
+
+\begin{highlights}
+\item First key finding in one line
+\item Second key finding in one line
+\end{highlights}
+
+\begin{keyword}
+keyword one \sep keyword two \sep keyword three
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+State the question and why it matters. Resistant bacteria arise by chance before they meet a virus~\cite{luria1943},
+as replica plating later showed directly~\cite{lederberg1952}.
+
+\section{Model}
+\begin{equation}
+  \partial_t \rho + \nabla\cdot\mathbf{J} = 0 .
+  \label{eq:continuity}
+\end{equation}
+Equation~(\ref{eq:continuity}) expresses conservation of mass.
+
+\section{Results}
+\begin{figure}[t]
+  \centering
+  % Replace the box with \includegraphics[width=\columnwidth]{figures/your-figure}
+  \fbox{\parbox[c][3.2cm][c]{0.9\columnwidth}{\centering Figure goes here}}
+  \caption{Describe what the figure shows and what the reader should notice.}
+  \label{fig:example}
+\end{figure}
+Figure~\ref{fig:example} shows the main result.
+
+\section{Discussion}
+What the results mean, their limits, and what comes next.
+
+\section*{Acknowledgements}
+Funding and thanks.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

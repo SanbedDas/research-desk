@@ -1,0 +1,8 @@
+{
+  "name": "Springer LNCS (proceedings)",
+  "category": "Engineering & computing",
+  "description": "llncs, Springer's Lecture Notes in Computer Science class.",
+  "main": "main.tex",
+  "order": 63,
+  "package": "llncs"
+}

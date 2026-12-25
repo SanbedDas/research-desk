@@ -1,0 +1,54 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[sfdefault]{FiraSans}
+\usepackage[T1]{fontenc}
+\usepackage{FiraMono}
+\usepackage{newtxsf}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\definecolor{blueprint}{HTML}{1D4E89}
+\pagecolor{blueprint}\color{white}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage[siunitx]{circuitikz}
+\usepackage{eso-pic}
+\AddToShipoutPictureBG{\begin{tikzpicture}[remember picture,overlay]
+  \draw[blueprint!92!white,step=5mm] (current page.south west) grid (current page.north east);
+  \draw[blueprint!80!white,step=2.5cm] (current page.south west) grid (current page.north east);
+  \draw[blueprint!40!white] ([shift={(1cm,1cm)}]current page.south west) rectangle ([shift={(-1cm,-1cm)}]current page.north east);
+\end{tikzpicture}}
+\usepackage{titlesec}
+\titleformat{\section}{\ttfamily\Large\bfseries}{\thesection /}{0.6em}{\MakeUppercase}
+\titleformat{\subsection}{\ttfamily\large}{\thesubsection /}{0.6em}{}
+\usepackage[numbers]{natbib}
+\usepackage[colorlinks,allcolors=yellow!70]{hyperref}
+\title{\ttfamily\bfseries VOLTAGE CLAMP / REV.\,A}
+\author{\ttfamily Your Name}
+\date{\ttfamily\today}
+\begin{document}
+\maketitle
+\section{Apparatus}
+Two fine wires run along the inside of a squid giant axon. One reads the membrane voltage; the other feeds in
+whatever current holds that voltage fixed. The current then shows how many ions cross the membrane
+\citep{hodgkin1952}.
+\begin{center}\begin{tikzpicture}[white,thick]
+  \draw (0,0) rectangle (7,2.6); \node[above] at (3.5,2.6) {\ttfamily SEAWATER BATH};
+  \draw (0.6,0.9) -- (6.4,0.9) (0.6,1.7) -- (6.4,1.7); \node[right] at (0.6,2.05) {\ttfamily AXON};
+  \draw[very thick,yellow] (0.6,1.4) -- (5.6,1.4) node[right]{$V$}; \draw[very thick,yellow] (0.6,1.15) -- (5.6,1.15) node[right,yshift=-2pt]{$I$};
+  \draw[<->] (6.7,0.9) -- (6.7,1.7) node[midway,right=8pt]{\ttfamily 0.5 mm};
+  \draw[<->] (0.6,-0.4) -- (6.4,-0.4) node[midway,below]{\ttfamily 30 mm};
+\end{tikzpicture}\end{center}
+\section{Membrane circuit}
+\begin{center}\begin{circuitikz}[color=white]
+  \draw (0,0) to[C,l=$C$] (0,3) -- (6,3) to[battery1,l=$E_\mathrm{K}$] (6,1.5) to[R,l=$g_\mathrm{K}$] (6,0) -- (0,0);
+  \draw (3,3) to[battery1,l=$E_\mathrm{Na}$] (3,1.5) to[R,l=$g_\mathrm{Na}$] (3,0);
+  \node[above] at (3,3.1) {\ttfamily OUTSIDE}; \node[below] at (3,-0.1) {\ttfamily INSIDE};
+\end{circuitikz}\end{center}
+\section{Governing equations}
+The membrane voltage $V$ follows from a balance of currents,
+\begin{equation}
+  C\,\frac{dV}{dt} = I - g_\mathrm{Na}\,m^3h\,(V-E_\mathrm{Na}) - g_\mathrm{K}\,n^4\,(V-E_\mathrm{K}) - g_\mathrm{L}\,(V-E_\mathrm{L}).
+\end{equation}
+Replacing the sodium outside the cell separates its current from that of potassium \citep{hodgkin1949}.
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

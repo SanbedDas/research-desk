@@ -1,0 +1,7 @@
+{
+  "name": "Typst conference abstract",
+  "category": "Typst",
+  "description": "A one-page abstract in Typst: list the authors and their affiliations once, and the numbering, addresses and corresponding author are laid out for you.",
+  "main": "main.typ",
+  "order": 4
+}

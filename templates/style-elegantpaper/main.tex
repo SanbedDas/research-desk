@@ -1,0 +1,89 @@
+\documentclass[lang=en]{elegantpaper}
+\usepackage{tikz}
+\usepackage{siunitx}
+\usepackage{booktabs}
+\colorlet{ACC}{blue!60!black}
+\colorlet{FIGC}{black}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{keyresult}{enhanced, breakable, colback=ACC!6, colframe=ACC!70!black, boxrule=0pt, leftrule=2.5pt,
+  sharp corners, left=10pt, right=8pt, top=6pt, bottom=6pt, fontupper=\itshape}
+\newcommand{\aside}[1]{\footnote{#1}}
+\title{How an epidemic ends}
+\author{Your Name\\[2pt]\small Department, Institution}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+An epidemic can end while many people are still susceptible. We describe why, using a model with three groups,
+and what sets the number of people who are never infected.
+\end{abstract}
+\section{Introduction}
+\label{sec:intro}
+Why does an epidemic stop before everyone has been ill? Kermack and McKendrick answered with a model that divides
+people into susceptible, infected and recovered \cite{kermack1927}.\aside{The model is known by its initials,
+SIR.} Anderson and May later tied such models to data on real infections and their hosts
+\cite{anderson1979}.
+
+\subsection{The question}
+Does an epidemic need to run out of people to end? It does not: it needs only to run short of them. Each new
+case must find someone susceptible, and as they become rare the chain of infection breaks.
+
+\begin{keyresult}
+The number of infected people falls once the susceptible fraction drops below $1/R_0$.
+\end{keyresult}
+
+\section{Model}
+\label{sec:model}
+The susceptible fraction $s$ falls as people meet the infected fraction $i$,
+\begin{equation}
+  \frac{ds}{dt} = -\beta\,s\,i, \qquad \frac{di}{dt} = \beta\,s\,i - \gamma\,i,
+  \label{eq:model}
+\end{equation}
+and with $R_0 = \beta/\gamma$ the fraction that is never infected, $s_\infty$, satisfies
+\begin{equation}
+  \ln s_\infty = -R_0\,(1 - s_\infty),
+\end{equation}
+when almost everyone is susceptible at the start. Equation~\eqref{eq:model} is solved with the values of
+Table~\ref{tab:values}.
+
+\begin{figure}[htb]
+  \centering
+  \begin{tikzpicture}
+    \draw[FIGC!50, ->] (0,0) -- (5.2,0) node[right, FIGC] {\small time};
+    \draw[FIGC!50, ->] (0,0) -- (0,2.3) node[above, FIGC] {\small fraction};
+    \draw[FIGC!60, thick, dashed] plot[domain=0:5, samples=60, smooth] (\x,{0.12+1.88/(1+exp(3*(\x-2)))});
+    \draw[ACC, very thick] plot[domain=0:5, samples=60, smooth] (\x,{2.4*exp(-1.1*(\x-2.4))/(1+exp(-3*(\x-2.1)))/2.2});
+    \node[FIGC] at (0.7,2.15) {\small $s$}; \node[ACC] at (3.2,1.0) {\small $i$};
+  \end{tikzpicture}
+  \caption{The susceptible fraction (dashed) falls and levels off above zero; the infected fraction (solid) rises and dies out.}
+  \label{fig:main}
+\end{figure}
+
+\section{Results}
+Figure~\ref{fig:main} sketches the course. The infected fraction peaks exactly when $s = 1/R_0$ and then falls,
+although new infections go on for some time.
+
+\begin{table}[htb]
+  \centering
+  \caption{A worked example (illustrative).}
+  \label{tab:values}
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Quantity & Value & Unit \\
+    \midrule
+    Transmission rate $\beta$ & 0.3 & \si{\per\day} \\
+    Recovery rate $\gamma$ & 0.1 & \si{\per\day} \\
+    Reproduction number $R_0$ & 3 & -- \\
+    Fraction ever infected & 0.94 & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Discussion}
+Real populations are not evenly mixed: age, households and travel all matter. The next step is to understand how
+local outbreaks \emph{together} make a national one.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

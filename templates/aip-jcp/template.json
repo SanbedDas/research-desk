@@ -1,0 +1,8 @@
+{
+  "name": "The Journal of Chemical Physics",
+  "category": "Physics: AIP Publishing",
+  "description": "REVTeX 4.2 with the AIP journal style. Two-column reprint layout; use \"preprint\" for a single-column draft.",
+  "main": "main.tex",
+  "order": 10,
+  "package": "revtex"
+}

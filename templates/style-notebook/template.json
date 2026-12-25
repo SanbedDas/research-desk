@@ -1,0 +1,10 @@
+{
+  "name": "Research notebook",
+  "category": "Styles \u00b7 Notes",
+  "description": "A dated research log in Libertinus: one entry per day, margin notes for asides, to-do notes while you think.",
+  "main": "main.tex",
+  "order": 4,
+  "package": "libertinus, marginnote, todonotes",
+  "fonts": "Libertinus",
+  "style": true
+}

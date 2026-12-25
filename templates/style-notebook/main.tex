@@ -1,0 +1,56 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{libertinus}
+\usepackage[left=2.2cm,right=5.2cm,marginparwidth=3.6cm,marginparsep=0.6cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\colorlet{ACC}{olive!70!black}
+\colorlet{FIGC}{black}
+\newenvironment{keyresult}{\begin{quote}\itshape}{\end{quote}}
+\usepackage{marginnote}
+\usepackage[colorinlistoftodos,textsize=footnotesize]{todonotes}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\sffamily\color{ACC}}{}{0em}{}[\vspace{-3pt}\rule{\linewidth}{0.3pt}]
+\newcommand{\entry}[1]{\section{#1}}
+\usepackage[colorlinks=true,allcolors=ACC!80!black]{hyperref}
+\usepackage{cleveref}
+\newcommand{\aside}[1]{\marginnote{\footnotesize\itshape #1}}
+\title{Research notebook}
+\author{Your Name}
+\date{}
+\begin{document}
+\maketitle
+\entry{Monday 1 December 2025}
+Started the fluctuation test: 20 small cultures from one colony, left to grow overnight.\aside{Same broth, same
+incubator, same start.} \todo{Count the cells in three cultures before plating.}
+
+\entry{Tuesday 2 December 2025}
+Plated each culture with the virus. If mutations come first, as \citet{luria1943} argued, the share of empty plates is
+\begin{equation}
+  P_0 = e^{-m}, \qquad m = \mu N .
+\end{equation}
+\todo[color=green!30]{Compare with replica plating \citep{lederberg1952}.}
+
+\entry{Wednesday 3 December 2025}
+\begin{figure}[htb]
+  \centering
+  \begin{tikzpicture}
+    \foreach \x in {0,...,7} \fill[FIGC!35] (\x*0.6,0) circle (0.13);
+    \foreach \x in {0,...,3} { \fill[FIGC!35] (\x*1.2+0.3,0.7) circle (0.13); \draw[FIGC!50] (\x*1.2+0.3,0.57) -- (\x*1.2,0.13) (\x*1.2+0.3,0.57) -- (\x*1.2+0.6,0.13); }
+    \foreach \x in {0,1} { \fill[FIGC!35] (\x*2.4+0.9,1.4) circle (0.13); \draw[FIGC!50] (\x*2.4+0.9,1.27) -- (\x*2.4+0.3,0.83) (\x*2.4+0.9,1.27) -- (\x*2.4+1.5,0.83); }
+    \fill[FIGC!35] (2.1,2.1) circle (0.13); \draw[FIGC!50] (2.1,1.97) -- (0.9,1.53) (2.1,1.97) -- (3.3,1.53);
+    \fill[ACC] (3.3,1.4) circle (0.15); \foreach \x in {2.7,3.9} \fill[ACC] (\x,0.7) circle (0.15); \foreach \x in {2.4,3.0,3.6,4.2} \fill[ACC] (\x,0) circle (0.15);
+  \end{tikzpicture}
+  \caption{An early mutation (coloured) is passed to all descendants, so one culture ends with many resistant cells.}
+  \label{fig:main}
+\end{figure}
+Eleven plates are empty, eight have a few colonies, one has 107.\aside{The jackpot plate!}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

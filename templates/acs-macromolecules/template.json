@@ -1,0 +1,8 @@
+{
+  "name": "Macromolecules",
+  "category": "Chemistry: ACS",
+  "description": "achemso, the ACS class, set for Macromolecules (journal=mamobx). Change the journal code to switch to any other ACS journal.",
+  "main": "main.tex",
+  "order": 35,
+  "package": "achemso"
+}

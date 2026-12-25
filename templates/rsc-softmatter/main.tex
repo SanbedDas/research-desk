@@ -1,0 +1,53 @@
+\documentclass[9pt,twocolumn]{extarticle}
+%% Soft Matter / RSC journals: references in RSC style (rsc.bst from CTAN).
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[numbers,sort&compress,super]{natbib}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+
+\title{Your title}
+\author{First Author$^{a}$ and Second Author$^{b}$\\[2pt]
+  \small $^{a}$Department, Institution, City, Country. E-mail: first.author@example.org\\
+  \small $^{b}$Department, Institution, City, Country}
+\date{}
+
+\begin{document}
+\twocolumn[\maketitle\begin{abstract}
+One paragraph: the question, what you did, what you found, and why it matters.
+\end{abstract}\vspace{1em}]
+
+\section{Introduction}
+State the question and why it matters. Stripes and spots can form when two substances react and diffuse~\cite{turing1952},
+provided one activates nearby and the other inhibits far away~\cite{gierer1972}.
+
+\section{Model}
+\begin{equation}
+  \partial_t \rho + \nabla\cdot\mathbf{J} = 0 .
+  \label{eq:continuity}
+\end{equation}
+Equation~(\ref{eq:continuity}) expresses conservation of mass.
+
+\section{Results}
+\begin{figure}[t]
+  \centering
+  % Replace the box with \includegraphics[width=\columnwidth]{figures/your-figure}
+  \fbox{\parbox[c][3.2cm][c]{0.9\columnwidth}{\centering Figure goes here}}
+  \caption{Describe what the figure shows and what the reader should notice.}
+  \label{fig:example}
+\end{figure}
+Figure~\ref{fig:example} shows the main result.
+
+\section{Discussion}
+What the results mean, their limits, and what comes next.
+
+\section*{Conflicts of interest}
+There are no conflicts to declare.
+
+\section*{Acknowledgements}
+Funding and thanks.
+
+\bibliographystyle{rsc}
+\bibliography{references}
+
+\end{document}

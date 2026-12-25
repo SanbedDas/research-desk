@@ -1,0 +1,10 @@
+{
+  "name": "Grid-paper lab notes",
+  "category": "Styles \u00b7 Showcase",
+  "description": "Notes on squared paper like a real lab book: a faint grid behind every page, a handwritten-looking header, highlighter marks, checklists and margin stickies.",
+  "main": "main.tex",
+  "order": 4,
+  "package": "background, soul, pifont, todonotes, marginnote",
+  "fonts": "Libertinus + Libertinus Mono",
+  "style": true
+}

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library · Research Desk</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+body{display:flex;flex-direction:column;gap:12px;padding:12px;font-size:14px;line-height:1.55;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 16px;border-radius:var(--r-lg);flex-wrap:wrap}
+header h1{font:600 20px/1 var(--serif);margin:0;display:flex;align-items:center;gap:10px}
+.count{font-size:12.5px;color:var(--muted)}
+.inp{border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r);padding:6px 10px;outline:none;font-size:13px;min-width:0}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+#q{width:200px}#addRef{width:260px}
+.seg{display:inline-flex;padding:3px;border-radius:var(--r-lg);background:var(--glass-3);border:1px solid var(--line);gap:2px}
+.seg button{border:0;background:none;color:var(--muted);font-size:12.5px;padding:4px 12px;border-radius:var(--r);cursor:pointer}
+.seg button.on{background:var(--chip-2);color:var(--ink);box-shadow:0 0 0 1px var(--line-2) inset}
+.navl{font-size:12.5px;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:var(--r)}.navl:hover{color:var(--ink);background:var(--chip-2)}
+
+main{flex:1;display:flex;gap:12px;min-height:0}
+.panel{border-radius:var(--r-lg);min-height:0;overflow-y:auto}
+#filters{width:210px;flex:none;padding:14px}
+#filters h3{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:6px 4px 6px}
+.f{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;border-radius:var(--r);cursor:pointer;font-size:13.5px;color:var(--muted)}
+.f:hover{background:var(--chip-2);color:var(--ink)} .f.on{background:var(--chip-2);color:var(--ink);box-shadow:0 0 0 1px var(--line-2) inset}
+.f .n{font-size:11.5px;color:var(--faint)}
+#list{flex:1;padding:12px 14px;min-width:0}
+/* a bibliography: entries divided by hairlines; the open one marked in the accent */
+.it{padding:14px 14px 13px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;cursor:pointer;transition:background .12s}
+.it:hover{background:var(--chip)} .it.on{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+.it.found{animation:found 2.4s ease-out}@keyframes found{0%,45%{background:color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:inset 0 0 0 2px var(--accent)}}
+.it .t{font:600 16.5px/1.35 var(--serif);margin:0 0 4px;text-wrap:pretty}
+.it .m{font-size:12.5px;color:var(--muted)}
+.it .nt{font-size:13px;color:var(--faint);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg{display:inline-block;font-size:11px;border-radius:999px;padding:0 8px;margin:4px 4px 0 0;background:var(--chip-2);border:1px solid var(--line);color:var(--accent-ink)}
+.kind{font-size:10.5px;border-radius:999px;padding:0 7px;border:1px solid var(--line-2);color:var(--muted);margin-left:6px;vertical-align:2px}
+.empty{color:var(--muted);padding:30px 14px;text-align:center}
+
+#detail{width:440px;flex:none;padding:18px 18px 30px}
+@media (max-width:1360px){body:has(#detail:not([hidden])) #filters{display:none}}  /* an open paper takes the shelves' room */
+#detail[hidden]{display:none}
+#detail h2{font:var(--t-item);margin:0 0 6px}
+#detail .m{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+#detail label{display:block;font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:14px 0 6px}
+#notes{width:100%;min-height:170px;resize:vertical;border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r-lg);padding:10px 12px;
+  font:13px/1.55 var(--mono);color:var(--ink);outline:none}
+#notes:focus,#tags:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+#tags{width:100%}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.conn{font-size:13px;padding:6px 8px;border-radius:var(--r);cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.conn:hover{background:var(--chip-2)}
+.conn .ty{font:var(--t-label);color:var(--faint);min-width:64px;text-transform:uppercase;letter-spacing:var(--t-label-ls)}
+.abs{font-size:13.5px;color:var(--muted)}
+/* PDFs on this computer */
+#pdfWrap{flex:1;padding:18px 22px 30px;overflow-y:auto}
+#pdfWrap .pdfhead{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+#pdfWrap h2{font:var(--t-sec);margin:0 0 4px}
+#pdfWrap .fchip{display:inline-flex;align-items:center;gap:2px;font:12px var(--mono);border:1px solid var(--line-2);border-radius:var(--r-sm);padding:0 2px 0 6px;margin-right:3px}
+#pdfWrap .fchip button{border:0;background:none;color:var(--faint);cursor:pointer;font-size:10px;padding:1px 4px}
+#pdfWrap .fchip button:hover{color:var(--red)}
+#pdfWrap .drop{border:1px dashed var(--line-2);border-radius:var(--r-lg);padding:12px;text-align:center;color:var(--muted);font-size:12.5px;margin:6px 0 10px}
+body.dropping #pdfWrap .drop,body.dropping #list{border-color:var(--accent);background:var(--accent-soft)}
+.pf{display:flex;gap:12px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);cursor:default;border-radius:var(--r-sm)}
+.pf:hover{background:var(--chip)}
+.pf .pfi{width:30px;height:38px;flex:none;border:1px solid var(--line-2);border-radius:3px;display:flex;align-items:flex-end;justify-content:center;font:600 8.5px var(--sans);color:var(--red);padding-bottom:4px;background:var(--surface)}
+.pf .bd{flex:1;min-width:0}.pf .t{font:600 14.5px/1.35 var(--serif);overflow-wrap:anywhere}.pf .m{font-size:12px;color:var(--muted)}
+.pf .inl{color:var(--ok)}
+/* equations of the paper, and the same or close forms in other library papers (eqlinks.py) */
+.eqs .eqtop{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:-2px 0 6px}
+.eq{border:1px solid var(--line);border-radius:var(--r-lg);padding:6px 10px 8px;margin:6px 0;background:var(--glass-3)}
+.eq .math{overflow-x:auto;overflow-y:hidden;padding:2px 0;font-size:13px}
+.eq .math .katex-display{margin:4px 0}
+.eq .eqh{display:flex;gap:8px;align-items:baseline;font-size:11px;color:var(--faint)}
+.eq .ctx{font-size:12px;color:var(--muted);font-style:italic}
+.eq .links{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;font-size:12px}
+.eq .bdg{font-size:11px;padding:0 7px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
+.eq .bdg.same{color:var(--accent-ink);border-color:var(--accent)}
+.eq .bdg.close{color:var(--ok);border-color:var(--ok)}
+.eqs .eqb,#pdfWrap .eqb{font-size:11.5px;border:1px solid var(--line-2);background:none;color:var(--accent-ink);border-radius:999px;padding:0 8px;cursor:pointer}
+.rel{border-top:1px dashed var(--line-2);margin-top:8px;padding-top:6px}
+.rel .rt{font-size:12.5px;color:var(--ink);cursor:pointer}.rel .rt:hover{color:var(--accent-ink)}
+.rel .rm{font-size:11.5px;color:var(--muted)}
+.rel .diff{font-size:11.5px;color:var(--muted)}.rel .diff code{font-size:11px}
+.md{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.md p{margin:0 0 8px}.md code{font:12.5px var(--mono);background:var(--chip-2);border-radius:5px;padding:0 4px}
+.wl{color:var(--accent-ink);border-bottom:1px dashed color-mix(in srgb,var(--accent) 50%,transparent);cursor:pointer}
+.saved{font-size:11.5px;color:var(--faint)}
+.cite-inline{font-size:13px}.cite-inline .cp-h{display:flex;align-items:center;gap:8px;color:var(--muted);margin-bottom:6px}
+.cite-inline .cp-h b{color:var(--ink)}.cite-inline .cp-sort{display:inline-flex;gap:2px;background:var(--glass-3);border:1px solid var(--line);border-radius:var(--r);padding:2px}
+.cite-inline .cp-sort button{border:0;background:none;color:var(--muted);font-size:11.5px;padding:2px 8px;border-radius:7px;cursor:pointer}
+.cite-inline .cp-sort button.on{background:var(--chip-2);color:var(--ink)}
+.cite-inline .cp-it{padding:7px 2px;border-top:1px solid var(--line)}.cite-inline .cp-it a{color:var(--ink);text-decoration:none}.cite-inline .cp-it a:hover{color:var(--accent-ink)}
+.cite-inline .cp-m{color:var(--faint);font-size:11.5px;margin-top:2px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.cite-inline .cp-add{border:1px solid var(--line-2);background:none;color:var(--accent-ink);border-radius:999px;font-size:11px;padding:0 8px;cursor:pointer;margin-left:auto}
+.cite-inline .cp-in{color:var(--ok);font-size:11px;margin-left:auto}.cite-inline .cp-f{color:var(--faint);font-size:11px;margin-top:8px}.cite-inline .cp-f a{color:var(--muted)}
+
+#graphWrap{flex:1;position:relative;border-radius:var(--r-lg);overflow:hidden;min-width:0}
+#graphWrap[hidden]{display:none}
+#lBar.floating{position:absolute;top:10px;right:10px;left:auto;width:min(560px,calc(100% - 20px));z-index:6;box-shadow:var(--shadow-pop);background:var(--raised)}
+#graph{position:absolute;inset:0;width:100%;height:100%;cursor:grab;display:block}
+#graph.drag{cursor:grabbing}
+.gctl{position:absolute;top:12px;left:12px;padding:12px 14px;border-radius:var(--r-lg);font-size:12.5px;max-width:260px}
+.gctl label{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer;color:var(--muted)}
+.gctl label:hover{color:var(--ink)}
+.gctl input{accent-color:var(--accent)}
+.sw{width:18px;height:2px;border-radius:2px;flex:none}
+.gctl .meta{margin-top:8px;line-height:1.45}
+.legend{position:absolute;bottom:12px;left:12px;padding:8px 12px;border-radius:var(--r-lg);font-size:11.5px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:5px}.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.gtip{position:absolute;pointer-events:none;padding:6px 10px;border-radius:var(--r);font-size:12.5px;max-width:320px;display:none}
+.zoomb{position:absolute;bottom:12px;right:12px;display:flex;gap:6px}
+@media (max-width:1000px){#filters{display:none}#detail{position:fixed;inset:12px 12px 12px auto;width:min(440px,calc(100vw - 24px));z-index:5;background:var(--glass-2)}}
+</style>
+</head>
+<body>
+<header class="glass">
+  <h1><span class="logo"></span>Library</h1>
+  <span class="count" id="count" data-collapse="3"></span>
+  <span class="grow"></span>
+  <div class="seg" id="view" data-collapse="3"><button data-v="list" class="on">List</button><button data-v="graph">Graph</button><button data-v="pdfs" title="PDFs on this computer: open any of them here">PDFs</button></div>
+  <a class="btn" data-collapse="2" href="/api/library/bibtex" title="Save the whole library as BibTeX" onclick="event.preventDefault();saveAs('/api/library/bibtex','research-desk-library.bib','application/x-bibtex').catch(e=>toast(e.message))">BibTeX</a>
+  <a class="navl" href="/desk">Desk</a><a class="navl" href="/talks">Talks</a><a class="navl" href="/feynman">Chat</a><a class="navl" href="/equations">Equations</a><a class="navl" href="/write">Write</a><a class="navl" href="/journals">Journals</a><a class="navl" href="/help" title="How to use Research Desk">Guide</a>
+</header>
+<main>
+  <aside id="filters" class="panel glass"></aside>
+  <section id="list" class="panel glass"><div id="lHead"></div>
+    <div class="tab-bar" id="lBar"><input class="inp" id="q" type="search" placeholder="Search title, author, notes, tags" aria-label="Search library">
+      <input class="inp" id="addRef" type="text" placeholder="Add by arXiv link or id, or DOI" aria-label="Add a paper" style="flex:0 1 260px"><button class="btn primary" id="addBtn">Add</button></div>
+    <div id="items"></div></section>
+  <section id="pdfWrap" class="panel glass" hidden aria-label="PDFs on this computer"></section>
+  <section id="graphWrap" class="glass" hidden>
+    <canvas id="graph" aria-label="Graph of how your papers connect"></canvas>
+    <div class="gctl glass">
+      <label><input type="checkbox" data-e="cite" checked><span class="sw" style="background:#8fa6d6"></span>Citations</label>
+      <label><input type="checkbox" data-e="author" checked><span class="sw" style="background:#5d6270"></span>Shared authors</label>
+      <label><input type="checkbox" data-e="note" checked><span class="sw" style="background:#c9a06a"></span>Note links [[…]]</label>
+      <label><input type="checkbox" data-e="tag" checked><span class="sw" style="background:#4a4f5c"></span>Tags</label>
+      <label><input type="checkbox" data-e="peer"><span class="sw" style="background:var(--accent)"></span>Peers you follow</label>
+      <div class="meta" id="linkStatus"></div>
+      <button class="btn" id="linkBtn" style="margin-top:8px">Find citation links</button>
+    </div>
+    <div class="legend glass" id="legend"></div>
+    <div class="zoomb"><button class="btn" id="fitBtn">Fit</button></div>
+    <div class="gtip glass" id="tip"></div>
+  </section>
+  <aside id="detail" class="panel glass" hidden></aside>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>addEventListener('DOMContentLoaded',()=>makeResizable(document.querySelector('#detail'),'library',320,820));</script>
+<script>
+const $=s=>document.querySelector(s);
+let LISTS={library:'Added by you'}, COLORS={library:'#aeb4c2'};
+const PALETTE=['#7f9cd6','#6fb3a5','#a996d0','#c9a06a','#d48f9a','#8fb87a','#c4b76a','#7fb6c9'];
+fetch('/api/state?only=config').then(r=>r.json()).then(s=>{Object.entries(s.config.lists||{}).forEach(([k,v],i)=>{LISTS[k]=v;COLORS[k]=PALETTE[i%PALETTE.length];});if(G)loadGraph(true);}).catch(()=>{});
+let L=[], G=null, filter='all', tagFilter='', sel=null, view='list', feynman=false;
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3500)}
+async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({error:'Bad response'}));if(!r.ok||j.error)throw new Error(j.error||'HTTP '+r.status);return j;}
+const tagsOf=p=>(p.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
+const why=p=>p.kind==='core'?'Core':p.vote===1?'Useful':p.status==='read'?'Read':p.kind==='library'?'Added':'Saved';
+const SHELF={all:()=>true,Core:p=>p.kind==='core',Useful:p=>p.vote===1,Read:p=>p.status==='read',
+  Saved:p=>p.in_library===1&&p.kind!=='library',Added:p=>p.kind==='library'};
+
+async function load(){
+  const d=await (await fetch('/api/library')).json();L=d.papers;feynman=d.feynman;
+  $('#count').textContent=`${L.length} paper${L.length===1?'':'s'}`;
+  drawFilters();drawList();if(sel)openDetail(sel,true);
+  loadGraph(!!G);  // the list's Connections come from the graph too
+}
+
+/* ------------------------------------------------ filters and list */
+function drawFilters(){
+  const c=k=>L.filter(SHELF[k]).length;
+  const tags={};L.forEach(p=>tagsOf(p).forEach(t=>tags[t]=(tags[t]||0)+1));
+  $('#filters').innerHTML=`<h3>Shelves</h3>${[['all','Everything'],['Core','Core papers'],['Useful','Useful'],['Read','Read'],['Saved','Saved'],['Added','Added by you']]
+    .map(([k,n])=>`<div class="f ${filter===k&&!tagFilter?'on':''}" data-f="${k}">${n}<span class="n">${c(k)}</span></div>`).join('')}
+    <h3 style="margin-top:16px">Tags</h3>${Object.keys(tags).sort().map(t=>`<div class="f ${tagFilter===t?'on':''}" data-t="${esc(t)}">#${esc(t)}<span class="n">${tags[t]}</span></div>`).join('')||'<p class="meta" style="padding:0 8px">Add tags to papers to group them.</p>'}`;
+  $('#filters').querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>{filter=e.dataset.f;tagFilter='';drawFilters();drawList();});
+  $('#filters').querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{tagFilter=tagFilter===e.dataset.t?'':e.dataset.t;drawFilters();drawList();});
+}
+function matches(p){const q=$('#q').value.trim().toLowerCase();
+  return !q||[p.title,p.authors,p.notes,p.tags,p.venue,p.doi].some(x=>(x||'').toLowerCase().includes(q));}
+function shown(){return L.filter(p=>SHELF[filter](p)&&(!tagFilter||tagsOf(p).includes(tagFilter))&&matches(p));}
+const SHELF_NOTE={all:['Everything','All you keep: saved, read, useful, added, and the papers of your own work.'],Core:['Core papers','The papers of your own work and profile.'],
+  Useful:['Useful','Papers you marked Useful.'],Read:['Read','Papers you marked Read.'],Saved:['Saved','Papers you saved from the feed.'],Added:['Added by you','Papers you added by link, DOI or PDF.']};
+function drawList(){
+  const ps=shown(),[ttl,note]=tagFilter?['#'+tagFilter,'Papers you tagged #'+tagFilter+'.']:SHELF_NOTE[filter]||SHELF_NOTE.all,q=$('#q').value.trim();
+  $('#lHead').innerHTML=tabHead(esc(ttl),esc(note),`<span class="meta">${ps.length}${q?' matching “'+esc(q)+'”':''} of ${L.filter(SHELF[filter]).length}</span>`);
+  $('#items').innerHTML=ps.map(p=>`<div class="it ${sel===p.id?'on':''}" data-id="${esc(p.id)}">
+     <div class="t"><span data-cite="${esc(p.id)}">${esc(p.title)}</span><span class="kind">${why(p)}</span></div>
+     <div class="m">${authorLinks(p.authors,4)}${p.year?', '+esc(p.year):''}${p.venue?' · '+esc(p.venue):''} ${doiHTML(p.doi)}</div>
+     ${tagsOf(p).map(t=>`<span class="tg">#${esc(t)}</span>`).join('')}
+     ${p.notes?`<div class="nt">${esc(p.notes.replace(/\s+/g,' ').slice(0,160))}</div>`:''}</div>`).join('')||
+    `<div class="empty">${L.length?'Nothing matches.':'Your library is empty. Mark papers Read, Useful or Save on the desk, or add one by arXiv id or DOI above.'}</div>`;
+  $('#items').querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
+  if(G)highlightSearch();
+  $('#items').querySelectorAll('.it .t').forEach(renderMath);
+}
+$('#q').oninput=()=>{drawList();if(G)draw();};
+
+/* ------------------------------------------------ adding */
+$('#addBtn').onclick=async()=>{const v=$('#addRef').value.trim();if(!v)return;
+  $('#addBtn').disabled=true;$('#addBtn').textContent='Adding…';
+  try{const r=await post('/api/library/add',{ref:v});$('#addRef').value='';toast('Added: '+r.title);sel=r.id;await load();openDetail(r.id);}
+  catch(e){toast(e.message)}finally{$('#addBtn').disabled=false;$('#addBtn').textContent='Add';}};
+$('#addRef').onkeydown=e=>{if(e.key==='Enter')$('#addBtn').click()};
+
+/* ------------------------------------------------ detail panel */
+function renderNotes(t){ // markdown, with [[links]] made clickable
+  const linked=String(t||'').replace(/\[\[([^\]]+)\]\]/g,(m,x)=>`@@WL${encodeURIComponent(x)}@@`);
+  return md(linked).replace(/@@WL([^@]+)@@/g,(m,x)=>{const label=decodeURIComponent(x);return `<span class="wl" data-wl="${esc(label)}">${esc(label)}</span>`;});
+}
+const simple=t=>String(t||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function findByLink(label){const t=simple(label); // same order as the server: exact, then prefix, then substring
+  return L.find(p=>p.id.toLowerCase()===label.trim().toLowerCase()||simple(p.title)===t)||L.find(p=>simple(p.title).startsWith(t))||L.find(p=>simple(p.title).includes(t));}
+function connections(id){
+  if(!G)return[];const out=[];
+  for(const e of G.edges){const s=e.source.id||e.source,t=e.target.id||e.target;
+    if(s===id||t===id){const o=s===id?t:s;const n=G.byId[o];if(n&&!n.hub)out.push({type:e.type,label:e.label,n,dir:s===id?'out':'in'});}}
+  const TY={cite:'cites',author:'author',note:'note',tag:'tag',peer:'peer'};
+  return out.map(c=>({...c,ty:c.type==='cite'?(c.dir==='out'?'cites':'cited by'):TY[c.type]}));
+}
+function reveal(id){openDetail(id);  // open a paper and show where it is in the list
+  const row=[...document.querySelectorAll('#items .it')].find(e=>e.dataset.id===id);
+  if(!row)return toast('That paper is not in your library any more.');
+  row.scrollIntoView({block:'center'});row.classList.add('found');setTimeout(()=>row.classList.remove('found'),2600);}
+function openDetail(id,keep){
+  const p=L.find(x=>x.id===id);if(!p){$('#detail').hidden=true;sel=null;return;}
+  sel=id;document.querySelectorAll('.it').forEach(e=>e.classList.toggle('on',e.dataset.id===id));
+  const d=$('#detail');d.hidden=false;
+  const conns=connections(id);
+  const ask=`/feynman?q=${encodeURIComponent(`About this paper: "${p.title}" (${p.authors}, ${p.year}) ${p.url||''}\n\n`)}`;
+  d.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><h2>${esc(p.title)}</h2><button class="icon" id="dClose" aria-label="Close">✕</button></div>
+    <div class="m">${authorLinks(p.authors)}${p.year?', '+esc(p.year):''}${p.venue?' · '+esc(p.venue):''} · <span class="kind" style="margin:0">${why(p)}</span></div>
+    ${p.doi?`<div class="m">${doiHTML(p.doi)}</div>`:''}
+    <div class="row"><a class="btn primary" href="/reader?paper=${encodeURIComponent(p.id)}" title="Read it here, with highlights, notes, equations and references">Read</a><button class="btn" id="dQ" title="Add it to your reading queue">Queue</button><a class="btn" href="/citations?paper=${encodeURIComponent(p.id)}" title="The sentences in which other papers cite it">How it’s cited</a>${p.url?`<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Open paper ↗</a>`:''}
+      ${feynman?`<a class="btn" href="${ask}">Ask Feynman</a><button class="btn" id="dSum">Feynman summary</button>`:''}
+      <button class="btn" id="dRm" title="Remove from the library (the paper stays on the desk)">Remove</button></div>
+    <div id="dSupp"></div>
+    <label for="tags">Tags</label><input class="inp" id="tags" value="${esc(p.tags||'')}" placeholder="comma separated, e.g. stress, MIPS, to-cite">
+    <label for="notes">Notes <span class="saved" id="savedNote"></span></label>
+    <textarea id="notes" placeholder="Your notes. Link other papers with [[part of their title]], like in Obsidian.">${esc(p.notes||'')}</textarea>
+    ${p.notes?`<div class="md" id="notesView" style="margin-top:10px">${renderNotes(p.notes)}</div>`:''}
+    ${conns.length?`<label>Connections</label>${conns.map(c=>`<div class="conn" data-go="${esc(c.n.id)}"><span class="ty">${esc(c.ty)}</span><span>${esc(c.n.title)}${c.label?` <span class="meta">(${esc(c.label)})</span>`:''}</span></div>`).join('')}`:''}
+    <label>Equations <span class="meta" style="text-transform:none;letter-spacing:0;font-weight:400">from its LaTeX source, linked to your other papers</span></label><div class="eqs" id="eqBox"><p class="meta">Looking…</p></div>
+    <label>Cited by</label><div class="cite-inline" id="citedBy">${citeHTML(null)}</div>
+    ${p.abstract?`<label>Abstract</label><div class="abs">${esc(p.abstract)}</div>`:''}`;
+  citeLoad(p.id).then(c=>{const box=$('#citedBy');if(!box||sel!==p.id)return;
+    const prev=CITE.el;CITE.el=box;CITE.id=p.id;citeDraw(c);CITE.el=prev;
+    box.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{CITE.sort=b.dataset.cs;openDetail(p.id,true);});});
+  d.querySelectorAll('.md').forEach(renderMath);
+  eqLoad(p.id);
+  fetch('/api/library/supp?paper='+encodeURIComponent(p.id)).then(r=>r.json()).then(r=>{const el=$('#dSupp');if(!el||sel!==p.id||!r.files||!r.files.length)return;
+    el.innerHTML=`<div class="m" style="margin-top:8px"><b>Supplementary files</b> · ${r.files.map(f=>`<a href="/api/library/supp-file?paper=${encodeURIComponent(p.id)}&sha=${encodeURIComponent(f.sha)}" target="_blank" rel="noopener" title="${esc(f.path)}">${esc(f.path.split('/').pop())}</a>${f.label==='other version'?' <span class="meta">(another version)</span>':''}`).join(' · ')}</div>`;}).catch(()=>{});
+  $('#dQ').onclick=async()=>{try{await post('/api/inbox',{kind:'queue',id:p.id,action:'add'});$('#dQ').textContent='✓ Queued';toast('In your reading queue (Inbox).');}catch(e){toast(e.message);}};
+  $('#dClose').onclick=()=>{d.hidden=true;sel=null;drawList();if(G)draw();};
+  $('#dRm').onclick=async()=>{await post('/api/paper/'+encodeURIComponent(p.id),{in_library:-1});d.hidden=true;sel=null;toast('Removed from the library.');load();};
+  if($('#dSum'))$('#dSum').onclick=async()=>{try{await post('/api/feynman',{kind:'summarize',target:p.url,label:'Summary: '+p.title,ref:'paper:'+p.id});toast('Feynman is summarizing it. Find it under Feynman reports on the desk.')}catch(e){toast(e.message)}};
+  const save=async(field,value)=>{if((p[field]||'')===value)return;p[field]=value;
+    await post('/api/paper/'+encodeURIComponent(p.id),{[field]:value});$('#savedNote').textContent='Saved';setTimeout(()=>{const s=$('#savedNote');if(s)s.textContent=''},1500);
+    drawFilters();drawList();if(view==='graph'||G)loadGraph(true);};
+  $('#notes').onblur=()=>save('notes',$('#notes').value).then(()=>openDetail(p.id,true));
+  $('#tags').onblur=()=>save('tags',tagsOf({tags:$('#tags').value}).join(', '));
+  $('#tags').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+  d.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{openDetail(e.dataset.go);if(G)focusNode(e.dataset.go);});
+  d.querySelectorAll('[data-wl]').forEach(e=>e.onclick=()=>{const q=findByLink(e.dataset.wl);if(q){openDetail(q.id);if(G)focusNode(q.id);}else toast('No library paper matches [['+e.dataset.wl+']].');});
+  if(G)draw();
+}
+
+/* ------------------------------------------------ equations across papers (no AI: eqlinks.py) */
+const EQV={only:true,open:new Set()};
+const KINDL={same:'Same form',close:'Close form',part:'Shares terms'};
+function texInto(el,src){if(!window.katex){el.textContent=src;return;}
+  try{katex.render(src,el,{displayMode:true,throwOnError:false,strict:'ignore',output:'htmlAndMathml'});}catch(e){el.textContent=src;}}
+const sym=t=>{try{return window.katex?katex.renderToString(t,{throwOnError:true}):`<code>${esc(t)}</code>`;}catch(e){return `<code>${esc(t)}</code>`;}};
+const shortAuth=a=>(a||'').split(/,| and /)[0].trim()+(/,| and /.test(a||'')?' et al.':'');
+async function eqLoad(id,how){const box=$('#eqBox');if(!box)return;
+  let r;try{r=how?await post('/api/eqlinks/'+how,how==='read'?{id}:{}):await (await fetch('/api/eqlinks/paper?id='+encodeURIComponent(id))).json();}
+  catch(e){box.innerHTML=`<p class="meta">${esc(e.message)}</p>`;return;}
+  if(sel!==id)return;
+  if(how==='read-all'){toast('Reading the equations of your library papers on arXiv, one every few seconds.');eqPoll(id);return eqLoad(id);}
+  if(r.status==='unread'&&!how){box.innerHTML='<p class="meta">Reading the equations from arXiv…</p>';return eqLoad(id,'read');}
+  eqDraw(id,r);}
+function eqPoll(id){clearTimeout(EQV.t);EQV.t=setTimeout(async()=>{const st=await (await fetch('/api/eqlinks/status')).json();
+  if(sel===id&&$('#eqBox'))eqLoad(id);if(st.job&&st.job.running)eqPoll(id);},6000);}
+function eqDraw(id,r){const box=$('#eqBox'),S=r.summary||{},job=S.job||{};
+  const others=Math.max(0,(S.arxiv||0)-1),readOthers=Math.max(0,(S.read||0)-(r.status==='ok'?1:0));
+  const coverage=job.running?`<span class="meta">Reading your library: ${job.done} of ${job.total}…</span>`
+    :readOthers<others?`<span class="meta">Matched against ${readOthers} of your ${others} other papers on arXiv.</span> <button class="eqb" id="eqAll">Read the other ${others-readOthers}</button>`
+    :others?`<span class="meta">Matched against all ${others} of your other papers on arXiv.</span>`:'';
+  const msg={'not-arxiv':'Equations are read from a paper’s LaTeX source, which arXiv makes open. This paper is not on arXiv, so its equations cannot be read.',
+    'no-source':'arXiv has only a PDF of this paper, no LaTeX source, so its equations cannot be read.',
+    error:'Could not read it from arXiv just now'+(r.error?' ('+esc(r.error)+')':'')+'. <button class="eqb" id="eqRetry">Try again</button>'}[r.status];
+  if(msg){box.innerHTML=`<p class="meta">${msg}</p>${r.status!=='not-arxiv'?'':`<div class="eqtop">${coverage}</div>`}`;eqWire(id);return;}
+  const E=r.equations||[],linked=E.filter(e=>e.related.length);
+  if(!E.length){box.innerHTML=`<p class="meta">No display equations found in its source.</p><div class="eqtop">${coverage}</div>`;eqWire(id);return;}
+  const show=EQV.only&&linked.length?linked:E;
+  box.innerHTML=`<div class="eqtop"><span class="meta">${E.length} equation${E.length>1?'s':''}, ${linked.length} found in other papers.</span>
+      ${linked.length&&linked.length<E.length?`<button class="eqb" id="eqOnly">${EQV.only?'Show all '+E.length:'Only the '+linked.length+' linked'}</button>`:''}</div>
+    <div class="eqtop">${coverage}</div>
+    ${show.map(e=>{const rel=e.related,strong=rel.filter(x=>x.kind!=='part'),earliest=rel.find(x=>x.paper.id===e.earliest);
+      const n=k=>rel.filter(x=>x.kind===k).length;
+      return `<div class="eq" data-eq="${esc(e.id)}"><div class="eqh">(${e.n})${e.label?' '+esc(e.label):''}</div><div class="math" data-tex="${esc(e.latex)}"></div>
+        ${e.context?`<div class="ctx">${esc(e.context)}</div>`:''}
+        <div class="links">${rel.length?`${['same','close','part'].filter(n).map(k=>`<span class="bdg ${k}">${KINDL[k]} in ${n(k)}</span>`).join('')}
+          ${earliest?`<span class="meta">Earliest in your library: ${esc(shortAuth(earliest.paper.authors))}, ${esc(earliest.paper.year||'')}</span>`:strong.length&&strong.every(x=>x.when==='later')?'<span class="meta">The earliest in your library with this form</span>':''}
+          <button class="eqb" data-open="${esc(e.id)}">${EQV.open.has(e.id)?'Hide':'Show'} ${rel.length}</button>`:'<span class="meta">Not found in your other papers.</span>'}
+          <button class="eqb" data-save="${esc(e.id)}" title="Save it to Equations">Save</button></div>
+        ${EQV.open.has(e.id)?rel.map(x=>`<div class="rel">
+          <div><span class="bdg ${x.kind}">${KINDL[x.kind]} · ${Math.round(x.sim*100)}%</span> <span class="meta">${x.when==='earlier'?'Earlier':x.when==='later'?'Later':'Same time'}${x.cites==='this-cites'?' · this paper cites it':x.cites==='cites-this'?' · it cites this paper':''}</span></div>
+          <div class="rt" data-go="${esc(x.paper.id)}">${esc(x.paper.title)}</div><div class="rm">${esc(shortAuth(x.paper.authors))}${x.paper.year?', '+esc(x.paper.year):''} · eq. (${x.n})${x.label?' '+esc(x.label):''}</div>
+          <div class="math" data-tex="${esc(x.latex)}"></div>${x.context?`<div class="ctx">${esc(x.context)}</div>`:''}
+          ${x.adds.length||x.drops.length?`<div class="diff">${x.adds.length?`It also has ${x.adds.map(sym).join(' ')}. `:''}${x.drops.length?`It lacks ${x.drops.map(sym).join(' ')}.`:''}</div>`:''}
+        </div>`).join(''):''}</div>`;}).join('')}
+    <p class="meta" style="margin-top:6px">Found by comparing the LaTeX, without AI. “Earliest in your library” is not necessarily the first paper ever; a close form is a lead to read, not proof that one paper built on the other.</p>`;
+  box.querySelectorAll('[data-tex]').forEach(el=>texInto(el,el.dataset.tex));
+  box.querySelectorAll('.ctx,.rt').forEach(renderMath);
+  eqWire(id,r);}
+function eqWire(id,r){const box=$('#eqBox');
+  const on=(q,f)=>{const el=box.querySelector(q);if(el)el.onclick=f;};
+  on('#eqAll',()=>eqLoad(id,'read-all'));on('#eqRetry',()=>eqLoad(id,'read'));
+  on('#eqOnly',()=>{EQV.only=!EQV.only;eqDraw(id,r);});
+  box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const k=b.dataset.open;EQV.open.has(k)?EQV.open.delete(k):EQV.open.add(k);eqDraw(id,r);});
+  box.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{if(L.some(x=>x.id===e.dataset.go)){openDetail(e.dataset.go);if(G)focusNode(e.dataset.go);}});
+  box.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const e=(r.equations||[]).find(x=>x.id===b.dataset.save),p=L.find(x=>x.id===id)||{};
+    try{await post('/api/equations/save',{latex:e.latex,display:1,title:e.label||'',context:e.context||'',source:(p.title||'')+(p.year?' ('+p.year+')':'')+', eq. ('+e.n+')',source_url:p.url||''});toast('Saved to Equations.');}
+    catch(err){toast(err.message);}});}
+if(new URLSearchParams(location.search).get('eq'))EQV.only=false;
+
+/* ------------------------------------------------ views */
+document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>{view=b.dataset.v;
+  document.querySelectorAll('#view button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#filters').hidden=view!=='list';$('#list').hidden=view!=='list';$('#graphWrap').hidden=view!=='graph';$('#pdfWrap').hidden=view!=='pdfs';
+  const bar=$('#lBar');if(view==='graph'){bar.classList.add('floating');$('#graphWrap').prepend(bar);}else if(bar.parentElement!==$('#list')){bar.classList.remove('floating');$('#lHead').after(bar);}  // the search follows to the graph
+  if(view!=='list'){$('#detail').hidden=true;sel=null;}
+  try{localStorage.setItem('lib.view',view)}catch(e){}
+  if(view==='graph')loadGraph();if(view==='pdfs')loadPdfs();});
+
+/* ------------------------------------------------ PDFs on this computer: open any of them in the reader */
+const fmtSize=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const fmtWhen=t=>{const d=new Date(t*1000),now=new Date();return d.toDateString()===now.toDateString()?'today '+d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})
+  :d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:d.getFullYear()===now.getFullYear()?undefined:'numeric'});};
+async function openPdf(body,label){toast('Opening '+(label||'the PDF')+'…');
+  try{const r=await post('/api/reader/open',body);location.href='/reader?paper='+encodeURIComponent(r.id);}catch(e){toast(e.message);}}
+function pickPdf(){const i=document.createElement('input');i.type='file';i.accept='application/pdf';
+  i.onchange=()=>{const f=i.files[0];if(f)readPdf(f);};i.click();}
+function readPdf(f){if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')return toast('That is not a PDF.');
+  const fr=new FileReader();fr.onload=()=>openPdf({data:fr.result,name:f.name},f.name);fr.readAsDataURL(f);}
+/* ---------- importing a folder of PDFs (pdfimport.py) */
+let IMPT=null;
+const IMP_ST={paper:'Papers',si:'Supplementary, attached',duplicate:'Duplicates and versions',unknown:'Named from the PDF',skipped:'Skipped'};
+async function drawImport(quiet){const box=$('#impBox');if(!box)return;let d;
+  try{d=await (await fetch('/api/library/import')).json();}catch(e){return;}
+  const w=d.watch||{},wl=w.folders&&w.folders.length&&w.on!==false?`<p class="meta wat" style="margin:4px 0 8px">Watching for new PDFs: ${w.folders.map(f=>`<span class="fchip">${esc(f.replace(/^\/Users\/[^/]+/,'~'))}<button data-unw="${esc(f)}" title="Stop watching this folder" aria-label="Stop watching ${esc(f)}">✕</button></span>`).join(' ')} · checked every ${Math.round((w.every||900)/60)} minutes${w.last?`, last at ${esc(new Date(w.last).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}${w.added?` (${w.added} added)`:''}`:''} <button class="eqb" id="chkW">Check now</button></p>`:'';
+  const bindW=()=>{box.querySelectorAll('[data-unw]').forEach(b=>b.onclick=async()=>{if(!confirm(`Stop watching ${b.dataset.unw}?\n\nNew PDFs put there will no longer be added on their own. Importing the folder again watches it again.`))return;
+      try{await post('/api/library/import/watch',{folder:b.dataset.unw,on:false});drawImport(quiet);}catch(e){toast(e.message);}});
+    const c=$('#chkW');if(c)c.onclick=async()=>{try{await post('/api/library/import/check',{});toast('Looking for new PDFs…');setTimeout(()=>drawImport(),2500);}catch(e){toast(e.message);}};};
+  if(!d.import){box.innerHTML=wl;bindW();return;}const st=d.state,im=d.import,run=st.running&&st.id===im.id,c=d.counts||{};
+  if(quiet&&!run&&im.status==='done'&&!d.review.length&&Date.now()-Date.parse(im.finished||0)>864e5){box.innerHTML=wl;bindW();return;}
+  box.innerHTML=wl+`<div class="card" style="margin:8px 0 12px"><div class="row" style="justify-content:space-between;gap:8px"><b>${im.auto?'New PDFs in':'Import of'} ${esc(im.root)}</b>
+      <span class="meta">${run?`<span class="spin"></span> ${st.done} of ${st.total} PDFs · ${esc((st.current||'').split('/').pop())}`:im.status==='failed'?'Stopped: '+esc(im.error):`Done · ${im.total} PDFs`}</span></div>
+    <p class="meta" style="margin:6px 0">${Object.entries(IMP_ST).filter(([k])=>c[k]).map(([k,n])=>`${n}: <b>${c[k]}</b>`).join(' · ')||'Starting…'}${c.si?` (${d.si_attached} of ${c.si} supplementary files attached to their paper)`:''}</p>
+    ${d.review.length?`<details ${run?'':'open'}><summary><b>Needs your check · ${d.review.length}</b> <span class="meta">files the desk could not identify with confidence</span></summary>
+      ${d.review.map(f=>`<div class="pf" data-ipath="${esc(f.path)}"><div class="pfi">${f.status==='si'?'SI':'PDF'}</div><div class="bd"><div class="t">${esc(f.title||f.path.split('/').pop())}</div>
+        <div class="m">${esc(f.path.replace(im.root+'/',''))} · ${esc(f.reason||f.how)}</div>
+        <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${f.status!=='skipped'?`<input class="inp" data-doi placeholder="Its DOI or arXiv id" style="width:200px"><button class="btn sm" data-fx="doi">Use</button>
+          <input class="inp" data-sio list="impPapers" placeholder="Supplementary of… (type a title)" style="width:240px"><button class="btn sm" data-fx="si_of">Attach</button>
+          <button class="btn sm" data-fx="paper">Keep as is</button>`:''}<button class="btn sm" data-fx="ignore">Ignore</button></div></div></div>`).join('')}
+      <datalist id="impPapers">${(L||[]).slice(0,800).map(p=>`<option value="${esc(p.title)}" data-id="${esc(p.id)}">`).join('')}</datalist></details>`:''}
+    <p class="meta" style="margin:6px 0 0">How each was identified is kept: a DOI or arXiv id in the PDF with its title checked; a Crossref title search with title and author checked; or, for the rest, your AI reading the first page (text from your own PDFs goes only to the models your Agent settings allow for private data), then the same Crossref checks. Nothing is accepted on the AI's word alone.</p></div>`;
+  box.querySelectorAll('[data-fx]').forEach(b=>b.onclick=async()=>{const row=b.closest('[data-ipath]'),act=b.dataset.fx;let value='';
+    if(act==='doi'){value=row.querySelector('[data-doi]').value.trim();if(!value){toast('Paste its DOI or arXiv id.');return;}}
+    if(act==='si_of'){const t=row.querySelector('[data-sio]').value.trim();const p=(L||[]).find(x=>x.title===t);if(!p){toast('Choose a paper from the list.');return;}value=p.id;}
+    b.disabled=true;try{await post('/api/library/import/fix',{import:im.id,path:row.dataset.ipath,action:act,value});toast('Done.');drawImport();if(typeof load==='function')load();}catch(e){toast(e.message);b.disabled=false;}});
+  bindW();clearTimeout(IMPT);if(run)IMPT=setTimeout(()=>drawImport(),3000);else if(!quiet&&typeof load==='function')load();}
+async function loadPdfs(){const w=$('#pdfWrap');w.innerHTML='<p class="meta" style="padding:20px">Looking in your folders…</p>';
+  let r;try{r=await (await fetch('/api/reader/local')).json();}catch(e){w.innerHTML=`<p class="meta" style="padding:20px">${esc(e.message)}</p>`;return;}
+  const F=r.files||[];
+  w.innerHTML=`<div class="tab-head"><div class="th-t"><h2>PDFs on this computer</h2><p class="sub">The newest PDFs in ${r.folders.map(f=>`<span class="fchip">${esc(f)}<button data-rmf="${esc(f)}" title="Stop listing this folder" aria-label="Stop listing ${esc(f)}">✕</button></span>`).join(' ')} <button class="eqb" id="addF">Add a folder…</button></p></div>
+      <button class="btn" id="impF" title="Every PDF in a folder and all the folders inside it: papers identified, supplementary files attached to their paper, duplicates merged">Import a folder…</button><button class="btn primary" id="pickP">Open a PDF…</button></div>
+    <div id="impBox"></div>
+    <div class="drop" id="dropP">Drop a PDF here, or anywhere on this page, to read it.</div>
+    ${F.length?F.map(x=>`<div class="pf" data-path="${esc(x.path)}"><div class="pfi">PDF</div><div class="bd"><div class="t">${esc(x.paper&&x.title?x.title:x.name)}</div>
+        <div class="m">${x.sub?'<span class="inl">'+esc(x.sub)+'</span> · ':''}${x.paper&&x.title?esc(x.name)+' · ':''}${fmtSize(x.size)} · ${esc(fmtWhen(x.mtime))}${x.paper?' · <span class="inl">in your library</span>':''}</div></div>
+        <button class="btn ${x.paper?'':'primary'}" data-read="${esc(x.path)}">Read</button></div>`).join('')
+      :`<p class="meta" style="padding:8px 4px">No PDFs in ${r.folders.map(esc).join(', ')}.</p>`}
+    <p class="meta" style="margin-top:12px">Reading one adds it to your library with its PDF: Research Desk finds which paper it is from the arXiv id or DOI on its first pages (and checks the title matches); otherwise it keeps the PDF under its own title. Your highlights and notes stay with it.${/Mac/.test(navigator.platform)?' In Finder, <b>Open With → Research Desk</b> on any PDF does the same.':''}</p>`;
+  w.querySelectorAll('[data-read]').forEach(b=>b.onclick=()=>openPdf({path:b.dataset.read},b.closest('.pf').querySelector('.t').textContent));
+  w.querySelectorAll('.pf').forEach(el=>el.ondblclick=()=>openPdf({path:el.dataset.path}));
+  $('#pickP').onclick=pickPdf;
+  $('#impF').onclick=async()=>{const f=await chooseFolder('','Choose the folder of papers to import');if(!f)return;
+    if(!confirm(`Import every PDF in\n${f}\nand all the folders inside it into your library?\n\nPapers are identified from their DOI or arXiv id (title checked), else Crossref by title and author; supplementary files are attached to their paper; duplicates are merged. PDFs stay where they are. Files that cannot be identified are listed for you to check.`))return;
+    try{await post('/api/library/import',{folder:f,tags:''});toast('Importing. This takes a few seconds per PDF; you can keep working.');drawImport();}catch(e){toast(e.message);}};
+  drawImport(true);
+  const save=async fs=>{try{await post('/api/reader/folders',{folders:fs});loadPdfs();}catch(e){toast(e.message);}};
+  $('#addF').onclick=async()=>{const f=await chooseFolder('','Choose a folder with PDFs');if(!f)return;await save([...r.folders.filter(x=>x!==f),f]);
+    if(confirm(`Listed: the PDFs in ${f} and the folders inside it.\n\nAlso import them into your library (and so the knowledge graph)? Papers are identified with checks, supplementary files attached to their paper, duplicates merged; unclear files are listed for you.`)){
+      try{await post('/api/library/import',{folder:f});toast('Importing. This takes a few seconds per PDF; you can keep working.');drawImport();}catch(e){toast(e.message);}}};
+  w.querySelectorAll('[data-rmf]').forEach(b=>b.onclick=()=>save(r.folders.filter(x=>x!==b.dataset.rmf)));}
+// a PDF dropped anywhere on the Library opens in the reader
+addEventListener('dragover',e=>{if([...(e.dataTransfer.items||[])].some(i=>i.kind==='file')){e.preventDefault();document.body.classList.add('dropping');}});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dropping');});
+addEventListener('drop',e=>{const f=[...(e.dataTransfer.files||[])].find(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');
+  document.body.classList.remove('dropping');if(!f)return;e.preventDefault();readPdf(f);});
+
+/* ------------------------------------------------ graph (d3-force on canvas) */
+const cv=$('#graph'),ctx=cv.getContext('2d');
+let sim=null,tr=d3.zoomIdentity,hover=null,W=0,H=0,dragging=null;
+const on=t=>document.querySelector(`[data-e="${t}"]`).checked;
+const radius=n=>n.hub?3.5:4+Math.sqrt(n.deg||0)*1.8;
+function resize(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+new ResizeObserver(resize).observe(cv);
+async function loadGraph(keepView){
+  const d=await (await fetch('/api/library/graph')).json();
+  const old=G?Object.fromEntries(G.nodes.map(n=>[n.id,n])):{};
+  const types=['cite','author','note','tag','peer'].filter(on);
+  const edges=d.edges.filter(e=>types.includes(e.type));
+  const hubOk=n=>!n.hub||(n.hub==='tag'&&on('tag'))||(n.hub==='peer'&&on('peer'));
+  const nodes=d.nodes.filter(hubOk).map(n=>Object.assign(n,old[n.id]?{x:old[n.id].x,y:old[n.id].y,vx:0,vy:0}:{}));
+  const ids=new Set(nodes.map(n=>n.id));
+  const links=edges.filter(e=>ids.has(e.s)&&ids.has(e.t)).map(e=>({...e,source:e.s,target:e.t}));
+  nodes.forEach(n=>n.deg=0);const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
+  links.forEach(l=>{byId[l.s].deg++;byId[l.t].deg++;});
+  G={nodes,edges:links,byId,raw:d};
+  const lk=d.linker;
+  $('#linkStatus').textContent=lk.running?`Looking up citations… ${lk.done}/${lk.total}`:
+    lk.pending?`${lk.pending} paper${lk.pending===1?'':'s'} not yet checked for citations.`:'Citations checked for every paper.'+(lk.error?' Some lookups failed.':'');
+  $('#linkBtn').hidden=!lk.pending&&!lk.running;$('#linkBtn').disabled=lk.running;
+  if(lk.running)setTimeout(()=>loadGraph(true),4000);
+  const lists=[...new Set(nodes.filter(n=>!n.hub).map(n=>n.list))];
+  $('#legend').innerHTML=lists.map(l=>`<span><i style="background:${COLORS[l]||'#8e95a3'}"></i>${esc(LISTS[l]||'Other')}</span>`).join('')+
+    (on('tag')?'<span><i style="background:transparent;border:1px solid #6b7180"></i>Tag</span>':'')+(on('peer')?'<span><i style="background:transparent;border:1px solid var(--accent)"></i>Peer</span>':'');
+  if(sim)sim.stop();
+  sim=d3.forceSimulation(nodes)
+    .force('link',d3.forceLink(links).id(n=>n.id).distance(l=>l.type==='cite'?55:l.type==='author'?80:l.type==='note'?60:70)
+      .strength(l=>l.type==='cite'?.7:l.type==='note'?.6:l.type==='author'?.12+.08*(l.w||1):.18))
+    .force('charge',d3.forceManyBody().strength(n=>n.hub?-60:-170))
+    .force('x',d3.forceX().strength(.05)).force('y',d3.forceY().strength(.05))
+    .force('collide',d3.forceCollide(n=>radius(n)+4))
+    .alpha(keepView&&Object.keys(old).length?.3:1).on('tick',draw);
+  if(!keepView)setTimeout(fit,900);
+  if(sel)openDetail(sel,true);
+}
+document.querySelectorAll('[data-e]').forEach(c=>c.onchange=()=>loadGraph(true));
+$('#linkBtn').onclick=async()=>{await post('/api/library/link');toast('Looking up citations on OpenAlex. This takes about a second per paper.');setTimeout(()=>loadGraph(true),1500);};
+function neighbors(id){const s=new Set([id]);if(!G)return s;G.edges.forEach(l=>{if(l.source.id===id)s.add(l.target.id);if(l.target.id===id)s.add(l.source.id);});return s;}
+function searchHits(){const q=$('#q').value.trim().toLowerCase();if(!q||!G)return null;
+  return new Set(G.nodes.filter(n=>[n.title,n.authors,n.notes,n.tags].some(x=>(x||'').toLowerCase().includes(q))).map(n=>n.id));}
+function highlightSearch(){draw()}
+// graph colours for the current theme (the canvas cannot read CSS variables by itself)
+let EDGE,GC;
+function graphColours(){  // a canvas cannot read CSS variables: take the theme's colours and the accent from the page
+  const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim()||'#888888';
+  const a=(hex,al)=>{const h=hex.replace('#','');if(!/^[0-9a-f]{6}$/i.test(h))return hex;return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${al})`;};
+  const acc=v('--accent'),ink=v('--ink'),muted=v('--muted');
+  EDGE={cite:a(acc,.55),author:a(ink,.14),note:'rgba(201,160,106,.7)',tag:a(ink,.08),peer:a(acc,.3)};
+  GC={lit:a(acc,.85),hub:v('--surface'),core:a(ink,.5),sel:ink,focus:ink,near:a(ink,.88),label:a(muted,.9),accent:acc,muted};}
+graphColours();
+addEventListener('rd-theme',()=>{graphColours();if(typeof draw==='function')draw();});
+addEventListener('rd-appearance',()=>{graphColours();if(typeof draw==='function')draw();});
+function draw(){
+  if(!G||!W)return;
+  ctx.save();ctx.clearRect(0,0,W,H);ctx.translate(W/2+tr.x,H/2+tr.y);ctx.scale(tr.k,tr.k);
+  const focus=hover||sel, nb=focus?neighbors(focus):null, hits=searchHits();
+  for(const l of G.edges){
+    const lit=nb&&(l.source.id===focus||l.target.id===focus);
+    ctx.strokeStyle=lit?GC.lit:EDGE[l.type];ctx.globalAlpha=nb&&!lit?.25:1;
+    ctx.lineWidth=(l.type==='cite'||lit?1.2:.8)/Math.sqrt(tr.k);
+    if(l.type==='note')ctx.setLineDash([3/tr.k,3/tr.k]);else ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(l.source.x,l.source.y);ctx.lineTo(l.target.x,l.target.y);ctx.stroke();
+    if(l.type==='cite'&&(lit||tr.k>1.3)){ // arrowhead toward the cited paper
+      const dx=l.target.x-l.source.x,dy=l.target.y-l.source.y,len=Math.hypot(dx,dy)||1,r=radius(l.target)+2,ux=dx/len,uy=dy/len;
+      const x=l.target.x-ux*r,y=l.target.y-uy*r,a=5/Math.sqrt(tr.k);
+      ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-ux*a-uy*a*.6,y-uy*a+ux*a*.6);ctx.lineTo(x-ux*a+uy*a*.6,y-uy*a-ux*a*.6);ctx.fill();}
+  }
+  ctx.setLineDash([]);
+  for(const n of G.nodes){
+    const dim=(nb&&!nb.has(n.id))||(hits&&!hits.has(n.id));
+    ctx.globalAlpha=dim?.18:1;const r=radius(n);
+    ctx.beginPath();ctx.arc(n.x,n.y,r,0,7);
+    if(n.hub){ctx.fillStyle=GC.hub;ctx.fill();ctx.strokeStyle=n.hub==='peer'?GC.accent:GC.muted;ctx.lineWidth=1.2/Math.sqrt(tr.k);ctx.stroke();}
+    else{const c=COLORS[n.list]||'#8e95a3';
+      if(n.id===sel||n.id===hover||(hits&&hits.has(n.id))){ctx.shadowColor=c;ctx.shadowBlur=14;}
+      ctx.fillStyle=c;ctx.fill();ctx.shadowBlur=0;
+      if(n.kind==='core'){ctx.strokeStyle=GC.core;ctx.lineWidth=1/Math.sqrt(tr.k);ctx.stroke();}
+      if(n.id===sel){ctx.strokeStyle=GC.sel;ctx.lineWidth=1.6/tr.k;ctx.beginPath();ctx.arc(n.x,n.y,r+3/tr.k,0,7);ctx.stroke();}}
+  }
+  // labels: when zoomed in, or for the focused node and its neighbours
+  ctx.globalAlpha=1;ctx.textAlign='center';ctx.textBaseline='top';
+  const fs=11/tr.k;ctx.font=`${fs}px -apple-system,BlinkMacSystemFont,sans-serif`;
+  for(const n of G.nodes){
+    const show=(nb&&nb.has(n.id))||(hits&&hits.has(n.id))||tr.k>1.7||(n.hub&&tr.k>1.1);
+    if(!show)continue;
+    const t=n.hub?n.title:(n.title.length>46?n.title.slice(0,44)+'…':n.title);
+    ctx.fillStyle=n.id===focus?GC.focus:(nb&&nb.has(n.id))?GC.near:GC.label;
+    ctx.fillText(t,n.x,n.y+radius(n)+3/tr.k);
+  }
+  ctx.restore();
+}
+function toGraph(ev){const r=cv.getBoundingClientRect();return [(ev.clientX-r.left-W/2-tr.x)/tr.k,(ev.clientY-r.top-H/2-tr.y)/tr.k];}
+function nodeAt(ev){if(!G)return null;const [x,y]=toGraph(ev);let best=null,bd=1e9;
+  for(const n of G.nodes){const d=Math.hypot(n.x-x,n.y-y);if(d<radius(n)+Math.max(4,10/tr.k)&&d<bd){bd=d;best=n;}}return best;}
+const zoom=d3.zoom().scaleExtent([.2,6]).filter(ev=>!(ev.type==='mousedown'&&nodeAt(ev))).on('zoom',ev=>{tr=ev.transform;draw();});
+d3.select(cv).call(d3.drag().container(cv).subject(ev=>nodeAt(ev.sourceEvent))
+  .on('start',ev=>{dragging=ev.subject;cv.classList.add('drag');if(!ev.active)sim.alphaTarget(.25).restart();ev.subject.fx=ev.subject.x;ev.subject.fy=ev.subject.y;})
+  .on('drag',ev=>{const [x,y]=toGraph(ev.sourceEvent);ev.subject.fx=x;ev.subject.fy=y;})
+  .on('end',ev=>{cv.classList.remove('drag');if(!ev.active)sim.alphaTarget(0);setTimeout(()=>dragging=null,0);}))  // a moved paper stays where you put it
+  .call(zoom).on('dblclick.zoom',null);
+cv.addEventListener('mousemove',ev=>{const n=nodeAt(ev);const id=n?n.id:null;if(id!==hover){hover=id;draw();}
+  const tip=$('#tip');if(n&&!n.hub){tip.style.display='block';tip.innerHTML=`<b>${esc(n.title)}</b><br><span class="meta">${esc(n.authors||'')}${n.year?', '+esc(n.year):''}</span>`;
+    const r=cv.getBoundingClientRect();tip.style.left=Math.min(ev.clientX-r.left+14,W-330)+'px';tip.style.top=(ev.clientY-r.top+14)+'px';}else tip.style.display='none';
+  cv.style.cursor=n?'pointer':'grab';});
+cv.addEventListener('mouseleave',()=>{hover=null;$('#tip').style.display='none';draw();});
+cv.addEventListener('click',ev=>{if(dragging)return;const n=nodeAt(ev);if(!n)return;
+  if(n.hub){$('#q').value=n.hub==='tag'?n.title.slice(1):n.title;draw();return;}openDetail(n.id);});
+function fit(){if(!G||!G.nodes.length)return;const xs=G.nodes.map(n=>n.x),ys=G.nodes.map(n=>n.y);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min(2.2,.85*Math.min(W/(x1-x0+80),H/(y1-y0+80)));
+  d3.select(cv).transition().duration(500).call(zoom.transform,d3.zoomIdentity.translate(-k*(x0+x1)/2,-k*(y0+y1)/2).scale(k));}
+function focusNode(id){const n=G&&G.byId[id];if(!n||view!=='graph')return;const k=Math.max(tr.k,1.6);
+  d3.select(cv).transition().duration(450).call(zoom.transform,d3.zoomIdentity.translate(-k*n.x,-k*n.y).scale(k));}
+$('#fitBtn').onclick=fit;
+
+/* ------------------------------------------------ start */
+(async()=>{
+  await load();
+  let v='list';try{v=localStorage.getItem('lib.view')||'list'}catch(e){}
+  const qs=new URLSearchParams(location.search);if(qs.get('view'))v=qs.get('view');else if(qs.get('paper'))v='list';  // a link to a paper shows it in the list
+  if(v==='graph'||v==='pdfs')document.querySelector(`#view [data-v="${v}"]`).click();
+  if(qs.get('q')){$('#q').value=qs.get('q');drawList();}
+  if(qs.get('paper'))reveal(qs.get('paper'));
+  if(qs.get('add')){const f=document.getElementById('addRef');if(f)f.focus();}
+})();
+</script>
+</body>
+</html>

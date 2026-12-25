@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search papers · Research Desk</title>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+/* Search papers: the literature, searched the way Google Scholar does (scholar.py: OpenAlex, else Crossref). */
+body{display:flex;flex-direction:column;gap:12px;padding:12px;font-size:14px;line-height:1.5;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 16px;border-radius:var(--r-lg);flex:none;min-width:0}
+header h1{font:600 20px/1 var(--serif);margin:0;white-space:nowrap}
+#form{flex:1;display:flex;gap:6px;max-width:760px;min-width:0}
+#q{flex:1;min-width:0;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-lg);padding:9px 14px;font:inherit;font-size:15px;color:var(--ink);outline:none}
+#q:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+main{flex:1;display:flex;gap:12px;min-height:0}
+#side{width:200px;flex:none;border-radius:var(--r-lg);padding:14px 14px;overflow:auto;font-size:13.5px}
+#side h3{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:14px 0 6px}
+#side h3:first-child{margin-top:0}
+#side a{display:block;padding:3px 6px;margin:0 -6px;border-radius:var(--r-sm);color:var(--muted);text-decoration:none;cursor:pointer}
+#side a:hover{background:var(--chip-2);color:var(--ink)}#side a.on{color:var(--accent-ink);font-weight:600}
+#side .rng{display:flex;gap:4px;align-items:center;margin-top:6px}#side .rng input{width:58px}
+.inp{border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r);padding:5px 8px;outline:none;font:inherit;font-size:13px;color:inherit;min-width:0}
+#res{flex:1;border-radius:var(--r-lg);padding:14px 22px;overflow:auto;min-width:0}
+.meta{color:var(--faint);font-size:12.5px}
+.banner{padding:8px 12px;border-radius:var(--r);background:var(--chip-2);margin-bottom:12px;font-size:13.5px}
+.r{display:flex;gap:16px;padding:12px 0;border-top:1px solid var(--line)}.r:first-of-type{border-top:0}
+.r .b{flex:1;min-width:0}
+.r .t{font:500 16.5px/1.35 var(--sans);color:var(--accent-ink);text-decoration:none}.r .t:hover{text-decoration:underline}
+.r .a{color:color-mix(in srgb,var(--ink) 55%,#2e8b57);font-size:13px;margin:2px 0}
+.r .s{color:var(--muted);font-size:13.5px}.r .s b,.r .t b{color:var(--ink);font-weight:650}
+.r .x{display:flex;gap:14px;flex-wrap:wrap;margin-top:5px;font-size:12.8px}
+.r .x a,.r .x button{all:unset;color:var(--accent-ink);cursor:pointer}.r .x a:hover,.r .x button:hover{text-decoration:underline}
+.r .x .lib{color:var(--muted);cursor:default}.r .x .lib:hover{text-decoration:none}
+.r .p{flex:none;width:96px;font-size:13px;text-align:right}.r .p a{color:var(--accent-ink);text-decoration:none}
+.pages{display:flex;gap:4px;justify-content:center;margin:18px 0 6px;flex-wrap:wrap}
+.pages button{min-width:32px}
+.help{font-size:12.5px;color:var(--muted)}.help code{font-size:12px}
+#cite{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:none;align-items:center;justify-content:center}
+#cite .box{background:var(--raised);border-radius:var(--r-lg);box-shadow:var(--shadow-pop);padding:16px 18px;width:min(640px,92vw)}
+#cite pre{background:var(--glass-3);border:1px solid var(--line);border-radius:var(--r);padding:10px;font-size:12px;white-space:pre-wrap;max-height:240px;overflow:auto}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:100;background:var(--pop);border:1px solid var(--line-2);border-radius:var(--r-lg);padding:9px 16px;font-size:13px;display:none}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line-2);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:860px){#side{display:none}.r .p{width:56px}}
+</style>
+</head>
+<body>
+<header class="glass"><h1>Search papers</h1>
+  <form id="form" role="search"><input id="q" type="search" placeholder='Words, "an exact phrase", author:Turing, intitle:morphogenesis, -excluded' aria-label="Search papers" autofocus><button class="btn primary">Search</button></form>
+  <span class="grow"></span></header>
+<main>
+  <aside id="side" class="glass" aria-label="Refine"></aside>
+  <section id="res" class="glass" data-disclose="search" data-disclose-src="OpenAlex (or Crossref)"></section>
+</main>
+<div id="cite" role="dialog" aria-modal="true" aria-label="Cite"><div class="box"></div></div>
+<div id="toast" role="status"></div>
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+function toast(t,ms){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms||3200);}
+const Y=new Date().getFullYear();
+const S=Object.fromEntries(new URLSearchParams(location.search));S.page=+S.page||1;
+let R=null,SEQ=0;
+function url(over){const o=Object.assign({},S,over);Object.keys(o).forEach(k=>{if(o[k]===''||o[k]==null||o[k]===false||(k==='page'&&o[k]===1))delete o[k];});
+  return '/scholar'+(Object.keys(o).length?'?'+new URLSearchParams(o):'');}
+function go(over){Object.assign(S,over);history.pushState(null,'',url({}));run();}
+addEventListener('popstate',()=>{Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,Object.fromEntries(new URLSearchParams(location.search)));S.page=+S.page||1;run();});
+function side(){const t=(lo,hi,label)=>`<a class="${(S.ylo||'')==lo&&(S.yhi||'')==hi?'on':''}" data-y="${lo}|${hi}">${label}</a>`;
+  $('#side').innerHTML=`<h3>Time</h3>${t('','','Any time')}${t(Y,'','Since '+Y)}${t(Y-1,'','Since '+(Y-1))}${t(Y-4,'','Since '+(Y-4))}${t(Y-9,'','Since '+(Y-9))}
+    <div class="rng"><input class="inp" id="ylo" placeholder="from" value="${esc(S.ylo||'')}" inputmode="numeric"> – <input class="inp" id="yhi" placeholder="to" value="${esc(S.yhi||'')}" inputmode="numeric"></div>
+    <h3>Sort</h3><a class="${!S.sort?'on':''}" data-s="">By relevance</a><a class="${S.sort==='date'?'on':''}" data-s="date">By date</a><a class="${S.sort==='cited'?'on':''}" data-s="cited">By citations</a>
+    <h3>Show</h3><label style="display:flex;gap:6px;align-items:center;color:var(--muted)"><input type="checkbox" id="oa" ${S.oa?'checked':''}> With a free PDF only</label>
+    <h3>How to search</h3><div class="help">a citation: <code>Jinek et al., Science 2012</code> · <code>"phrase"</code> exact words · <code>-word</code> leave out · <code>author:Turing</code> · <code>author:"J J Hopfield"</code> · <code>intitle:morphogenesis</code> · <code>a OR b</code></div>`;
+  $('#side').querySelectorAll('[data-y]').forEach(a=>a.onclick=()=>{const [lo,hi]=a.dataset.y.split('|');go({ylo:lo,yhi:hi,page:1});});
+  $('#side').querySelectorAll('[data-s]').forEach(a=>a.onclick=()=>go({sort:a.dataset.s,page:1}));
+  const rng=()=>go({ylo:$('#ylo').value.trim(),yhi:$('#yhi').value.trim(),page:1});
+  $('#ylo').onchange=rng;$('#yhi').onchange=rng;$('#oa').onchange=e=>go({oa:e.target.checked?'1':'',page:1});}
+const hl=(t,words)=>{let h=esc(t||'');(words||[]).filter(w=>w.length>2).forEach(w=>{h=h.replace(new RegExp('\\b('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<b>$1</b>');});return h;};
+async function run(){side();$('#q').value=S.q||'';const box=$('#res'),my=++SEQ;
+  if(!S.q&&!S.cites&&!S.related){box.innerHTML=`<div style="max-width:640px;margin:40px auto;text-align:center"><h2 style="font:600 22px var(--serif)">Search the literature</h2>
+    <p class="meta">Like Google Scholar: words, a citation as you would write it, "exact phrases", <code>author:</code>, <code>intitle:</code>, years, sorted by relevance, date or citations. Each paper with its free PDF when there is one, who cites it, related articles, a citation to copy, and Save to your library.</p>
+    <p class="meta">From OpenAlex (250 million works), or Crossref when OpenAlex's free daily allowance is used up. Google Scholar itself has no API and does not allow automated searches.</p></div>`;return;}
+  box.innerHTML='<p class="meta"><span class="spin"></span> Searching…</p>';
+  const p=new URLSearchParams({q:S.q||'',page:S.page,sort:S.sort||'',ylo:S.ylo||'',yhi:S.yhi||'',oa:S.oa||'',cites:S.cites||'',related:S.related||''});
+  let d;try{const r=await fetch('/api/scholar?'+p);d=await r.json();if(!r.ok||d.error)throw new Error(d.error||'HTTP '+r.status);}catch(e){if(my===SEQ)box.innerHTML=`<p class="meta">${esc(e.message)}</p>`;return;}
+  if(my!==SEQ)return;R=d;draw();}
+function draw(){const d=R,box=$('#res'),pages=Math.min(50,Math.ceil((d.total||0)/20));
+  const mode=S.cites?`<div class="banner">Papers that cite <b>${esc(S.t||'this paper')}</b> · <a href="${url({cites:'',t:'',page:1})}" data-nav>back</a></div>`
+    :S.related?`<div class="banner">Articles related to <b>${esc(S.t||'this paper')}</b> · <a href="${url({related:'',t:'',page:1})}" data-nav>back</a></div>`:'';
+  box.innerHTML=`${mode}${d.note?`<div class="banner">${esc(d.note)}</div>`:''}
+    <p class="meta" style="margin:0 0 6px">${d.total?`About ${Number(d.total).toLocaleString()} results${d.page>1?', page '+d.page:''}`:'No results.'}${d.source?' · '+esc(d.source):''}</p>
+    ${d.results.map((it,i)=>`<div class="r"><div class="b">
+      <a class="t" href="${esc(it.url)}" target="_blank" rel="noopener">${hl(it.title,d.words)}</a>
+      <div class="a">${esc(it.authors)}${it.venue?' – '+esc(it.venue):''}${it.year?', '+it.year:''}${it.publisher&&it.publisher!==it.venue?' – '+esc(it.publisher):''}</div>
+      ${it.snippet?`<div class="s">${hl(it.snippet,d.words)}</div>`:''}
+      <div class="x">${it.in_library?'<span class="lib">✓ In your library</span>':(it.doi||it.arxiv?`<button data-save="${i}">☆ Save</button>`:'')}
+        <button data-cite="${i}">❝ Cite</button>
+        ${it.id&&it.cited?`<a href="${url({cites:it.id,related:'',t:it.title,q:'',page:1})}" data-nav>Cited by ${Number(it.cited).toLocaleString()}</a>`:it.cited?`<span class="lib">Cited by ${Number(it.cited).toLocaleString()}</span>`:''}
+        ${it.id&&it.related?`<a href="${url({related:it.id,cites:'',t:it.title,q:'',page:1})}" data-nav>Related articles</a>`:''}
+        ${it.id&&it.versions>1?`<a href="https://openalex.org/${esc(it.id)}" target="_blank" rel="noopener" title="Where OpenAlex finds it: publisher, arXiv, repositories">All ${it.versions} versions</a>`:''}
+        ${it.doi?`<span class="lib">doi:${esc(it.doi)}</span>`:it.arxiv?`<span class="lib">arXiv:${esc(it.arxiv)}</span>`:''}</div></div>
+      <div class="p">${it.pdf?`<a href="${esc(it.pdf)}" target="_blank" rel="noopener">[PDF]</a><div class="meta">${esc((()=>{try{return new URL(it.pdf).hostname.replace(/^www\./,'')}catch(_){return ''}})())}</div>`:''}</div></div>`).join('')}
+    ${pages>1?`<div class="pages">${d.page>1?`<button class="btn" data-pg="${d.page-1}">Previous</button>`:''}${Array.from({length:Math.min(10,pages)},(_,k)=>{const n=Math.max(1,Math.min(pages-9,d.page-4))+k;return n<=pages?`<button class="btn ${n===d.page?'primary':''}" data-pg="${n}">${n}</button>`:'';}).join('')}${d.page<pages?`<button class="btn" data-pg="${d.page+1}">Next</button>`:''}</div>`:''}`;
+  box.querySelectorAll('[data-nav]').forEach(a=>a.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();const u=new URL(a.href,location.href);
+    Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,Object.fromEntries(u.searchParams));S.page=+S.page||1;history.pushState(null,'',u.pathname+u.search);run();box.scrollTop=0;});
+  box.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{go({page:+b.dataset.pg});box.scrollTop=0;});
+  box.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const it=R.results[+b.dataset.save];b.textContent='Saving…';
+    try{const r=await fetch('/api/library/add',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify({ref:it.doi||('arXiv:'+it.arxiv)})}).then(r=>r.json());
+      if(r.error)throw new Error(r.error);it.in_library=true;b.outerHTML='<span class="lib">✓ In your library</span>';toast('Saved to your library. It joins the knowledge graph with its citations in a few seconds.');}
+    catch(e){b.textContent='☆ Save';toast(e.message);}});
+  box.querySelectorAll('[data-cite]').forEach(b=>b.onclick=()=>{const it=R.results[+b.dataset.cite],c=$('#cite');
+    c.querySelector('.box').innerHTML=`<div class="row" style="justify-content:space-between"><b>Cite</b><button class="icon" id="cx" aria-label="Close">✕</button></div>
+      <p style="margin:8px 0">${esc(it.cite)}</p><button class="btn sm" data-copy="cite">Copy</button>
+      <h4 style="margin:12px 0 4px">BibTeX</h4><pre>${esc(it.bib)}</pre><button class="btn sm" data-copy="bib">Copy BibTeX</button>`;
+    c.style.display='flex';$('#cx').onclick=()=>c.style.display='none';c.onclick=e=>{if(e.target===c)c.style.display='none';};
+    c.querySelectorAll('[data-copy]').forEach(x=>x.onclick=async()=>{try{await navigator.clipboard.writeText(it[x.dataset.copy]);toast('Copied.');}catch(_){toast('Could not copy.');}});});}
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#cite').style.display='none';});
+$('#form').onsubmit=e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;go({q,cites:'',related:'',t:'',page:1});};
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "Elsevier journals",
+  "category": "Publishers: Elsevier",
+  "description": "elsarticle, Elsevier's class, as a single-column preprint. Options 1p, 3p or 5p (with twocolumn) preview the journal layouts.",
+  "main": "main.tex",
+  "order": 50,
+  "package": "elsarticle"
+}

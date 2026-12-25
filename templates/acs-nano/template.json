@@ -1,0 +1,8 @@
+{
+  "name": "ACS Nano",
+  "category": "Chemistry: ACS",
+  "description": "achemso, the ACS class, set for ACS Nano (journal=ancac3). Change the journal code to switch to any other ACS journal.",
+  "main": "main.tex",
+  "order": 33,
+  "package": "achemso"
+}

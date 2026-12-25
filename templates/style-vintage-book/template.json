@@ -1,0 +1,10 @@
+{
+  "name": "Vintage cream book",
+  "category": "Styles \u00b7 Showcase",
+  "description": "Cream paper colour, EB Garamond, Goudy initials as drop caps, printer's ornaments, epigraphs and ornamental chapter openings. A thesis that feels like an old book.",
+  "main": "main.tex",
+  "order": 1,
+  "package": "pagecolor, lettrine, GoudyIn, pgfornament, epigraph, titlesec, fancyhdr",
+  "fonts": "EB Garamond + Goudy Initialen",
+  "style": true
+}

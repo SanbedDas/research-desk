@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equations · Research Desk</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+body{display:flex;flex-direction:column;gap:12px;padding:12px;font-size:14px;line-height:1.55;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 16px;border-radius:var(--r-lg);flex-wrap:wrap}
+header h1{font:600 20px/1 var(--serif);margin:0;display:flex;align-items:center;gap:10px}
+.count{font-size:12.5px;color:var(--muted)}
+.inp{border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r);padding:6px 10px;outline:none;font-size:13px;min-width:0}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+
+.navl{font-size:12.5px;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:var(--r)}.navl:hover{color:var(--ink);background:var(--chip-2)}
+
+main{flex:1;display:flex;gap:12px;min-height:0}
+.panel{border-radius:var(--r-lg);min-height:0;overflow-y:auto}
+#filters{width:200px;flex:none;padding:14px;overflow-y:auto}
+#filters .fh{display:flex;align-items:center;justify-content:space-between}
+#filters .fh button{border:0;background:none;color:var(--faint);cursor:pointer;font-size:14px;padding:0 4px}
+#filters .fh button:hover{color:var(--ink)}
+.f.fo .fx{display:none;margin-left:auto}.f.fo:hover .fx{display:inline-flex}
+.f.fo .fx button{border:0;background:none;color:var(--faint);cursor:pointer;padding:0 3px;font-size:11.5px}
+.f.fo .fx button:hover{color:var(--ink)}
+.f.fo>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f.drop{outline:2px dashed var(--accent);outline-offset:-2px}
+.eq.dragging{opacity:.5}
+#filters h3{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:6px 4px 6px}
+.f{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;border-radius:var(--r);cursor:pointer;font-size:13.5px;color:var(--muted)}
+.f:hover{background:var(--chip-2);color:var(--ink)} .f.on{background:var(--chip-2);color:var(--ink);box-shadow:0 0 0 1px var(--line-2) inset}
+.f .n{font-size:11.5px;color:var(--faint)}
+#list{flex:1;padding:14px;min-width:0}
+#eqItems{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px;align-content:start}
+#eqItems>.empty{grid-column:1/-1}
+.eq{padding:15px 16px 13px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--glass-3);cursor:pointer;transition:background .15s,border-color .15s;min-width:0;position:relative}
+.eq:hover{background:var(--chip);border-color:var(--line-2)} .eq.on{border-color:var(--accent);background:var(--chip-2)}
+.eq .t{font:600 16px/1.35 var(--serif);margin:0 0 8px;padding-right:56px}
+.eq .t.untitled{color:var(--faint);font-weight:400;font-style:italic}
+.eq .r{overflow-x:auto;overflow-y:hidden;padding:6px 0;font-size:16.5px}
+.eq .r .katex-display{margin:4px 0}
+.eq .m{font-size:12px;color:var(--faint);margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.eq .acts{position:absolute;top:8px;right:8px;display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.eq:hover .acts,.eq:focus-within .acts{opacity:1}
+.tg{display:inline-block;font-size:11px;border-radius:999px;padding:0 8px;background:var(--chip-2);border:1px solid var(--line);color:var(--accent-ink)}
+.empty{grid-column:1/-1;color:var(--muted);padding:40px 14px;text-align:center;line-height:1.7}
+.bad{color:var(--red);font:12px var(--mono)}
+
+#edit{width:460px;flex:none;padding:18px 18px 24px;display:flex;flex-direction:column;gap:4px}
+#edit h2{font:var(--t-sec);margin:0 0 4px}
+#edit label{display:block;font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:12px 0 5px}
+#edit .inp{width:100%}
+#eLatex,#eNotes{width:100%;resize:vertical;border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r-lg);padding:10px 12px;
+  font:13px/1.55 var(--mono);color:var(--ink);outline:none}
+#eLatex{min-height:110px}#eNotes{min-height:90px;font-family:var(--sans)}
+#eLatex:focus,#eNotes:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+#ePrev{min-height:56px;padding:10px 12px;border:1px dashed var(--line-2);border-radius:var(--r-lg);overflow-x:auto;font-size:16px}
+#ePrev .katex-display{margin:2px 0}
+.seg{display:inline-flex;padding:3px;border-radius:var(--r-lg);background:var(--glass-3);border:1px solid var(--line);gap:2px}
+.seg button{border:0;background:none;color:var(--muted);font-size:12px;padding:3px 11px;border-radius:var(--r);cursor:pointer}
+.seg button.on{background:var(--chip-2);color:var(--ink);box-shadow:0 0 0 1px var(--line-2) inset}
+.ctx{font-size:12.5px;color:var(--muted);background:var(--glass-3);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hint{font-size:11.5px;color:var(--faint)}
+/* ---------- image studio */
+.ist-bg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}
+.ist{width:min(1040px,100%);max-height:92vh;overflow:auto;border-radius:var(--r-lg);background:var(--glass-2);border:1px solid var(--line-2);box-shadow:var(--shadow);padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+.ist h2{grid-column:1/-1;font:var(--t-sec);margin:0;display:flex;align-items:center;gap:10px}
+.ist h2 .grow{flex:1}
+.ist label{display:block;font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:12px 0 6px}
+.ist label:first-child{margin-top:0}
+.ist textarea{width:100%;min-height:76px;resize:vertical;border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r-lg);padding:9px 11px;font:13px/1.5 var(--mono);color:var(--ink);outline:none}
+.ist select{width:100%}
+.stage{min-height:220px;border-radius:var(--r-lg);border:1px solid var(--line-2);display:grid;place-items:center;padding:18px;overflow:auto;position:relative}
+.stage.checker{background-color:#fff;background-image:linear-gradient(45deg,#d9dce3 25%,transparent 25%),linear-gradient(-45deg,#d9dce3 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d9dce3 75%),linear-gradient(-45deg,transparent 75%,#d9dce3 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+.stage.white{background:#fff}.stage.black{background:#000}.stage.grey{background:#7f8590}
+.stage .out{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center}
+.stage .out svg{max-width:100%;height:auto;display:block}
+.stage .err{color:#c0453a;font:12.5px var(--mono);background:rgba(255,255,255,.85);padding:6px 10px;border-radius:var(--r)}
+.sws{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sws button{width:24px;height:24px;border-radius:7px;border:1px solid rgba(127,127,127,.45);cursor:pointer;padding:0;position:relative}
+.sws button.on{outline:2px solid var(--accent);outline-offset:2px}
+.sws input[type=color]{width:28px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+.sws .hex{width:84px;font:12px var(--mono)}
+.ist .segs{display:flex;gap:6px;flex-wrap:wrap}
+.ist .num{display:flex;align-items:center;gap:8px}.ist .num input[type=range]{flex:1}.ist .num .inp{width:64px}
+.ist .info{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+.ist .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media (max-width:820px){.ist{grid-template-columns:1fr}}
+@media (max-width:1000px){#filters{display:none}#edit{position:fixed;inset:12px 12px 12px auto;width:min(460px,calc(100vw - 24px));z-index:5;background:var(--glass-2)}}
+#eLib .lm{border-top:1px solid var(--line);padding:6px 0;font-size:13px}#eLib .lm:first-child{border-top:0}
+#eLib .lmx{overflow-x:auto;font-size:12.5px}
+</style>
+</head>
+<body>
+<header class="glass">
+  <h1><span class="logo"></span>Equations</h1>
+  <span class="count" id="count" data-collapse="3"></span>
+  <span class="grow"></span>
+  <button class="btn primary" id="newBtn" data-collapse="2">New equation</button>
+  <button class="btn" data-collapse="1" id="imgBtn" title="Turn equations into PNG or SVG images, in any colour, with a transparent background">Make images</button>
+  <a class="btn" data-collapse="2" id="exportBtn" href="/api/equations/export" title="Save every equation as a LaTeX document" onclick="event.preventDefault();exportTex()">Export .tex</a>
+  <a class="navl" href="/desk">Desk</a><a class="navl" href="/library">Library</a><a class="navl" href="/talks">Talks</a><a class="navl" href="/feynman">Chat</a><a class="navl" href="/write">Write</a><a class="navl" href="/journals">Journals</a><a class="navl" href="/help" title="How to use Research Desk">Guide</a>
+</header>
+<main>
+  <aside id="filters" class="panel glass"></aside>
+  <section id="list" class="panel glass"><div id="lHead"></div>
+    <div class="tab-bar"><input class="inp" id="q" type="search" placeholder="Search names, LaTeX, tags, notes" aria-label="Search equations"></div>
+    <div id="eqItems"></div></section>
+  <aside id="edit" class="panel glass" hidden>
+    <h2 id="eHead">New equation</h2>
+    <label for="eTitle">Name</label>
+    <input class="inp" id="eTitle" maxlength="300" placeholder="e.g. Michaelis–Menten rate">
+    <label for="eLatex">LaTeX</label>
+    <textarea id="eLatex" spellcheck="false" placeholder="v = \frac{V_{\max}\,[S]}{K_M + [S]}"></textarea>
+    <div class="row"><span class="seg" id="eMode"><button data-d="1" class="on">Display</button><button data-d="0">Inline</button></span>
+      <span class="hint">$…$ or $$…$$ around it is fine. ⌘/Ctrl+Enter saves.</span></div>
+    <label>Preview</label>
+    <div id="ePrev"></div>
+    <label for="eFolder">Folder</label>
+    <select class="inp" id="eFolder"></select>
+    <label for="eTags">Tags</label>
+    <input class="inp" id="eTags" maxlength="500" placeholder="comma separated, e.g. enzymes, kinetics">
+    <label for="eNotes">Notes</label>
+    <textarea id="eNotes" placeholder="What the symbols mean, where it comes from, assumptions… ($math$ works here too)"></textarea>
+    <div id="eCtxWrap" hidden><label>Saved from</label><div class="ctx" id="eCtx"></div></div>
+    <div id="eLibWrap" hidden><label>In your library’s papers</label><div id="eLib"></div></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" id="eSave">Save</button><button class="btn" id="eCancel">Close</button>
+      <span class="grow"></span><button class="btn" id="eImg" title="PNG or SVG, any colour, transparent">Image…</button><button class="btn" id="eCopy">Copy LaTeX</button><button class="btn" id="eDel" style="color:var(--red)">Delete</button>
+    </div>
+  </aside>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>addEventListener('DOMContentLoaded',()=>makeResizable(document.querySelector('#edit'),'equations',340,820));</script>
+<script>
+const $=s=>document.querySelector(s);
+let EQ=[],FO=[],tag='',folder='',sel=null,display=1;  // folder: '' all, '__none' not in a folder, or a folder's id
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(b||{})});
+  const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));return j;};
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3000)}
+const tagsOf=e=>(e.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
+function strip(t){t=(t||'').trim();for(const [l,r,d] of [['$$','$$',1],['\\[','\\]',1],['\\(','\\)',0],['$','$',0]])
+  if(t.length>l.length+r.length&&t.startsWith(l)&&t.endsWith(r))return [t.slice(l.length,-r.length).trim(),d];return [t,null];}
+function tex(el,src,disp){
+  if(!window.katex){el.textContent=src;return;}
+  try{katex.render(src,el,{displayMode:!!disp,throwOnError:true,output:'htmlAndMathml'});}
+  catch(e){el.innerHTML=`<div class="bad">${esc(e.message.replace(/^KaTeX parse error: /,''))}</div>`;}
+}
+const delim=e=>e.display?'$$'+e.latex+'$$':'$'+e.latex+'$';
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied.');}catch(_){toast('Could not copy.');}}
+
+async function load(){
+  const r=await fetch('/api/equations').then(r=>r.json());EQ=r.equations||[];FO=r.folders||[];
+  if(folder&&folder!=='__none'&&!FO.some(f=>f.id===folder))folder='';
+  $('#count').textContent=EQ.length+(EQ.length===1?' equation':' equations');
+  drawFilters();draw();
+}
+/* ---------------------------------------------------------------- folders: one per equation, like Notes and Talks */
+const folderName=id=>id==='__none'?'Not in a folder':(FO.find(f=>f.id===id)||{}).name||'';
+const inFolder=e=>!folder||(folder==='__none'?!e.folder:e.folder===folder);
+async function folderCall(path,body){try{const r=await post('/api/equations/'+path,body);FO=r.folders||FO;return r;}catch(e){toast(e.message);return null;}}
+async function newFolder(){const name=prompt('New folder name');if(!name||!name.trim())return null;const r=await folderCall('folder',{name});return r&&r.folder;}
+async function fileEq(id,f){const e=EQ.find(x=>x.id===id);if(!e||(e.folder||'')===f)return;
+  try{await post('/api/equations/save',{id,folder:f});e.folder=f;toast(f?'Moved to '+folderName(f)+'.':'Taken out of its folder.');
+    drawFilters();draw();if(sel===id)$('#eFolder').value=f;}catch(err){toast(err.message);}}
+function exportTex(){const f=folder?'?folder='+encodeURIComponent(folder):'';
+  const name=folder?'equations-'+folderName(folder).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.tex':'research-desk-equations.tex';
+  saveAs('/api/equations/export'+f,name,'application/x-tex').catch(e=>toast(e.message));}
+function drawFilters(){
+  const n={};EQ.filter(inFolder).forEach(e=>tagsOf(e).forEach(t=>n[t]=(n[t]||0)+1));
+  const tags=Object.keys(n).sort((a,b)=>n[b]-n[a]||a.localeCompare(b));
+  if(tag&&!n[tag])tag='';
+  const fRow=(id,name,k,own)=>`<div class="f fo ${folder===id?'on':''}" data-fo="${esc(id)}" title="${esc(name)}"><span>${id==='__none'?'◌':'▸'} ${esc(name)}</span>
+      <span class="fx">${own?`<button data-fr="${esc(id)}" title="Rename folder">✎</button><button data-fd="${esc(id)}" title="Delete folder (its equations stay)">✕</button>`:''}</span><span class="n">${k}</span></div>`;
+  $('#filters').innerHTML=`<div class="f ${!folder&&!tag?'on':''}" data-all="1"><span>All equations</span><span class="n">${EQ.length}</span></div>
+    <h3 class="fh">Folders<button id="foAdd" title="New folder" aria-label="New folder">+</button></h3>
+    ${FO.map(f=>fRow(f.id,f.name,EQ.filter(e=>e.folder===f.id).length,true)).join('')}
+    ${FO.length?fRow('__none','Not in a folder',EQ.filter(e=>!e.folder).length):'<p class="hint" style="padding:0 9px;margin:0 0 6px">Make folders for papers, courses or projects, then drag equations onto them.</p>'}
+    <h3>Tags</h3>`+
+    tags.map(t=>`<div class="f ${t===tag?'on':''}" data-t="${esc(t)}"><span>${esc(t)}</span><span class="n">${n[t]}</span></div>`).join('')+
+    (tags.length?'':'<p class="hint" style="padding:4px 9px">Tags you add show up here.</p>');
+  const F=$('#filters');
+  F.querySelector('[data-all]').onclick=()=>{folder='';tag='';drawFilters();draw();};
+  F.querySelectorAll('[data-t]').forEach(f=>f.onclick=()=>{tag=tag===f.dataset.t?'':f.dataset.t;drawFilters();draw();});
+  F.querySelectorAll('[data-fo]').forEach(r=>{
+    r.onclick=ev=>{if(ev.target.closest('button'))return;folder=folder===r.dataset.fo?'':r.dataset.fo;drawFilters();draw();};
+    r.ondragover=ev=>{if(!ev.dataTransfer.types.includes('text/x-eq'))return;ev.preventDefault();r.classList.add('drop');};
+    r.ondragleave=()=>r.classList.remove('drop');
+    r.ondrop=ev=>{ev.preventDefault();r.classList.remove('drop');const id=ev.dataTransfer.getData('text/x-eq');
+      if(id)fileEq(id,r.dataset.fo==='__none'?'':r.dataset.fo);};});
+  F.querySelectorAll('[data-fr]').forEach(b=>b.onclick=async()=>{const name=prompt('Rename folder',folderName(b.dataset.fr));
+    if(name&&name.trim()&&await folderCall('folder',{id:b.dataset.fr,name})){drawFilters();draw();}});
+  F.querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{const k=EQ.filter(e=>e.folder===b.dataset.fd).length;
+    if(!confirm(`Delete the folder "${folderName(b.dataset.fd)}"?${k?` Its ${k} equation${k>1?'s stay':' stays'} in your library.`:''}`))return;
+    if(await folderCall('folder-delete',{id:b.dataset.fd})){EQ.forEach(e=>{if(e.folder===b.dataset.fd)e.folder='';});if(folder===b.dataset.fd)folder='';drawFilters();draw();}});
+  $('#foAdd').onclick=async()=>{const f=await newFolder();if(f){folder=f.id;drawFilters();draw();}};
+  $('#exportBtn').title=folder?'Save the equations in “'+folderName(folder)+'” as a LaTeX document':'Save every equation as a LaTeX document';
+}
+function draw(){
+  const q=$('#q').value.trim().toLowerCase();
+  const shown=EQ.filter(e=>inFolder(e)&&(!tag||tagsOf(e).includes(tag))&&(!q||[e.title,e.latex,e.tags,e.notes,e.context,e.source].join(' ').toLowerCase().includes(q)));
+  const L=$('#eqItems');
+  const where=[folder?esc(folderName(folder)):'',tag?'#'+esc(tag):''].filter(Boolean).join(' · ');
+  $('#lHead').innerHTML=tabHead(where||'All equations','Equations you saved from chats, lessons and papers, or typed in. Click one to edit it; ⧉ copies its LaTeX; drag one onto a folder to file it.',`<span class="meta">${shown.length}${q||tag||folder?' of '+EQ.length:''}</span>`);
+  if(!EQ.length){L.innerHTML=`<div class="empty">No equations yet.<br>Rest the pointer on any equation in a chat, lesson or paper and press <b>Save</b>,<br>or press <b>New equation</b> to type one in.</div>`;return;}
+  if(!shown.length){L.innerHTML=folder&&!q&&!tag?`<div class="empty">No equations in ${esc(folderName(folder))} yet.<br>Drag equations onto the folder, or choose it under <b>Folder</b> when you edit one.</div>`:'<div class="empty">Nothing matches.</div>';return;}
+  L.innerHTML=shown.map(e=>`<div class="eq ${e.id===sel?'on':''}" data-id="${esc(e.id)}" tabindex="0" draggable="true">
+    <div class="t ${e.title?'':'untitled'}">${esc(e.title||'Untitled')}</div>
+    <div class="acts"><button class="icon" data-a="img" title="Make an image (PNG or SVG, any colour, transparent)">🖼</button><button class="icon" data-a="copy" title="Copy LaTeX">⧉</button><button class="icon" data-a="del" title="Delete">×</button></div>
+    <div class="r"></div>
+    <div class="m">${tagsOf(e).map(t=>`<span class="tg">${esc(t)}</span>`).join('')}${e.folder&&!folder&&folderName(e.folder)?`<span>▸ ${esc(folderName(e.folder))}</span> ·`:''}<span>${esc(e.source||'Added by you')} · ${esc((e.created||'').slice(0,10))}</span></div></div>`).join('');
+  L.querySelectorAll('.eq').forEach(card=>{
+    const e=EQ.find(x=>x.id===card.dataset.id);tex(card.querySelector('.r'),e.latex,e.display);
+    card.onclick=ev=>{const a=ev.target.closest('[data-a]');
+      if(a&&a.dataset.a==='copy'){copy(delim(e));return;}
+      if(a&&a.dataset.a==='img'){studio(e.latex,e.display,e.title);return;}
+      if(a&&a.dataset.a==='del'){remove(e);return;}
+      open(e);};
+    card.onkeydown=ev=>{if(ev.key==='Enter')open(e);};
+    card.ondragstart=ev=>{ev.dataTransfer.setData('text/x-eq',e.id);ev.dataTransfer.effectAllowed='move';card.classList.add('dragging');};
+    card.ondragend=()=>card.classList.remove('dragging');
+  });
+}
+function folderOptions(v){const s=$('#eFolder');
+  s.innerHTML='<option value="">Not in a folder</option>'+FO.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')+'<option value="__new">New folder…</option>';
+  s.value=FO.some(f=>f.id===v)?v:'';}
+function setMode(d){display=d?1:0;$('#eMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.d===display));preview();}
+function preview(){const [t]=strip($('#eLatex').value);if(!t){$('#ePrev').innerHTML='<span class="hint">The typeset equation appears here.</span>';return;}tex($('#ePrev'),t,display);}
+function open(e){
+  sel=e?e.id:null;const ed=$('#edit');ed.hidden=false;
+  $('#eHead').textContent=e?'Edit equation':'New equation';
+  $('#eTitle').value=e?e.title:'';$('#eLatex').value=e?e.latex:'';$('#eTags').value=e?e.tags:(tag||'');$('#eNotes').value=e?e.notes:'';
+  $('#eDel').hidden=$('#eCopy').hidden=!e;
+  folderOptions(e?e.folder||'':(folder==='__none'?'':folder));
+  const ctx=e&&(e.context||e.source);$('#eCtxWrap').hidden=!ctx;
+  if(ctx){$('#eCtx').innerHTML=(e.context?`<div class="md">${md(e.context)}</div>`:'')+
+    `<div class="hint" style="margin-top:4px">${esc(e.source||'')}${e.source_url?` · <a href="${esc(e.source_url)}">open</a>`:''}</div>`;renderMath($('#eCtx'));}
+  setMode(e?e.display:1);
+  libMatches(e);
+  history.replaceState(null,'',e?'#'+e.id:location.pathname);
+  document.querySelectorAll('.eq').forEach(c=>c.classList.toggle('on',c.dataset.id===sel));
+  (e?$('#eTitle'):$('#eLatex')).focus();
+}
+/* the same or a close form in your library papers' LaTeX sources (eqlinks.py, no AI) */
+async function libMatches(e){const w=$('#eLibWrap'),box=$('#eLib');w.hidden=!e;if(!e)return;box.innerHTML='<span class="hint">Looking…</span>';
+  let r;try{r=await post('/api/eqlinks/match',{latex:e.latex});}catch(err){box.innerHTML=`<span class="hint">${esc(err.message)}</span>`;return;}
+  if(sel!==e.id)return;const S=r.summary||{};
+  const kind={same:'Same form',close:'Close form',part:'Shares terms'};
+  box.innerHTML=r.too_short?'<span class="hint">Too short to compare across papers.</span>'
+    :!S.read?`<span class="hint">None of your library papers have been read for equations yet. Open a paper in the <a href="/library">Library</a> to read its equations, or read them all from there.</span>`
+    :!r.related.length?`<span class="hint">Not found in the ${S.read} library paper${S.read>1?'s':''} read so far.</span>`
+    :r.related.sort((a,b)=>(a.date[0]-b.date[0])||(a.date[1]-b.date[1])).map(x=>`<div class="lm"><div class="hint"><b>${kind[x.kind]}</b> · ${Math.round(x.sim*100)}% · eq. (${x.n})</div>
+        <a href="/library?paper=${encodeURIComponent(x.paper.id)}">${esc(x.paper.title)}</a> <span class="hint">${esc((x.paper.authors||'').split(',')[0])}${(x.paper.authors||'').includes(',')?' et al.':''}${x.paper.year?', '+esc(x.paper.year):''}</span>
+        <div class="lmx" data-tex="${esc(x.latex)}"></div></div>`).join('')+'<div class="hint" style="margin-top:4px">Oldest first. Found by comparing the LaTeX, without AI.</div>';
+  box.querySelectorAll('[data-tex]').forEach(el=>tex(el,el.dataset.tex,1));renderMath(box);}
+async function save(){
+  let [t,d]=strip($('#eLatex').value);if(d!==null)setMode(d);
+  if(!t){toast('Type the equation in LaTeX first.');$('#eLatex').focus();return;}
+  const body={latex:t,display,title:$('#eTitle').value.trim(),tags:$('#eTags').value.split(',').map(x=>x.trim()).filter(Boolean).join(', '),notes:$('#eNotes').value,folder:$('#eFolder').value};
+  if(sel)body.id=sel;
+  try{const r=await post('/api/equations/save',body);
+    if(!sel&&r.existed)toast('That equation is already in your library; showing it.');else toast('Saved.');
+    sel=r.id;await load();open(EQ.find(x=>x.id===sel));}
+  catch(e){toast(e.message);}
+}
+async function remove(e){
+  if(!confirm('Delete “'+(e.title||e.latex.slice(0,60))+'”?'))return;
+  await post('/api/equations/delete/'+encodeURIComponent(e.id));
+  if(sel===e.id){sel=null;$('#edit').hidden=true;history.replaceState(null,'',location.pathname);}
+  toast('Deleted.');load();
+}
+
+/* ---------------------------------------------------------------- equations as images: PNG or SVG, any colour, no background
+   MathJax draws the equation as vector paths (no fonts needed), so the SVG is exact at any size and the PNG is cut
+   from it on a transparent canvas. */
+let MJ=null;
+function mathjax(){if(MJ)return MJ;
+  window.MathJax={tex:{packages:{'[+]':['ams','boldsymbol','physics','mhchem','cancel','color','bbox']}},svg:{fontCache:'none'},startup:{typeset:false}};
+  return MJ=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.js';
+    sc.onload=()=>window.MathJax.startup.promise.then(res,rej);sc.onerror=()=>{MJ=null;rej(new Error('Could not load MathJax. Are you online?'));};document.head.appendChild(sc);});}
+const PALETTE=[['Black','#000000'],['White','#ffffff'],['Grey','#555b66'],['Navy','#1f3a68'],['Blue','#2563eb'],['Sky','#0ea5e9'],['Teal','#0f766e'],
+  ['Green','#15803d'],['Gold','#b8860b'],['Orange','#c2410c'],['Red','#b91c1c'],['Pink','#be185d'],['Purple','#6d28d9']];
+const IMG={latex:'',display:1,title:'',colors:['#000000'],many:false,size:24,dpi:300,pad:4,fmt:'png',bg:'checker'};
+try{Object.assign(IMG,JSON.parse(localStorage.getItem('rd.eqimg')||'{}'),{latex:'',title:''});}catch(_){}
+const keepPrefs=()=>{try{const {latex,title,...p}=IMG;localStorage.setItem('rd.eqimg',JSON.stringify(p));}catch(_){}};
+const colorName=c=>(PALETTE.find(p=>p[1].toLowerCase()===c.toLowerCase())||[c.replace('#','')])[0].toLowerCase();
+function eqSvg(latex,o){ // -> {svg, wPt, hPt} or {error}
+  let node;try{node=MathJax.tex2svg(latex,{display:!!o.display});}catch(e){return {error:e.message};}
+  const svg=node.querySelector('svg');if(!svg)return {error:'Nothing to draw.'};
+  const err=svg.querySelector('[data-mjx-error]');if(err)return {error:err.getAttribute('data-mjx-error')};
+  const [mx,my,vw,vh]=(svg.getAttribute('viewBox')||'0 0 1000 1000').split(/\s+/).map(Number);
+  const k=o.size/1000,padU=o.pad/k,W=vw+2*padU,H=vh+2*padU;  // MathJax units are 1/1000 em; 1 em = the text size in points
+  const body=svg.innerHTML.replace(/currentColor/g,o.color);
+  const head=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${mx-padU} ${my-padU} ${W} ${H}"`;
+  const out=(w,h)=>`${head} width="${w}" height="${h}"><title>${esc(latex)}</title><g fill="${o.color}" stroke="${o.color}" stroke-width="0">${body}</g></svg>`;
+  return {wPt:W*k,hPt:H*k,svg:out((W*k).toFixed(2)+'pt',(H*k).toFixed(2)+'pt'),px:(w,h)=>out(w,h)};
+}
+function pngSize(r,dpi){let w=r.wPt*dpi/72,h=r.hPt*dpi/72,cut=1;const max=16000,area=16e6;
+  if(w>max||h>max)cut=Math.min(max/w,max/h);if(w*h*cut*cut>area)cut=Math.min(cut,Math.sqrt(area/(w*h)));
+  return {w:Math.max(1,Math.round(w*cut)),h:Math.max(1,Math.round(h*cut)),dpi:Math.round(dpi*cut)};}
+async function eqPng(r,dpi){const sz=pngSize(r,dpi);
+  const url=URL.createObjectURL(new Blob([r.px(sz.w,sz.h)],{type:'image/svg+xml'}));
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Could not draw the equation.'));i.src=url;});
+    const c=document.createElement('canvas');c.width=sz.w;c.height=sz.h;c.getContext('2d').drawImage(img,0,0,sz.w,sz.h);  // the canvas starts transparent
+    return {blob:await new Promise(res=>c.toBlob(res,'image/png')),...sz};}finally{URL.revokeObjectURL(url);}}
+const b64=blob=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(',')[1]);f.onerror=rej;f.readAsDataURL(blob);});
+const slug=t=>(t||'').normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-').toLowerCase().slice(0,50);
+async function makeFiles(list){ // list: [{latex, display, title}] -> [{name, data}]
+  await mathjax();const files=[];
+  for(const [i,q] of list.entries())for(const c of IMG.many?IMG.colors:[IMG.colors[0]]){
+    const r=eqSvg(q.latex,{display:q.display,size:IMG.size,pad:IMG.pad,color:c});if(r.error)continue;
+    const base=(slug(q.title)||'equation'+(list.length>1?'-'+(i+1):''))+(IMG.many||list.length===1&&c!=='#000000'?'-'+colorName(c):'');
+    if(IMG.fmt!=='svg'){const p=await eqPng(r,IMG.dpi);files.push({name:base+'.png',data:await b64(p.blob)});}
+    if(IMG.fmt!=='png')files.push({name:base+'.svg',data:btoa(unescape(encodeURIComponent(r.svg)))});}
+  return files;}
+async function deliver(files,name){if(!files.length){toast('Nothing could be drawn: check the LaTeX.');return;}
+  const r=await post('/api/equations/image',{files,name});
+  const fname=name+'.'+r.ext;await saveAs(r.url,fname,{png:'image/png',svg:'image/svg+xml',zip:'application/zip'}[r.ext]);}
+async function studio(latex,disp,title){
+  IMG.latex=latex||'';IMG.display=disp==null?1:(disp?1:0);IMG.title=title||'';
+  const bg=document.createElement('div');bg.className='ist-bg';
+  bg.innerHTML=`<div class="ist" role="dialog" aria-label="Equation images">
+    <h2>Equation image<span class="grow"></span><button class="icon" data-x aria-label="Close">✕</button></h2>
+    <div>
+      <label for="iLatex">LaTeX</label><textarea id="iLatex" spellcheck="false" placeholder="e^{i\\pi} + 1 = 0"></textarea>
+      ${EQ.length?`<select class="inp" id="iPick" style="margin-top:6px"><option value="">Or pick one from your library…</option>${EQ.map(e=>`<option value="${esc(e.id)}">${esc((e.title||'Untitled')+' · '+e.latex.slice(0,60))}</option>`).join('')}</select>`:''}
+      <label>Preview <span style="text-transform:none;letter-spacing:0;font-weight:400">· the squares show where it is see-through</span></label>
+      <div class="stage" id="iStage"><div class="out" id="iOut"></div></div>
+      <div class="segs" style="margin-top:8px"><span class="seg" id="iBg">${[['checker','See-through'],['white','On white'],['black','On black'],['grey','On grey']].map(([k,l])=>`<button data-v="${k}">${l}</button>`).join('')}</span></div>
+      <div class="info" id="iInfo"></div>
+    </div>
+    <div>
+      <label>Colour</label>
+      <div class="sws" id="iSw">${PALETTE.map(([n,c])=>`<button data-c="${c}" title="${n}" style="background:${c}"></button>`).join('')}
+        <input type="color" id="iPick2" title="Any colour"><input class="inp hex" id="iHex" placeholder="#hex" maxlength="7"></div>
+      <div style="margin-top:6px"><label style="display:inline-flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-weight:400;font-size:12.5px;color:var(--muted);margin:0"><input type="checkbox" id="iMany"> Several colours at once (a .zip)</label></div>
+      <label for="iSize">Text size</label><div class="num"><input type="range" id="iSizeR" min="8" max="160" step="1"><input class="inp" type="number" id="iSize" min="4" max="600"> pt</div>
+      <label>Format</label><span class="seg" id="iFmt"><button data-v="png">PNG</button><button data-v="svg">SVG</button><button data-v="both">Both</button></span>
+      <div id="iDpiW"><label>PNG resolution</label><span class="seg" id="iDpi">${[150,300,600,1200].map(d=>`<button data-v="${d}">${d} dpi</button>`).join('')}</span></div>
+      <label for="iPad">Space around</label><div class="num"><input type="range" id="iPadR" min="0" max="40" step="1"><input class="inp" type="number" id="iPad" min="0" max="200"> pt</div>
+      <label>Style</label><span class="seg" id="iDisp"><button data-v="1">Display</button><button data-v="0">Inline</button></span>
+      <div class="acts"><button class="btn primary" id="iSave">Download</button><button class="btn" id="iCopy" title="Copy the PNG, to paste into slides, documents or chats">Copy image</button></div>
+      ${EQ.length>1?`<div class="acts" style="margin-top:8px"><button class="btn" id="iAll" title="Every equation in your library, with these settings, in one .zip">All ${EQ.length} equations (.zip)</button></div>`:''}
+      <div class="info">No background: PNGs keep a transparent canvas and SVGs stay vector, so they sit on any slide or page. SVG opens in Inkscape, PowerPoint, Keynote and Word.</div>
+    </div></div>`;
+  document.body.appendChild(bg);
+  const $$i=q=>bg.querySelector(q);
+  const close=()=>{bg.remove();document.removeEventListener('keydown',key,true);};
+  const key=e=>{if(e.key==='Escape'){e.stopPropagation();close();}};document.addEventListener('keydown',key,true);
+  bg.addEventListener('mousedown',e=>{if(e.target===bg)close();});$$i('[data-x]').onclick=close;
+  const segs=(id,k,num)=>{$$i('#'+id).querySelectorAll('button').forEach(b=>{b.classList.toggle('on',String(IMG[k])===b.dataset.v);
+    b.onclick=()=>{IMG[k]=num?+b.dataset.v:b.dataset.v;keepPrefs();sync();};});};
+  const ta=$$i('#iLatex');ta.value=IMG.latex;
+  ta.oninput=()=>{IMG.latex=ta.value;clearTimeout(ta._t);ta._t=setTimeout(draw2,250);};
+  if($$i('#iPick'))$$i('#iPick').onchange=e=>{const q=EQ.find(x=>x.id===e.target.value);if(!q)return;IMG.latex=ta.value=q.latex;IMG.display=q.display?1:0;IMG.title=q.title;sync();};
+  const pair=(r,n,k)=>{const R=$$i('#'+r),N=$$i('#'+n);R.value=N.value=IMG[k];R.oninput=()=>{N.value=R.value;IMG[k]=+R.value;keepPrefs();clearTimeout(R._t);R._t=setTimeout(draw2,60);};
+    N.onchange=()=>{const v=Math.max(+N.min,Math.min(+N.max,+N.value||IMG[k]));N.value=v;R.value=v;IMG[k]=v;keepPrefs();draw2();};};
+  pair('iSizeR','iSize','size');pair('iPadR','iPad','pad');
+  const setColor=c=>{c=c.toLowerCase();if(IMG.many){IMG.colors=IMG.colors.includes(c)?(IMG.colors.length>1?IMG.colors.filter(x=>x!==c):IMG.colors):[...IMG.colors,c];}else IMG.colors=[c];keepPrefs();sync();};
+  $$i('#iSw').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>setColor(b.dataset.c));
+  $$i('#iPick2').oninput=e=>{$$i('#iHex').value=e.target.value;clearTimeout(e.target._t);e.target._t=setTimeout(()=>{if(IMG.many)setColor(e.target.value);else{IMG.colors=[e.target.value.toLowerCase()];keepPrefs();sync();}},80);};
+  $$i('#iHex').onchange=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#([0-9a-f]{3}){1,2}$/i.test(v)){if(v.length===4)v='#'+v.slice(1).split('').map(x=>x+x).join('');setColor(v);}else toast('Type a colour like #1f3a68.');};
+  $$i('#iMany').checked=IMG.many;$$i('#iMany').onchange=e=>{IMG.many=e.target.checked;if(!IMG.many)IMG.colors=[IMG.colors[0]];keepPrefs();sync();};
+  function sync(){segs('iFmt','fmt');segs('iDpi','dpi',true);segs('iDisp','display',true);segs('iBg','bg');
+    $$i('#iDpiW').hidden=IMG.fmt==='svg';
+    $$i('#iSw').querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',IMG.colors.includes(b.dataset.c.toLowerCase())));
+    $$i('#iPick2').value=IMG.colors[IMG.colors.length-1];$$i('#iHex').value=IMG.colors[IMG.colors.length-1];
+    $$i('#iStage').className='stage '+IMG.bg;$$i('#iSave').textContent=IMG.many&&IMG.colors.length>1||IMG.fmt==='both'?'Download (.zip)':'Download';draw2();}
+  let drawn=null;
+  async function draw2(){const out=$$i('#iOut'),info=$$i('#iInfo');
+    const src=(IMG.latex||'').trim().replace(/^\$\$?|\$\$?$/g,'').replace(/^\\\[|\\\]$/g,'').trim();
+    if(!src){out.innerHTML='<span class="hint" style="color:#7a808c">Type LaTeX, or pick an equation from your library.</span>';info.textContent='';drawn=null;return;}
+    if(!window.MathJax||!MathJax.tex2svg){out.innerHTML='<span class="hint" style="color:#7a808c">Loading MathJax…</span>';try{await mathjax();}catch(e){out.innerHTML=`<span class="err">${esc(e.message)}</span>`;return;}}
+    const rs=IMG.colors.map(c=>eqSvg(src,{display:IMG.display,size:IMG.size,pad:IMG.pad,color:c}));
+    if(rs[0].error){out.innerHTML=`<span class="err">${esc(rs[0].error)}</span>`;info.textContent='';drawn=null;return;}
+    drawn={src,r:rs[0]};const scale=Math.min(1,520/Math.max(1,rs[0].wPt*1.333));
+    out.innerHTML=rs.map(r=>r.px((r.wPt*1.333*scale).toFixed(1)+'px',(r.hPt*1.333*scale).toFixed(1)+'px')).join('');
+    const p=pngSize(rs[0],IMG.dpi);
+    info.innerHTML=`${(rs[0].wPt/72*25.4).toFixed(1)} × ${(rs[0].hPt/72*25.4).toFixed(1)} mm at ${IMG.size} pt`+(IMG.fmt!=='svg'?` · PNG ${p.w} × ${p.h} px${p.dpi<IMG.dpi?` (reduced to ${p.dpi} dpi, the most a browser can draw)`:''}`:'')+' · transparent background';}
+  $$i('#iSave').onclick=async()=>{if(!drawn){toast('Nothing to save yet.');return;}const b=$$i('#iSave');b.disabled=true;
+    try{await deliver(await makeFiles([{latex:drawn.src,display:IMG.display,title:IMG.title}]),slug(IMG.title)||'equation');}catch(e){toast(e.message);}finally{b.disabled=false;}};
+  $$i('#iCopy').onclick=async()=>{if(!drawn)return;try{await mathjax();const r=eqSvg(drawn.src,{display:IMG.display,size:IMG.size,pad:IMG.pad,color:IMG.colors[0]});const p=await eqPng(r,IMG.dpi);
+      await navigator.clipboard.write([new ClipboardItem({'image/png':p.blob})]);toast('Image copied. Paste it into a slide, document or chat.');}
+    catch(e){toast('This window cannot copy images; use Download instead.');}};
+  if($$i('#iAll'))$$i('#iAll').onclick=async()=>{const b=$$i('#iAll');b.disabled=true;b.textContent='Drawing…';
+    try{const files=await makeFiles(EQ.map(e=>({latex:e.latex,display:e.display,title:e.title})));const r=await post('/api/equations/image',{files,name:'equations'});
+      await saveAs(r.url,'equations.'+r.ext,r.ext==='zip'?'application/zip':'image/png');}catch(e){toast(e.message);}finally{b.disabled=false;b.textContent=`All ${EQ.length} equations (.zip)`;}};
+  sync();ta.focus();
+  mathjax().then(draw2).catch(e=>{$$i('#iOut').innerHTML=`<span class="err">${esc(e.message)}</span>`;});
+}
+document.addEventListener('DOMContentLoaded',async()=>{
+  $('#q').oninput=draw;
+  $('#newBtn').onclick=()=>open(null);
+  $('#eMode').querySelectorAll('button').forEach(b=>b.onclick=()=>setMode(+b.dataset.d));
+  $('#eFolder').onchange=async ev=>{let v=ev.target.value;const e=sel&&EQ.find(x=>x.id===sel);
+    if(v==='__new'){const f=await newFolder();if(!f){ev.target.value=e?e.folder||'':'';return;}v=f.id;folderOptions(v);drawFilters();}
+    if(e)fileEq(e.id,v);};  // an equation already saved moves at once; a new one goes there when saved
+  $('#eLatex').oninput=()=>{const [,d]=strip($('#eLatex').value);if(d!==null&&d!==display)setMode(d);else preview();};
+  $('#eSave').onclick=save;
+  $('#eCancel').onclick=()=>{sel=null;$('#edit').hidden=true;history.replaceState(null,'',location.pathname);draw();};
+  $('#eCopy').onclick=()=>{const e=EQ.find(x=>x.id===sel);if(e)copy(delim(e));};
+  $('#eDel').onclick=()=>{const e=EQ.find(x=>x.id===sel);if(e)remove(e);};
+  $('#eImg').onclick=()=>{const [t,d]=strip($('#eLatex').value);studio(t,d===null?display:d,$('#eTitle').value.trim());};
+  $('#imgBtn').onclick=()=>{const e=EQ.find(x=>x.id===sel);studio(e?e.latex:'',e?e.display:1,e?e.title:'');};
+  $('#edit').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();save();}});
+  await load();
+  const id=location.hash.slice(1),e=id&&EQ.find(x=>x.id===id);
+  if(e){open(e);document.querySelector(`.eq[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center'});}
+});
+</script>
+</body>
+</html>

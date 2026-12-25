@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reader · Research Desk</title>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+/* Reader: the paper in the middle, with as few controls as possible; a side panel with your highlights and notes,
+   the paper's contents, equations, references and figures. PDF.js draws each page and lays its text over it, so
+   text can be selected, searched and highlighted. */
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden;padding:0 0 0 12px}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px 9px 4px;flex:none;min-width:0}
+header .ttl{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px}
+header .ttl b{font:600 16px/1.25 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .ttl span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctl{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);padding:1px}
+.ctl button{border:0;background:none;color:var(--muted);min-width:26px;height:24px;border-radius:var(--r-sm);cursor:pointer;font-size:13px}
+.ctl button:hover{background:var(--chip-2);color:var(--ink)}
+.ctl input{width:38px;border:0;background:none;text-align:right;font:12.5px var(--sans);color:var(--ink);outline:none}
+.ctl .of{font-size:12.5px;color:var(--muted);padding:0 6px 0 2px}
+main{flex:1;display:flex;min-height:0}
+#doc{flex:1;overflow:auto;position:relative;background:var(--bg-2);border-left:1px solid var(--line);border-top:1px solid var(--line)}
+#pages{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 20px 60px}
+.pg{position:relative;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.04);flex:none}
+.pg canvas{position:absolute;inset:0;width:100%;height:100%}
+:root[data-mode="dark"] body.dim .pg canvas{filter:invert(.88) hue-rotate(180deg) contrast(.95)}
+:root[data-mode="dark"] body.dim .pg{background:#1d1f1e}
+.pg .num{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--faint)}
+/* PDF.js text layer (from pdf_viewer.css, trimmed) */
+.textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:3}
+.textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
+.textLayer span.markedContent{top:0;height:0}
+.textLayer ::selection{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.textLayer br::selection{background:transparent}
+.textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:-1;cursor:default;user-select:none}
+.textLayer .endOfContent.active{top:0}
+.textLayer mark{background:rgba(255,190,0,.45);color:transparent;border-radius:2px;padding:0}
+.textLayer mark.cur{background:rgba(255,120,0,.6);box-shadow:0 0 0 2px rgba(255,120,0,.6)}
+/* highlights sit under the text, so text stays selectable */
+.hls{position:absolute;inset:0;z-index:2;pointer-events:none}
+.hl{position:absolute;border-radius:2px;mix-blend-mode:multiply}
+.hl.yellow{background:rgba(255,214,10,.42)}.hl.green{background:rgba(70,200,110,.32)}.hl.blue{background:rgba(70,150,255,.3)}.hl.pink{background:rgba(255,95,170,.3)}
+.hl.flash{outline:2px solid var(--accent);outline-offset:1px}
+:root[data-mode="dark"] body.dim .hl{mix-blend-mode:screen;opacity:.75}
+.pg .notepin{position:absolute;right:-26px;width:18px;height:18px;border-radius:50%;background:var(--accent-fill);color:var(--accent-on);font-size:11px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:4;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+/* search */
+#find{position:sticky;top:0;z-index:6;display:flex;gap:6px;align-items:center;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+#find input{flex:1;max-width:340px;border:1px solid var(--line-2);border-radius:var(--r);padding:4px 9px;background:var(--surface);outline:none;font-size:13px}
+#find input:focus{border-color:var(--accent)}
+#find .meta{min-width:80px}
+/* the selection toolbar and the highlight card */
+#selbar{position:fixed;z-index:50;display:flex;gap:4px;align-items:center;padding:4px;border-radius:var(--r-lg);background:var(--raised);box-shadow:var(--shadow-pop)}
+#selbar button{border:0;background:none;color:var(--ink);font-size:12.5px;padding:4px 8px;border-radius:var(--r-sm);cursor:pointer}
+#selbar button:hover{background:var(--chip-2)}
+.dotc{width:16px!important;height:16px;padding:0!important;border-radius:50%!important;margin:0 2px;box-shadow:0 0 0 1px rgba(0,0,0,.12) inset}
+.dotc.yellow{background:#f5cf2a!important}.dotc.green{background:#5cc983!important}.dotc.blue{background:#5d9cf5!important}.dotc.pink{background:#f27cb6!important}
+.dotc.on{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--ink)!important}
+#hlcard{position:fixed;z-index:50;width:300px;padding:12px;border-radius:var(--r-lg);background:var(--raised);box-shadow:var(--shadow-pop);font-size:13px}
+#hlcard q{display:block;font:italic 13.5px/1.5 var(--serif);color:var(--muted);max-height:110px;overflow:auto;margin-bottom:8px}
+#hlcard textarea{width:100%;min-height:80px;border:1px solid var(--line-2);border-radius:var(--r);padding:7px 9px;background:var(--surface);outline:none;font:13px/1.5 var(--sans);resize:vertical}
+#hlcard textarea:focus{border-color:var(--accent)}
+#hlcard .row{display:flex;gap:6px;align-items:center;margin-top:8px}
+#hlcard .send{display:flex;gap:6px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+#hlcard .send.hi .mini{border-color:var(--accent);background:var(--accent-soft)}
+#hlcard .sendp{margin-top:8px;max-height:260px;overflow:auto}
+#hlcard .sendp .filter{margin:6px 0}
+#hlcard .pick{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 6px;border-radius:var(--r-sm);cursor:pointer;color:var(--ink);font-size:12.5px}
+#hlcard .pick:hover{background:var(--chip-2)}
+#hlcard .kinds{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.links{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.links .lk{font-size:11px;color:var(--accent-ink);text-decoration:none;border:1px solid var(--accent-line);border-radius:var(--r-sm);padding:0 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.links .lk:hover{background:var(--accent-soft)}
+/* side panel */
+#side{width:380px;flex:none;display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);border-top:1px solid var(--line);background:var(--surface)}
+#side .tabs{display:flex;gap:16px;padding:0 14px;border-bottom:1px solid var(--line);flex:none;overflow-x:auto}
+#side .tabs button{border:0;background:none;color:var(--muted);padding:9px 0 8px;border-bottom:2px solid transparent;cursor:pointer;font-size:12.5px;white-space:nowrap}
+#side .tabs button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:550}
+#side .tabs .n{font-size:11px;color:var(--faint);margin-left:3px}
+#panel{flex:1;overflow:auto;padding:12px 14px 40px}
+#panel .lead{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.ent{padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:var(--r-sm)}
+.ent:hover{background:var(--chip)}
+.ent .pp{font-size:11px;color:var(--faint);display:flex;gap:6px;align-items:center}
+.ent .pp i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.ent .qt{font:italic 13.5px/1.5 var(--serif);color:var(--ink);margin-top:3px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ent .nt{font-size:13px;color:var(--ink);margin-top:4px;white-space:pre-wrap}
+.ent .tt{font-size:13px;color:var(--ink);line-height:1.4}
+.ent .mm{font-size:11.5px;color:var(--muted);margin-top:2px}
+.ent .acts{display:flex;gap:6px;margin-top:5px}
+.mini{font-size:11.5px;border:1px solid var(--line-2);background:none;color:var(--accent-ink);border-radius:var(--r-sm);padding:1px 8px;cursor:pointer;text-decoration:none}
+.mini:hover{border-color:var(--accent-line);background:var(--chip)}
+.toc{list-style:none;margin:0;padding:0}.toc ul{list-style:none;margin:0;padding-left:14px}
+.toc a{display:block;padding:4px 6px;border-radius:var(--r-sm);color:var(--ink);text-decoration:none;font-size:13px}.toc a:hover{background:var(--chip)}
+.eqm{overflow-x:auto;overflow-y:hidden;font-size:13px;padding:2px 0}
+.eqm .katex-display{margin:4px 0}
+.ctx{font-size:12px;color:var(--muted);font-style:italic}
+.bdg{font-size:10.5px;padding:0 6px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap}
+.bdg.same{color:var(--accent-ink);border-color:var(--accent)}.bdg.close{color:var(--ok);border-color:var(--ok)}
+.filter{width:100%;border:1px solid var(--line-2);border-radius:var(--r);padding:5px 9px;background:var(--surface);outline:none;font-size:12.5px;margin-bottom:8px}
+#empty{max-width:520px;margin:12vh auto;text-align:center;color:var(--muted);padding:0 20px}
+#empty h2{font:var(--t-empty);color:var(--ink);margin:0 0 8px}
+#empty ul{text-align:left;font-size:12.5px;color:var(--faint)}
+body.noside #side{display:none}
+@media (max-width:900px){#side{position:fixed;right:0;top:56px;bottom:0;z-index:20;box-shadow:var(--shadow-pop)}}
+</style>
+</head>
+<body>
+<header class="glass">
+  <div class="ttl"><b id="pTitle">Reader</b><span id="pMeta"></span></div>
+  <span class="ctl" id="pgCtl" title="Page (← and → turn pages)"><input id="pgIn" aria-label="Page" inputmode="numeric"><span class="of" id="pgOf"></span></span>
+  <span class="ctl" title="Zoom (− and +)"><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" aria-label="Fit the width">Fit</button><button id="zIn" aria-label="Zoom in">+</button></span>
+  <button class="btn" id="findBtn" title="Search the paper (⌘F / Ctrl+F)">Search</button>
+  <button class="btn" id="dimBtn" title="Dark pages, for reading in the dark theme" hidden>Dark pages</button>
+  <button class="btn" id="qBtn" title="Add it to your reading queue">Queue</button>
+  <a class="btn" id="citesBtn" title="The sentences in which other papers cite this one">Cited by…</a>
+  <a class="btn" id="orig" target="_blank" rel="noopener" title="The paper's own page">Original ↗</a>
+  <button class="btn" id="sideBtn" title="Notes, contents, equations, references and figures (⌘. / Ctrl+.)">Panel</button>
+</header>
+<main>
+  <div id="doc" tabindex="-1">
+    <div id="find" hidden><input id="findIn" placeholder="Search this paper" aria-label="Search this paper"><span class="meta" id="findN"></span>
+      <button class="btn" id="findPrev" aria-label="Previous match">↑</button><button class="btn" id="findNext" aria-label="Next match">↓</button><button class="icon" id="findX" aria-label="Close search">✕</button></div>
+    <div id="pages"></div>
+    <div id="empty" hidden></div>
+  </div>
+  <aside id="side" aria-label="About this paper">
+    <nav class="tabs" id="tabs"></nav>
+    <div id="panel"></div>
+  </aside>
+</main>
+<input type="file" id="upIn" accept="application/pdf" hidden>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const PID=new URLSearchParams(location.search).get('paper')||'';
+const R={pdf:null,sizes:[],scale:null,text:[],lines:[],notes:[],tab:'notes',find:{q:'',hits:[],i:-1},eq:null,refs:null,toc:null};
+const get=async u=>{const r=await fetch(u);const j=await r.json().catch(()=>({error:'Bad response'}));if(!r.ok||j.error)throw new Error(j.error||'HTTP '+r.status);return j;};
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(b||{})});
+  const j=await r.json().catch(()=>({error:'Bad response'}));if(!r.ok||j.error)throw new Error(j.error||'HTTP '+r.status);return j;};
+function toast(t,ms){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms||2600);}
+const pref=(k,d)=>{try{const v=localStorage.getItem('rd.reader.'+k);return v===null?d:JSON.parse(v);}catch(_){return d;}};
+const setPref=(k,v)=>{try{localStorage.setItem('rd.reader.'+k,JSON.stringify(v));}catch(_){}};
+const shortAuth=a=>(a||'').split(/,| and /)[0].trim()+(/,| and /.test(a||'')?' et al.':'');
+
+/* ------------------------------------------------ opening the paper */
+async function openPaper(){
+  if(!PID){empty(`<h2>Open a PDF</h2><p>Choose a PDF on this computer, or drop one here. It goes into your library with its PDF, so your highlights and notes stay with it.</p>
+    <p><button class="btn primary" id="pickP">Open a PDF…</button> <a class="btn" href="/library?view=pdfs">Your downloaded PDFs</a></p>`);
+    $('#pickP').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='application/pdf';i.onchange=()=>i.files[0]&&openLocal(i.files[0]);i.click();};return;}
+  empty('<p><span class="spin"></span>Finding the paper’s PDF…</p>');
+  let st;try{st=await get('/api/reader/state?id='+encodeURIComponent(PID));}catch(e){empty(`<h2>Could not open it</h2><p>${esc(e.message)}</p>`);return;}
+  const p=st.paper;document.title=(p.title||'Reader')+' · Reader';$('#pTitle').textContent=p.title||PID;
+  $('#pMeta').innerHTML=[authorLinks(p.authors,3),esc(p.year||''),esc(p.venue||'')].filter(Boolean).join(' · ')+(st.source?'  ·  PDF from '+esc(st.source):'');
+  $('#pTitle').title=p.title||'';$('#orig').href=p.url||('https://doi.org/'+(p.doi||''));$('#orig').hidden=!(p.url||p.doi);
+  renderMath($('#pTitle'));
+  syncQueue(st.queued);$('#citesBtn').href='/citations?paper='+encodeURIComponent(PID);
+  if(!st.ok){empty(`<h2>No open PDF for this paper</h2><p>It is not on arXiv and no open-access copy is listed, or the copies could not be downloaded. If you have the PDF (from your library’s access, or the authors), add it here; it stays on this computer.</p>
+    <p><button class="btn primary" id="upBtn">Add the PDF from your computer…</button> <a class="btn" href="${esc(p.url||'#')}" target="_blank" rel="noopener">Open the paper’s page ↗</a></p>
+    ${(st.tried||[]).length?`<ul>${st.tried.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`);
+    $('#upBtn').onclick=()=>$('#upIn').click();drawSide();return;}
+  await loadPdf();}
+function empty(html){$('#pages').innerHTML='';const e=$('#empty');e.hidden=!html;e.innerHTML=html||'';}
+/* a PDF from this computer, chosen or dropped: it becomes (or finds) its library paper, then opens here */
+function openLocal(f){if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf')return toast('That is not a PDF.');toast('Opening '+f.name+'…');
+  const fr=new FileReader();fr.onload=async()=>{try{const r=await post('/api/reader/open',{data:fr.result,name:f.name});location.href='/reader?paper='+encodeURIComponent(r.id);}catch(e){toast(e.message,6000);}};fr.readAsDataURL(f);}
+addEventListener('dragover',e=>{if([...(e.dataTransfer.items||[])].some(i=>i.kind==='file'))e.preventDefault();});
+addEventListener('drop',e=>{const f=[...(e.dataTransfer.files||[])].find(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');if(!f)return;e.preventDefault();openLocal(f);});
+$('#upIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(f);});
+  try{await post('/api/reader/upload',{id:PID,data});toast('PDF added.');openPaper();}catch(err){toast(err.message,6000);}};
+
+async function loadPdf(){
+  let doc;try{doc=await pdfjsLib.getDocument({url:'/api/reader/pdf?id='+encodeURIComponent(PID),isEvalSupported:false}).promise;}
+  catch(e){empty(`<h2>The PDF could not be read</h2><p>${esc(e.message)}</p><p><button class="btn" id="upBtn">Use another PDF…</button></p>`);$('#upBtn').onclick=()=>$('#upIn').click();return;}
+  empty('');R.pdf=doc;R.sizes=[];
+  for(let i=1;i<=doc.numPages;i++){const v=(await doc.getPage(i)).getViewport({scale:1});R.sizes.push([v.width,v.height]);}
+  $('#pgOf').textContent='/ '+doc.numPages;
+  R.scale=pref('scale','fit');
+  try{R.notes=(await get('/api/reader/notes?id='+encodeURIComponent(PID))).notes;}catch(_){R.notes=[];}
+  layout();
+  const pos=pref('pos.'+PID,null),want=new URLSearchParams(location.search).get('hl'),wh=want&&R.notes.find(h=>h.id===want);
+  if(wh)setTimeout(()=>flashHl(wh),150);else if(pos)requestAnimationFrame(()=>{$('#doc').scrollTop=pos*$('#doc').scrollHeight;});
+  drawSide();readText();}
+
+/* ------------------------------------------------ pages, drawn when they come into view */
+function scaleNow(){if(R.scale!=='fit')return R.scale;const w=$('#doc').clientWidth-80,mw=Math.max(...R.sizes.map(s=>s[0]));return Math.max(.4,Math.min(2.2,w/mw));}
+let OBS=null;
+function layout(){const sc=scaleNow(),host=$('#pages');host.innerHTML='';if(OBS)OBS.disconnect();
+  OBS=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)draw(e.target);}),{root:$('#doc'),rootMargin:'800px 0px'});
+  R.sizes.forEach(([w,h],i)=>{const d=document.createElement('div');d.className='pg';d.dataset.n=i+1;
+    d.style.width=Math.floor(w*sc)+'px';d.style.height=Math.floor(h*sc)+'px';d.style.setProperty('--scale-factor',sc);
+    d.innerHTML=`<div class="hls"></div><span class="num">${i+1}</span>`;host.appendChild(d);OBS.observe(d);drawHls(d);});
+  pageNow();}
+async function draw(el){const sc=scaleNow();if(el.dataset.sc==String(sc))return;el.dataset.sc=sc;
+  const doc=R.pdf,n=+el.dataset.n,pg=await doc.getPage(n);if(doc!==R.pdf)return;
+  const dpr=window.devicePixelRatio||1,v=pg.getViewport({scale:sc*dpr}),c=document.createElement('canvas');
+  c.width=Math.floor(v.width);c.height=Math.floor(v.height);
+  await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise.catch(()=>{});
+  if(doc!==R.pdf||el.dataset.sc!=String(sc))return;
+  el.querySelector('canvas')?.remove();el.prepend(c);
+  el.querySelector('.textLayer')?.remove();const tl=document.createElement('div');tl.className='textLayer';el.appendChild(tl);
+  try{const tc=await pg.getTextContent();await pdfjsLib.renderTextLayer({textContentSource:tc,container:tl,viewport:pg.getViewport({scale:sc}),textDivs:[]}).promise;}catch(_){}
+  if(R.find.q)markFind(el);}
+function pageNow(){const doc=$('#doc'),mid=doc.scrollTop+doc.clientHeight/3;let n=1;
+  $$('#pages .pg').forEach(p=>{if(p.offsetTop<=mid)n=+p.dataset.n;});if(document.activeElement!==$('#pgIn'))$('#pgIn').value=n;return n;}
+let posT=null;
+$('#doc').addEventListener('scroll',()=>{pageNow();clearTimeout(posT);posT=setTimeout(()=>{const d=$('#doc');if(R.pdf)setPref('pos.'+PID,d.scrollTop/(d.scrollHeight||1));},400);hideSel();});
+function goPage(n,frac){n=Math.max(1,Math.min(R.sizes.length,n|0));const el=$(`#pages .pg[data-n="${n}"]`);if(!el)return;
+  $('#doc').scrollTo({top:el.offsetTop-14+(frac||0)*el.offsetHeight,behavior:'auto'});}
+$('#pgIn').onkeydown=e=>{if(e.key==='Enter'){goPage(+$('#pgIn').value);$('#pgIn').blur();}};
+function zoom(f){const d=$('#doc'),r=d.scrollTop/(d.scrollHeight||1);R.scale=f==='fit'?'fit':Math.max(.4,Math.min(4,scaleNow()*f));setPref('scale',R.scale);layout();d.scrollTop=r*d.scrollHeight;}
+$('#zIn').onclick=()=>zoom(1.15);$('#zOut').onclick=()=>zoom(1/1.15);$('#zFit').onclick=()=>zoom('fit');
+new ResizeObserver(()=>{if(R.scale==='fit'&&R.sizes.length){clearTimeout(R.rz);R.rz=setTimeout(()=>{const d=$('#doc'),r=d.scrollTop/(d.scrollHeight||1);layout();d.scrollTop=r*d.scrollHeight;},150);}}).observe($('#doc'));
+
+/* ------------------------------------------------ the text of every page (search, figures, finding an equation) */
+async function readText(){const doc=R.pdf;R.text=[];R.lines=[];
+  for(let i=1;i<=doc.numPages;i++){const tc=await (await doc.getPage(i)).getTextContent();if(doc!==R.pdf)return;
+    const rows=new Map();tc.items.forEach(it=>{if(!it.str)return;const y=Math.round(it.transform[5]);const k=[...rows.keys()].find(z=>Math.abs(z-y)<3);
+      const key=k===undefined?y:k;if(!rows.has(key))rows.set(key,[]);rows.get(key).push([it.transform[4],it.str]);});
+    const lines=[...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,xs])=>xs.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+    R.lines.push(lines);R.text.push(lines.join(' '));}
+  if(R.tab==='figures')drawSide();}
+
+/* ------------------------------------------------ search */
+function openFind(){$('#find').hidden=false;$('#findIn').focus();$('#findIn').select();}
+function closeFind(){$('#find').hidden=true;R.find={q:'',hits:[],i:-1};$$('.textLayer mark').forEach(m=>m.replaceWith(m.textContent));$$('.textLayer span').forEach(s=>s.normalize());$('#findN').textContent='';}
+$('#findBtn').onclick=()=>$('#find').hidden?openFind():closeFind();$('#findX').onclick=closeFind;
+$('#findIn').oninput=()=>{clearTimeout(R.ft);R.ft=setTimeout(runFind,200);};
+$('#findIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();stepFind(e.shiftKey?-1:1);}if(e.key==='Escape')closeFind();};
+$('#findNext').onclick=()=>stepFind(1);$('#findPrev').onclick=()=>stepFind(-1);
+function runFind(){const q=$('#findIn').value.trim().toLowerCase();R.find={q,hits:[],i:-1};
+  $$('.textLayer mark').forEach(m=>m.replaceWith(m.textContent));$$('.textLayer span').forEach(s=>s.normalize());
+  if(q.length<2){$('#findN').textContent='';return;}
+  R.text.forEach((t,i)=>{const s=t.toLowerCase();let k=s.indexOf(q);while(k>=0){R.find.hits.push(i+1);k=s.indexOf(q,k+q.length);}});
+  $('#findN').textContent=R.text.length<R.sizes.length?'Reading the text…':R.find.hits.length?R.find.hits.length+' found':'Not found';
+  $$('#pages .pg').forEach(markFind);if(R.find.hits.length)stepFind(1);}
+function markFind(el){const q=R.find.q;if(!q)return;el.querySelectorAll('.textLayer span').forEach(sp=>{if(sp.children.length)return;const t=sp.textContent,lo=t.toLowerCase();if(!lo.includes(q))return;
+  let out='',k=0,j;while((j=lo.indexOf(q,k))>=0){out+=esc(t.slice(k,j))+'<mark>'+esc(t.slice(j,j+q.length))+'</mark>';k=j+q.length;}sp.innerHTML=out+esc(t.slice(k));});}
+function stepFind(d){const h=R.find.hits;if(!h.length)return;R.find.i=(R.find.i+d+h.length)%h.length;const n=h[R.find.i];
+  $('#findN').textContent=(R.find.i+1)+' of '+h.length+' · p. '+n;goPage(n);
+  setTimeout(()=>{const ms=$$(`#pages .pg[data-n="${n}"] .textLayer mark`);$$('.textLayer mark.cur').forEach(m=>m.classList.remove('cur'));
+    const before=h.slice(0,R.find.i).filter(x=>x===n).length,m=ms[before]||ms[0];if(m){m.classList.add('cur');m.scrollIntoView({block:'center'});}},350);}
+
+/* ------------------------------------------------ highlights */
+const COLS=['yellow','green','blue','pink'];
+function drawHls(el){const n=+el.dataset.n,box=el.querySelector('.hls');if(!box)return;
+  el.querySelectorAll('.notepin').forEach(x=>x.remove());
+  box.innerHTML=R.notes.filter(h=>h.page===n).map(h=>h.rects.map(([x,y,w,hh])=>`<div class="hl ${h.color}" data-h="${h.id}" style="left:${x*100}%;top:${y*100}%;width:${w*100}%;height:${hh*100}%"></div>`).join('')).join('');
+  R.notes.filter(h=>h.page===n&&h.note).forEach(h=>{const r=h.rects[0];if(!r)return;const p=document.createElement('span');p.className='notepin';p.textContent='✎';p.title=h.note.slice(0,200);
+    p.style.top=`calc(${r[1]*100}% - 2px)`;p.onclick=()=>hlCard(h);el.appendChild(p);});}
+function redrawHls(){$$('#pages .pg').forEach(drawHls);if(R.tab==='notes')drawSide();}
+function selectionOnPage(){const s=getSelection();if(!s.rangeCount||s.isCollapsed)return null;const rg=s.getRangeAt(0);
+  const pg=(rg.commonAncestorContainer.nodeType===1?rg.commonAncestorContainer:rg.commonAncestorContainer.parentElement).closest('.pg');
+  const quote=s.toString().replace(/\s+/g,' ').trim();if(!quote)return null;
+  const startPg=(rg.startContainer.parentElement||rg.startContainer).closest('.pg');const el=pg||startPg;if(!el)return null;
+  const b=el.getBoundingClientRect(),rects=[];
+  for(const r of rg.getClientRects()){if(r.width<1||r.height<2)continue;if(r.top>b.bottom||r.bottom<b.top)continue;
+    const x=(Math.max(r.left,b.left)-b.left)/b.width,y=(r.top-b.top)/b.height,w=(Math.min(r.right,b.right)-Math.max(r.left,b.left))/b.width,h=r.height/b.height;
+    if(!rects.some(q=>Math.abs(q[0]-x)<.002&&Math.abs(q[1]-y)<.002&&Math.abs(q[2]-w)<.004))rects.push([x,y,w,h]);}
+  return rects.length?{page:+el.dataset.n,rects,quote,end:rg.getBoundingClientRect()}:null;}
+function hideSel(){const b=$('#selbar');if(b)b.remove();}
+$('#doc').addEventListener('mouseup',e=>{if(e.target.closest('#find'))return;setTimeout(()=>{
+  hideSel();const sel=selectionOnPage();
+  if(!sel){const hit=hitHl(e);if(hit)hlCard(hit);return;}
+  const b=document.createElement('div');b.id='selbar';
+  b.innerHTML=COLS.map(c=>`<button class="dotc ${c}" data-c="${c}" title="Highlight ${c}" aria-label="Highlight ${c}"></button>`).join('')+'<button data-a="note">Note</button><button data-a="send" title="Highlight it and send it to a note or a Research project">Send…</button><button data-a="copy">Copy</button><button data-a="find">Find</button>';
+  document.body.appendChild(b);const r=sel.end;b.style.top=Math.max(8,r.top-44)+'px';b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,r.left+r.width/2-b.offsetWidth/2))+'px';
+  b.onmousedown=ev=>ev.preventDefault();
+  b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>addHl(sel,x.dataset.c));
+  b.querySelector('[data-a=note]').onclick=async()=>{const h=await addHl(sel,'yellow');if(h)hlCard(h,true);};
+  b.querySelector('[data-a=send]').onclick=async()=>{const h=await addHl(sel,'yellow');if(h){hlCard(h);const c=$('#hlcard');c.querySelector('.send').classList.add('hi');}};
+  b.querySelector('[data-a=copy]').onclick=()=>{navigator.clipboard.writeText(sel.quote+' (p. '+sel.page+')').then(()=>toast('Copied, with its page.'));hideSel();};
+  b.querySelector('[data-a=find]').onclick=()=>{openFind();$('#findIn').value=sel.quote.slice(0,80);runFind();hideSel();};},10);});
+function hitHl(e){const pg=e.target.closest&&e.target.closest('.pg');if(!pg)return null;const b=pg.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+  return R.notes.find(h=>h.page===+pg.dataset.n&&h.rects.some(([rx,ry,rw,rh])=>x>=rx&&x<=rx+rw&&y>=ry&&y<=ry+rh))||null;}
+async function addHl(sel,color){hideSel();getSelection().removeAllRanges();
+  try{const h=await post('/api/reader/note',{paper:PID,page:sel.page,rects:sel.rects,quote:sel.quote,color});h.rects=JSON.parse(h.rects||'[]');R.notes.push(h);
+    R.notes.sort((a,b)=>a.page-b.page||(a.rects[0]||[0,0])[1]-(b.rects[0]||[0,0])[1]);redrawHls();return h;}catch(e){toast(e.message);return null;}}
+function hlCard(h,focus){$('#hlcard')?.remove();const c=document.createElement('div');c.id='hlcard';
+  c.innerHTML=`<q>${esc(h.quote)}</q><textarea placeholder="Your note on this passage (Markdown and $math$ are fine)">${esc(h.note||'')}</textarea>
+    <div class="row">${COLS.map(x=>`<button class="dotc ${x} ${h.color===x?'on':''}" data-c="${x}" aria-label="${x}"></button>`).join('')}<span class="grow"></span>
+    <button class="mini" data-a="del">Delete</button><button class="btn primary" data-a="ok">Done</button></div>
+    <div class="send"><span class="meta">Send to</span><button class="mini" data-s="note">Note…</button><button class="mini" data-s="project">Research project…</button></div>
+    ${linksHTML(h)}<div class="sendp" hidden></div>`;
+  document.body.appendChild(c);const el=$$(`.hl[data-h="${h.id}"]`)[0],r=el?el.getBoundingClientRect():{left:innerWidth/2,bottom:120};
+  c.style.left=Math.max(8,Math.min(innerWidth-c.offsetWidth-8,r.left))+'px';c.style.top=Math.max(8,Math.min(innerHeight-c.offsetHeight-8,r.bottom+8))+'px';
+  const ta=c.querySelector('textarea');if(focus)ta.focus();
+  const save=async extra=>{try{const n=await post('/api/reader/note',Object.assign({id:h.id,note:ta.value},extra||{}));Object.assign(h,{note:n.note,color:n.color});redrawHls();}catch(e){toast(e.message);}};
+  c.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{await save({color:b.dataset.c});c.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b));});
+  c.querySelector('[data-a=ok]').onclick=async()=>{await save();c.remove();};
+  c.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{await save();sendPanel(c.querySelector('.sendp'),h,b.dataset.s);});
+  c.querySelector('[data-a=del]').onclick=async()=>{try{await post('/api/reader/note-delete',{id:h.id});R.notes=R.notes.filter(x=>x.id!==h.id);redrawHls();c.remove();}catch(e){toast(e.message);}};
+  ta.onkeydown=e=>{if(e.key==='Escape'){save();c.remove();}if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){save();c.remove();}};
+  setTimeout(()=>document.addEventListener('mousedown',function out(e){if(!c.contains(e.target)){save();c.remove();document.removeEventListener('mousedown',out);}}),0);}
+/* where a highlight went: the notes and project items made from it, each a link */
+function linksHTML(h){const L=h.links||[];if(!L.length)return '';
+  return `<div class="links">${L.map(l=>l.kind==='note'?`<a class="lk" href="/notes?note=${encodeURIComponent(l.id)}">✎ ${esc(l.title)}</a>`
+    :`<a class="lk" href="/research?p=${encodeURIComponent(l.project)}">◆ ${esc(l.title)} · ${esc(l.as)}</a>`).join('')}</div>`;}
+const SEND_KINDS=[['claim','Claim'],['result','Result'],['method','Method'],['assumption','Assumption'],['question','Open question'],['hypothesis','Hypothesis'],['concept','Concept'],['equation','Equation'],['note','Note']];
+let NOTE_LIST=null,PROJ_LIST=null;
+async function sendPanel(box,h,to){box.hidden=false;box.innerHTML='<span class="meta">Loading…</span>';
+  const done=async r=>{await reloadNotes();const nh=R.notes.find(x=>x.id===h.id);if(nh)Object.assign(h,nh);
+    toast(to==='note'?'Added to the note “'+r.note.title+'”, with a link back to this passage.':'Added to the project, with a link back to this passage.',4000);
+    const card=box.closest('#hlcard');if(card){const old=card.querySelector('.links');const html=linksHTML(h);if(old)old.outerHTML=html||'';else if(html)box.insertAdjacentHTML('beforebegin',html);}box.hidden=true;};
+  if(to==='note'){try{NOTE_LIST=NOTE_LIST||(await get('/api/notes')).notes;}catch(e){box.innerHTML=esc(e.message);return;}
+    box.innerHTML=`<button class="btn" data-n="">+ A new note</button><input class="filter" placeholder="…or add it to a note: type to find one">
+      <div class="nl">${NOTE_LIST.slice(0,8).map(n=>`<button class="pick" data-n="${esc(n.id)}">${esc(n.title||'Untitled note')}</button>`).join('')}</div>`;
+    const f=box.querySelector('input');f.oninput=()=>{const q=f.value.toLowerCase();box.querySelector('.nl').innerHTML=NOTE_LIST.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q)).slice(0,8)
+      .map(n=>`<button class="pick" data-n="${esc(n.id)}">${esc(n.title||'Untitled note')}</button>`).join('');wire();};
+    const wire=()=>box.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{try{const r=await post('/api/reader/send',{id:h.id,to:'note',note_id:b.dataset.n});NOTE_LIST=null;done(r);}catch(e){toast(e.message);}});wire();f.focus();}
+  else{try{PROJ_LIST=PROJ_LIST||(await get('/api/research')).projects.filter(p=>p.status!=='done');}catch(e){box.innerHTML=esc(e.message);return;}
+    if(!PROJ_LIST.length){box.innerHTML='<span class="meta">No research projects yet. <a href="/research">Start one</a>.</span>';return;}
+    const last=pref('sendProject','');
+    box.innerHTML=`<label class="meta">Project</label><select class="filter" id="spP">${PROJ_LIST.map(p=>`<option value="${esc(p.id)}" ${p.id===last?'selected':''}>${esc(p.title)}</option>`).join('')}</select>
+      <label class="meta">As</label><div class="kinds">${SEND_KINDS.map(([k,n])=>`<button class="pick" data-k="${k}">${n}</button>`).join('')}</div>`;
+    box.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const pid=box.querySelector('#spP').value;setPref('sendProject',pid);
+      try{done(await post('/api/reader/send',{id:h.id,to:'project',project:pid,kind:b.dataset.k}));}catch(e){toast(e.message);}});}}
+async function reloadNotes(){try{const n=(await get('/api/reader/notes?id='+encodeURIComponent(PID))).notes;R.notes=n;}catch(_){}
+  if(R.tab==='notes')drawSide();}
+function flashHl(h){goPage(h.page,Math.max(0,((h.rects[0]||[0,0])[1])-.15));setTimeout(()=>{$$(`.hl[data-h="${h.id}"]`).forEach(x=>{x.classList.add('flash');setTimeout(()=>x.classList.remove('flash'),1600);});},300);}
+
+/* ------------------------------------------------ the side panel */
+const TABS=[['notes','Notes'],['contents','Contents'],['equations','Equations'],['refs','References'],['figures','Figures']];
+function drawSide(){
+  $('#tabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${R.tab===k?'on':''}">${n}${k==='notes'&&R.notes.length?`<span class="n">${R.notes.length}</span>`:''}</button>`).join('');
+  $('#tabs').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{R.tab=b.dataset.t;setPref('tab',R.tab);drawSide();});
+  ({notes:sideNotes,contents:sideContents,equations:sideEquations,refs:sideRefs,figures:sideFigures})[R.tab]();}
+function sideNotes(){const P=$('#panel');
+  if(!R.notes.length){P.innerHTML='<p class="lead">Select text in the paper to highlight it, in one of four colours, or to add a note. Your highlights and notes are kept with the paper on this desk.</p>';return;}
+  P.innerHTML=`<div class="row" style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button class="mini" id="allNote" title="One note with every highlight, each linked back to its passage">Save all as a note</button><button class="mini" id="cpMd">Copy as Markdown</button><a class="mini" href="/api/reader/notes.md?id=${encodeURIComponent(PID)}">Download .md</a></div>`+
+    R.notes.map(h=>`<div class="ent" data-h="${h.id}"><div class="pp"><i class="hl ${h.color}" style="position:static;mix-blend-mode:normal"></i>p. ${h.page}</div>
+      <div class="qt">${esc(h.quote)}</div>${h.note?`<div class="nt">${esc(h.note)}</div>`:''}${linksHTML(h)}</div>`).join('');
+  $('#allNote').onclick=async()=>{try{const r=await post('/api/reader/send',{paper:PID,all:true,to:'note'});await reloadNotes();
+    toast('Saved as the note “'+r.note.title+'”.',4000);}catch(e){toast(e.message);}};
+  P.querySelectorAll('[data-h]').forEach(e=>{const h=R.notes.find(x=>x.id===e.dataset.h);e.onclick=ev=>{if(!ev.target.closest('a'))flashHl(h);};e.ondblclick=()=>hlCard(h,true);});
+  P.querySelectorAll('.nt').forEach(renderMath);
+  $('#cpMd').onclick=async()=>{const t=await (await fetch('/api/reader/notes.md?id='+encodeURIComponent(PID))).text();navigator.clipboard.writeText(t).then(()=>toast('Copied your notes as Markdown.'));};}
+async function sideContents(){const P=$('#panel');if(!R.pdf){P.innerHTML='';return;}
+  if(R.toc===null){P.innerHTML='<p class="lead">Reading the contents…</p>';
+    try{const ol=await R.pdf.getOutline();R.toc=ol||[];}catch(_){R.toc=[];}}
+  if(R.tab!=='contents')return;
+  const item=o=>`<li><a href="#" data-dest="${esc(JSON.stringify(o.dest||null))}">${esc(o.title)}</a>${o.items&&o.items.length?`<ul>${o.items.map(item).join('')}</ul>`:''}</li>`;
+  P.innerHTML=R.toc.length?`<ul class="toc">${R.toc.map(item).join('')}</ul>`:`<p class="lead">This PDF has no table of contents. Its pages:</p><ul class="toc">${R.sizes.map((_,i)=>`<li><a href="#" data-pg="${i+1}">Page ${i+1}${R.lines[i]&&R.lines[i][0]?' · '+esc(R.lines[i][0].slice(0,60)):''}</a></li>`).join('')}</ul>`;
+  P.querySelectorAll('[data-pg]').forEach(a=>a.onclick=e=>{e.preventDefault();goPage(+a.dataset.pg);});
+  P.querySelectorAll('[data-dest]').forEach(a=>a.onclick=async e=>{e.preventDefault();let d=JSON.parse(a.dataset.dest);
+    try{if(typeof d==='string')d=await R.pdf.getDestination(d);if(!d)return;const idx=await R.pdf.getPageIndex(d[0]);
+      const y=d[3],h=R.sizes[idx][1];goPage(idx+1,typeof y==='number'?Math.max(0,(h-y)/h-.03):0);}catch(_){}});}
+/* where an equation is in the PDF: the page whose text has the words just before it */
+function eqPage(e){const words=(e.context||'').replace(/\$[^$]*\$/g,' ').replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(w=>w.length>3).slice(-5);
+  if(words.length<3||!R.text.length)return 0;const norm=s=>s.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ');
+  const key=norm(words.join(' '));for(let i=0;i<R.text.length;i++)if(norm(R.text[i]).includes(key))return i+1;
+  const ws=words.map(w=>w.toLowerCase());let best=0,bs=0;R.text.forEach((t,i)=>{const n=norm(t),s=ws.filter(w=>n.includes(w)).length;if(s>bs){bs=s;best=i+1;}});return bs>=ws.length-1?best:0;}
+async function sideEquations(){const P=$('#panel');
+  if(!R.eq){P.innerHTML='<p class="lead">Reading the equations from the paper’s LaTeX source…</p>';
+    try{R.eq=await get('/api/eqlinks/paper?id='+encodeURIComponent(PID));if(R.eq.status==='unread')R.eq=await post('/api/eqlinks/read',{id:PID});}catch(e){P.innerHTML=`<p class="lead">${esc(e.message)}</p>`;return;}}
+  if(R.tab!=='equations')return;const r=R.eq;
+  const msg={'not-arxiv':'Equations are read from the paper’s LaTeX source, which arXiv makes open. This paper is not on arXiv.','no-source':'arXiv has only a PDF of this paper, no LaTeX source.',error:'arXiv could not be reached just now. Try again later.'}[r.status];
+  if(msg){P.innerHTML=`<p class="lead">${msg}</p>`;return;}
+  const E=r.equations||[];if(!E.length){P.innerHTML='<p class="lead">No display equations in its source.</p>';return;}
+  const K={same:'Same form',close:'Close form',part:'Shares terms'};
+  P.innerHTML=`<p class="lead">${E.length} equations from the LaTeX source. Where one appears in your other papers, the earliest is named; open them from here.</p>`+
+    E.map(e=>{const pg=eqPage(e),rel=e.related.filter(x=>x.kind!=='part').slice(0,3);
+      return `<div class="ent" ${pg?`data-pg="${pg}"`:''}><div class="pp">(${e.n})${e.label?' '+esc(e.label):''}${pg?' · p. '+pg:''}</div><div class="eqm" data-tex="${esc(e.latex)}"></div>
+        ${rel.map(x=>`<div class="mm"><span class="bdg ${x.kind}">${K[x.kind]}</span> ${x.when==='earlier'?'earlier':x.when==='later'?'later':'same time'}${x.cites==='this-cites'?', cited here':x.cites==='cites-this'?', cites this':''}: <a href="/reader?paper=${encodeURIComponent(x.paper.id)}">${esc(shortAuth(x.paper.authors))}, ${esc(x.paper.year||'')}</a> eq. (${x.n})</div>`).join('')}</div>`;}).join('');
+  P.querySelectorAll('[data-tex]').forEach(el=>{try{katex.render(el.dataset.tex,el,{displayMode:true,throwOnError:false,strict:'ignore'});}catch(_){el.textContent=el.dataset.tex;}});
+  P.querySelectorAll('[data-pg]').forEach(el=>el.onclick=ev=>{if(ev.target.closest('a'))return;goPage(+el.dataset.pg);});}
+async function sideRefs(){const P=$('#panel');
+  if(!R.refs){P.innerHTML='<p class="lead">Looking up the references at OpenAlex…</p>';
+    try{R.refs=(await get('/api/reader/refs?id='+encodeURIComponent(PID))).refs;}catch(e){P.innerHTML=`<p class="lead">${esc(e.message)}</p>`;return;}}
+  if(R.tab!=='refs')return;
+  if(!R.refs.length){P.innerHTML='<p class="lead">OpenAlex lists no references for this paper.</p>';return;}
+  const inLib=R.refs.filter(x=>x.library).length;
+  P.innerHTML=`<p class="lead">${R.refs.length} references from OpenAlex, oldest first${inLib?`; ${inLib} already in your library`:''}.</p><input class="filter" id="rf" placeholder="Filter by title, author or year">
+    <div id="rl"></div>`;
+  const draw=()=>{const q=$('#rf').value.trim().toLowerCase();
+    $('#rl').innerHTML=R.refs.filter(x=>!q||(x.title+' '+x.authors+' '+x.year).toLowerCase().includes(q)).map(x=>`<div class="ent" style="cursor:default"><div class="tt">${esc(x.title)}</div>
+      <div class="mm">${esc(x.authors)}${x.year?' · '+x.year:''}${x.venue?' · '+esc(x.venue):''}</div>
+      <div class="acts">${x.library?`<a class="mini" href="/reader?paper=${encodeURIComponent(x.library)}">Read (in your library)</a>`:x.doi?`<button class="mini" data-add="${esc(x.doi)}">Add to library</button>`:''}${x.doi?`<a class="mini" href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">DOI ↗</a>`:''}</div></div>`).join('');
+    $('#rl').querySelectorAll('.tt').forEach(renderMath);
+    $('#rl').querySelectorAll('[data-add]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await post('/api/library/add',{ref:b.dataset.add});const x=R.refs.find(z=>z.doi===b.dataset.add);if(x)x.library=r.id;toast('Added to your library.');draw();}catch(e){toast(e.message);b.disabled=false;}});};
+  $('#rf').oninput=draw;draw();}
+function sideFigures(){const P=$('#panel');
+  if(R.lines.length<R.sizes.length){P.innerHTML='<p class="lead">Reading the paper’s text…</p>';return;}
+  const out=[];R.lines.forEach((lines,i)=>lines.forEach((l,j)=>{const m=l.match(/^(fig\.?|figure|table|tab\.)\s*(s?\d+)\s*[.:|]\s*(.*)$/i);  // a caption: "FIG. 1." or "Figure 2:", not "Fig. 1(a) shows"
+    if(m&&(m[3].length>8||lines[j+1])){const kind=/^t/i.test(m[1])?'Table':'Figure',cap=(m[3]+' '+(lines[j+1]||'')+' '+(lines[j+2]||'')).trim();
+      if(!out.some(o=>o.kind===kind&&o.n===m[2]))out.push({kind,n:m[2],page:i+1,cap:cap.slice(0,240)});}}));
+  P.innerHTML=out.length?`<p class="lead">Figures and tables found by their captions.</p>`+out.map(o=>`<div class="ent" data-pg="${o.page}"><div class="pp">${o.kind} ${esc(o.n)} · p. ${o.page}</div><div class="tt">${esc(o.cap)}${o.cap.length>=240?'…':''}</div></div>`).join('')
+    :'<p class="lead">No figure or table captions were found in the text.</p>';
+  P.querySelectorAll('[data-pg]').forEach(el=>el.onclick=()=>goPage(+el.dataset.pg));}
+
+/* ------------------------------------------------ the reading queue */
+function syncQueue(on){const b=$('#qBtn');b.textContent=on?'✓ Queued':'Queue';b.classList.toggle('on',!!on);b.title=on?'In your reading queue. Click to take it out.':'Add it to your reading queue';b.dataset.on=on?1:'';}
+$('#qBtn').onclick=async()=>{const on=!!$('#qBtn').dataset.on;
+  try{await post('/api/inbox',{kind:'queue',id:PID,action:on?'remove':'add'});syncQueue(!on);toast(on?'Out of the queue.':'In your reading queue.');}catch(e){toast(e.message);}};
+/* ------------------------------------------------ panel, dark pages, keys */
+function setSide(on){document.body.classList.toggle('noside',!on);setPref('side',on);$('#sideBtn').classList.toggle('on',on);}
+$('#sideBtn').onclick=()=>setSide(document.body.classList.contains('noside'));
+function syncDim(){const dark=document.documentElement.dataset.mode==='dark';$('#dimBtn').hidden=!dark;document.body.classList.toggle('dim',dark&&pref('dim',false));$('#dimBtn').classList.toggle('on',dark&&pref('dim',false));}
+$('#dimBtn').onclick=()=>{setPref('dim',!pref('dim',false));syncDim();};addEventListener('rd-theme',syncDim);
+document.addEventListener('keydown',e=>{const typing=e.target.closest&&e.target.closest('input,textarea,[contenteditable]');
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='f'){e.preventDefault();openFind();return;}
+  if((e.metaKey||e.ctrlKey)&&e.key==='.'){e.preventDefault();setSide(document.body.classList.contains('noside'));return;}
+  if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){e.preventDefault();goPage(pageNow()+1);}
+  else if(e.key==='ArrowLeft'){e.preventDefault();goPage(pageNow()-1);}
+  else if(e.key==='+'||e.key==='='){zoom(1.15);}else if(e.key==='-'){zoom(1/1.15);}else if(e.key==='0'){zoom('fit');}
+  else if(e.key==='Escape'){hideSel();$('#hlcard')?.remove();}});
+R.tab=pref('tab','notes');setSide(pref('side',true));syncDim();
+makeResizable($('#side'),'reader',300,720);
+openPaper();
+</script>
+</body>
+</html>

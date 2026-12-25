@@ -1,0 +1,192 @@
+{
+ "name": "Cell mechanics researcher (example)",
+ "description": "A fictional postdoc studying collective migration and jamming of epithelial monolayers, with 10 classic papers, 5 method lessons and a feed set-up.",
+ "profile": {
+  "field": "Cell and tissue mechanics (biophysics)",
+  "current": "How do epithelial monolayers on soft hydrogels switch between jammed and migrating states, and how do substrate stiffness and cell-cell junction tension set the transition? I measure traction and intercellular stresses during wound closure and want to test vertex-model predictions of the cell shape index.",
+  "methods": "Traction force microscopy (Fourier-transform traction cytometry), monolayer stress microscopy, particle image velocimetry of cell flows, live confocal imaging, polyacrylamide gels of tunable stiffness, vertex and self-propelled Voronoi model simulations in Python, image segmentation.",
+  "paper": "Example researcher (fictional): postdoc in a biophysics lab working on collective cell migration, tissue rheology and mechanotransduction."
+ },
+ "config": {
+  "arxiv_categories": [
+   "physics.bio-ph",
+   "cond-mat.soft",
+   "q-bio.CB",
+   "q-bio.TO"
+  ],
+  "search_terms": [
+   "traction force microscopy",
+   "monolayer stress microscopy",
+   "collective cell migration",
+   "epithelial monolayer",
+   "unjamming transition",
+   "jamming",
+   "vertex model",
+   "shape index",
+   "substrate stiffness",
+   "durotaxis",
+   "mechanotransduction",
+   "junction tension",
+   "plithotaxis",
+   "tissue rheology",
+   "active nematic",
+   "wound healing"
+  ],
+  "use_biorxiv": true,
+  "biorxiv_categories": [
+   "biophysics",
+   "cell biology",
+   "bioengineering"
+  ],
+  "lists": {
+   "forces": "Forces and traction",
+   "tissue": "Tissue mechanics",
+   "models": "Models and theory",
+   "methods": "Methods"
+  }
+ },
+ "papers": [
+  {
+   "id": "doi:10.1126/science.1116995",
+   "title": "Tissue Cells Feel and Respond to the Stiffness of Their Substrate",
+   "authors": "Discher, Janmey, Wang",
+   "year": "2005",
+   "venue": "Science",
+   "url": "https://doi.org/10.1126/science.1116995",
+   "list": "forces",
+   "why": "The reference for why substrate stiffness matters at all; read before choosing gel stiffnesses."
+  },
+  {
+   "id": "doi:10.1016/j.cell.2006.06.044",
+   "title": "Matrix Elasticity Directs Stem Cell Lineage Specification",
+   "authors": "Engler, Sen, Sweeney, Discher",
+   "year": "2006",
+   "venue": "Cell",
+   "url": "https://doi.org/10.1016/j.cell.2006.06.044",
+   "list": "forces",
+   "why": "Shows stiffness can change cell fate, a confound to control for in long monolayer experiments."
+  },
+  {
+   "id": "doi:10.1152/ajpcell.00270.2001",
+   "title": "Traction fields, moments, and strain energy that cells exert on their surroundings",
+   "authors": "Butler, Tolic, Fabry, Fredberg",
+   "year": "2002",
+   "venue": "Am. J. Physiol. Cell Physiol.",
+   "url": "https://doi.org/10.1152/ajpcell.00270.2001",
+   "list": "methods",
+   "why": "The Fourier-transform traction cytometry method behind most TFM pipelines, including its regularisation choices."
+  },
+  {
+   "id": "doi:10.1038/nphys1269",
+   "title": "Physical forces during collective cell migration",
+   "authors": "Trepat, Wasserman, Angelini, Millet, Weitz, Butler, Fredberg",
+   "year": "2009",
+   "venue": "Nature Physics",
+   "url": "https://doi.org/10.1038/nphys1269",
+   "list": "forces",
+   "why": "Introduced monolayer stress microscopy: the intercellular stresses you want to measure during wound closure."
+  },
+  {
+   "id": "doi:10.1016/j.cub.2007.11.049",
+   "title": "The Influence of Cell Mechanics, Cell-Cell Interactions, and Proliferation on Epithelial Packing",
+   "authors": "Farhadifar, Roper, Aigouy, Eaton, Julicher",
+   "year": "2007",
+   "venue": "Current Biology",
+   "url": "https://doi.org/10.1016/j.cub.2007.11.049",
+   "list": "models",
+   "why": "The vertex model energy (area elasticity, line tension, perimeter contractility) your simulations start from."
+  },
+  {
+   "id": "doi:10.1038/nphys3471",
+   "title": "A density-independent rigidity transition in biological tissues",
+   "authors": "Bi, Lopez, Schwarz, Manning",
+   "year": "2015",
+   "venue": "Nature Physics",
+   "url": "https://doi.org/10.1038/nphys3471",
+   "list": "models",
+   "why": "Predicts unjamming at a critical cell shape index (about 3.81): the prediction to test against your images."
+  },
+  {
+   "id": "doi:10.1038/nphys3224",
+   "title": "Active gel physics",
+   "authors": "Prost, Julicher, Joanny",
+   "year": "2015",
+   "venue": "Nature Physics",
+   "url": "https://doi.org/10.1038/nphys3224",
+   "list": "models",
+   "why": "Continuum theory of active cytoskeletal stresses, for linking cell-scale forces to tissue flows."
+  },
+  {
+   "id": "doi:10.1146/annurev-conmatphys-031218-013516",
+   "title": "Physical Models of Collective Cell Migration",
+   "authors": "Alert, Trepat",
+   "year": "2019",
+   "venue": "Annu. Rev. Condens. Matter Phys.",
+   "url": "https://doi.org/10.1146/annurev-conmatphys-031218-013516",
+   "list": "tissue",
+   "why": "Map of the models (particle, vertex, continuum) and what each predicts for migrating monolayers."
+  },
+  {
+   "id": "doi:10.1038/nature08908",
+   "title": "Cell mechanics and the cytoskeleton",
+   "authors": "Fletcher, Mullins",
+   "year": "2010",
+   "venue": "Nature",
+   "url": "https://doi.org/10.1038/nature08908",
+   "list": "tissue",
+   "why": "Short review of where cellular forces come from; good grounding for interpreting tractions."
+  },
+  {
+   "id": "doi:10.1038/s41586-018-0479-2",
+   "title": "A fluid-to-solid jamming transition underlies vertebrate body axis elongation",
+   "authors": "Mongera, Rowghanian, Gustafson, Shelton, Kealhofer, Carn, Serwane, Lucio, Giammona, Campas",
+   "year": "2018",
+   "venue": "Nature",
+   "url": "https://doi.org/10.1038/s41586-018-0479-2",
+   "list": "tissue",
+   "why": "In vivo evidence that tissues jam and unjam, with a measurement approach (droplet probes) worth knowing."
+  }
+ ],
+ "lessons": [
+  {
+   "id": "cm-fttc",
+   "title": "Traction reconstruction: FTTC and regularisation",
+   "source": "Butler et al. 2002",
+   "problem": "Tractions are inferred from bead displacements by inverting an elastic problem, which amplifies noise. Without a principled regularisation parameter, traction magnitudes, and any stiffness comparison built on them, are arbitrary.",
+   "method": "In Fourier space the Boussinesq solution gives u(k) = G(k) T(k) for a gel of Young's modulus E and Poisson ratio nu. Fourier-transform traction cytometry inverts this with Tikhonov regularisation: T = (G^T G + lambda^2 I)^-1 G^T u. Choose lambda with an L-curve or by cross-validation, report it, and check that total strain energy U = 1/2 sum T . u is stable around the chosen lambda.",
+   "exercise": "Take one field of bead displacements, reconstruct tractions for five values of lambda spanning two decades, plot the L-curve, and report how the strain energy changes between the gentlest and strongest regularisation."
+  },
+  {
+   "id": "cm-piv",
+   "title": "PIV for cell flows: window size and validation",
+   "source": "Standard PIV practice",
+   "problem": "Velocity fields of migrating monolayers drive every downstream quantity (correlation lengths, order parameters). PIV window size and overlap set the spatial resolution, and bad vectors bias everything that follows.",
+   "method": "Cross-correlate interrogation windows between frames; the correlation peak gives the displacement. Use windows of 2-4 cell diameters with 50% overlap. Validate with a normalised median test, replace outliers, and smooth lightly. The velocity correlation function C(r) = <v(0).v(r)>/<v^2> gives the correlation length.",
+   "exercise": "Run PIV on a wound-closure movie at three window sizes and compare the velocity correlation length; decide which window resolves the flow without averaging it away."
+  },
+  {
+   "id": "cm-vertex",
+   "title": "Vertex models and the shape index",
+   "source": "Farhadifar et al. 2007; Bi et al. 2015",
+   "problem": "Claims about jamming need a quantitative bridge between cell shapes in images and a model's rigidity transition.",
+   "method": "E = sum_i [K_A (A_i - A0)^2 + K_P (P_i - P0)^2]. With p0 = P0/sqrt(A0), the model is rigid for p0 below about 3.81 and fluid above it. The observed shape index q = <P/sqrt(A)> tracks p0 in the fluid phase, so segmented images give a direct test.",
+   "exercise": "Segment one jammed and one migrating monolayer image, compute the distribution of q, and compare its mean with 3.81. Then simulate a vertex model at p0 = 3.7 and 3.9 and compare the q distributions."
+  },
+  {
+   "id": "cm-rheology",
+   "title": "Fitting viscoelastic and power-law rheology",
+   "source": "Tissue rheology practice",
+   "problem": "Creep or relaxation data from cells and tissues often fit several models equally well, so parameter values depend on an unexamined model choice.",
+   "method": "Compare a Kelvin-Voigt or standard linear solid fit with a power-law (structural damping) model, G*(w) = G0 (iw/w0)^beta. Fit in log space, compare models by AIC, and report beta: near 0 is solid-like, near 1 fluid-like.",
+   "exercise": "Fit a creep curve with a standard linear solid and a power law, compare the AIC values, and say which one you would report and why."
+  },
+  {
+   "id": "cm-stats",
+   "title": "Statistics for cell data: nested samples",
+   "source": "Biostatistics practice",
+   "problem": "Cells from the same dish or gel are not independent. Treating each cell as a sample inflates significance.",
+   "method": "Use a mixed-effects model with dish as a random effect, or aggregate per dish and test dish means. Bootstrap by resampling dishes, not cells, to get confidence intervals. Report the number of dishes and of independent experiments.",
+   "exercise": "Re-analyse one comparison (e.g. traction on soft vs stiff gels) three ways: per cell, per dish mean, and mixed-effects. Report how the p-value and confidence interval change."
+  }
+ ]
+}

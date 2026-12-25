@@ -1,0 +1,53 @@
+\documentclass[aps,prl,reprint,superscriptaddress,amsmath,amssymb]{revtex4-2}
+%% Physical Review: "reprint" gives the journal's two-column look, "preprint" a single-column draft.
+%% Letters are limited to 3750 words, figures and tables included.
+\usepackage{graphicx}
+\usepackage{bm}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+
+\begin{document}
+
+\title{Your title}
+
+\author{First Author}
+\email{first.author@example.org}
+\affiliation{Department, Institution, City, Country}
+\author{Second Author}
+\affiliation{Department, Institution, City, Country}
+
+\date{\today}
+
+\begin{abstract}
+One paragraph: the question, what you did, what you found, and why it matters.
+\end{abstract}
+
+\maketitle
+
+\textit{Introduction.}---State the question and why it matters. A nerve impulse is carried by ions that cross the membrane~\cite{hodgkin1952},
+and its height depends on the sodium outside the cell~\cite{hodgkin1949}.
+
+\textit{Model.}---
+\begin{equation}
+  \partial_t \rho + \nabla\cdot\mathbf{J} = 0 .
+  \label{eq:continuity}
+\end{equation}
+
+\textit{Results.}---
+\begin{figure}[t]
+  \centering
+  % Replace the box with \includegraphics[width=\columnwidth]{figures/your-figure}
+  \fbox{\parbox[c][3.2cm][c]{0.9\columnwidth}{\centering Figure goes here}}
+  \caption{Describe what the figure shows and what the reader should notice.}
+  \label{fig:example}
+\end{figure}
+Figure~\ref{fig:example} shows the main result.
+
+\textit{Discussion.}---What the results mean and what comes next.
+
+\begin{acknowledgments}
+Funding and thanks.
+\end{acknowledgments}
+
+\bibliography{references}
+
+\end{document}

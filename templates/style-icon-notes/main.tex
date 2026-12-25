@@ -1,0 +1,50 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[sfdefault]{FiraSans}
+\usepackage[T1]{fontenc}
+\usepackage{newtxsf}
+\usepackage[margin=2.3cm,top=3.2cm]{geometry}
+\usepackage{xcolor}
+\definecolor{ACC}{HTML}{6C3FC5}
+\definecolor{ACC2}{HTML}{F25F5C}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\AddToShipoutPictureBG{\begin{tikzpicture}[remember picture,overlay]
+  \shade[left color=ACC,right color=ACC2] (current page.north west) rectangle ([yshift=-1.4cm]current page.north east);
+  \node[white,anchor=west] at ([xshift=2.3cm,yshift=-0.7cm]current page.north west) {\bfseries Epidemiology \textperiodcentered\ Lecture notes};
+  \node[white,anchor=east] at ([xshift=-2.3cm,yshift=-0.7cm]current page.north east) {\thepage};
+\end{tikzpicture}}
+\usepackage{fontawesome5}
+\usepackage{awesomebox}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{keyresult}{enhanced,colback=ACC!6,colframe=ACC,arc=4pt,boxrule=0.8pt,
+  title={\faStar\enspace Key result},fonttitle=\bfseries}
+\usepackage{smartdiagram}
+\usepackage{progressbar}
+\usepackage{qrcode}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{ACC}}{\faBookmark\enspace\thesection}{0.6em}{}
+\usepackage[numbers]{natbib}
+\usepackage[colorlinks,allcolors=ACC]{hyperref}
+\pagestyle{empty}
+\begin{document}
+{\Huge\bfseries\color{ACC} How an epidemic ends}\par
+{\large Your Name \quad \faCalendar[regular]\ \today \quad Progress: \progressbar[filledcolor=ACC,width=3cm]{0.4}}\par\bigskip
+\section{Big picture}
+\begin{center}\smartdiagramset{set color list={ACC!80,ACC2!80,ACC!50,ACC2!50},module minimum width=2.4cm,text width=2.2cm}
+\smartdiagram[circular diagram:clockwise]{Infected person,Contact,New infection,Recovery}\end{center}
+\notebox{The SIR model divides people into susceptible, infected and recovered \citep{kermack1927}.}
+\tipbox{Plot the infected fraction on a log scale: early growth is then a straight line \,\faChartLine.}
+\section{Model}
+The susceptible fraction $s$ falls as people meet the infected fraction $i$,
+\begin{equation}
+  \frac{ds}{dt} = -\beta\,s\,i, \qquad \frac{di}{dt} = \beta\,s\,i - \gamma\,i.
+\end{equation}
+
+\begin{keyresult}The number of infected people falls once the susceptible fraction drops below $1/R_0$.\end{keyresult}
+\warningbox{$R_0$ describes the start of an epidemic. Once people are immune or change their behaviour, use the effective number. See \citet{anderson1979}.}
+\section{Read more}
+\begin{tabular}{@{}cl@{}}\qrcode[height=1.6cm]{https://doi.org/10.1098/rspa.1927.0118} & \faBook\ Kermack and McKendrick, \emph{Theory of epidemics} (1927)\end{tabular}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

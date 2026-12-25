@@ -1,0 +1,7 @@
+{
+  "name": "AMS article (mathematics)",
+  "category": "Mathematics",
+  "description": "amsart, the American Mathematical Society article class, with theorem environments set up.",
+  "main": "main.tex",
+  "order": 80
+}

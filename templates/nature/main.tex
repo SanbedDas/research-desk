@@ -1,0 +1,48 @@
+\documentclass{nature}
+%% The nature class (CTAN). Main text, then Methods, references and the addendum.
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+
+\title{Your title}
+\author{First Author$^{1}$ \& Second Author$^{2}$}
+
+\begin{document}
+
+\maketitle
+
+\begin{affiliations}
+ \item Department, Institution, City, Country
+ \item Department, Institution, City, Country
+\end{affiliations}
+
+\begin{abstract}
+One paragraph of about 150 words for a general scientific audience: the question, what you did, what you found,
+and why it matters.
+\end{abstract}
+
+State the question and why it matters. An epidemic can end while many people are still susceptible\cite{kermack1927},
+and such models can be tied to data on real infections\cite{anderson1979}.
+
+\begin{equation}
+  \partial_t \rho + \nabla\cdot\mathbf{J} = 0 .
+\end{equation}
+
+\begin{methods}
+\subsection{Experiments.}
+How the work was done, in enough detail to repeat it.
+
+\subsection{Data availability.}
+Where the data can be found.
+\end{methods}
+
+\bibliographystyle{naturemag}
+\bibliography{references}
+
+\begin{addendum}
+ \item[Acknowledgements] Funding and thanks.
+ \item[Author contributions] Who did what.
+ \item[Competing interests] The authors declare no competing interests.
+ \item[Correspondence] Correspondence and requests for materials should be addressed to F.A. (email: first.author@example.org).
+\end{addendum}
+
+\end{document}

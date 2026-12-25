@@ -1,0 +1,10 @@
+{
+  "name": "Palatino paper",
+  "category": "Styles \u00b7 Papers",
+  "description": "Warm, bookish Palatino text and matching maths (newpx), with small-caps headings and fine spacing. The safest beautiful choice.",
+  "main": "main.tex",
+  "order": 1,
+  "package": "newpxtext, newpxmath, microtype, titlesec",
+  "fonts": "Palatino (TeX Gyre Pagella)",
+  "style": true
+}

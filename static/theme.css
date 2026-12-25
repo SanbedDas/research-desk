@@ -1,0 +1,351 @@
+/* Research Desk theme. An editorial, paper-like light theme and a dark theme tuned for long reading, built from
+   design tokens: every page and component takes its colours, type and radii from the variables below. The accent
+   colours (--accent, --accent-ink, --accent-fill, --accent-on, --accent-soft…) are set by appearance.js from the
+   user's choice, already checked for contrast; the values here are the defaults (Sage) for a page without it. */
+:root,:root[data-mode="dark"],.theme-dark{
+  --bg:#171A18; --bg-2:#1E221F; --surface:#222723; --raised:#272D29;
+  --ink:#ECEEE8; --muted:#A1A69E; --faint:#7F857D;
+  --line:#2F3530; --line-2:#3E453F; --chip:rgba(236,238,232,.035); --chip-2:rgba(236,238,232,.07);
+  --ok:#8CC4A0; --warn:#D9B062; --red:#E39A8E;
+  --accent:#91B7A0; --accent-ink:#9FC3AD; --accent-fill:#91B7A0; --accent-on:#121513; --accent-hover:#A2C2AE;
+  --accent-soft:#2A342D; --accent-soft-2:#35443A; --accent-line:#4F6A5A; --accent-2:#91B7A0; --selection:#3A4D41;
+  --shadow:none; --shadow-pop:0 16px 40px rgba(0,0,0,.45),0 0 0 1px var(--line-2);
+  color-scheme:dark;
+}
+/* Pitch black: the dark theme on #000 (Settings → Appearance), for OLED screens and dark rooms. Panels are a shade
+   above black so they still read as panels; lines are dimmer so they do not glare. */
+:root[data-mode="dark"][data-black]{
+  --bg:#000000; --bg-2:#060606; --surface:#0C0C0C; --raised:#141414;
+  --ink:#EDEDED; --muted:#A3A3A3; --faint:#7E7E7E;
+  --line:#1C1C1C; --line-2:#2B2B2B; --chip:rgba(255,255,255,.035); --chip-2:rgba(255,255,255,.07);
+  --shadow-pop:0 16px 40px rgba(0,0,0,.7),0 0 0 1px var(--line-2);
+}
+:root[data-mode="light"],.theme-light{
+  --bg:#F7F6F2; --bg-2:#F0EFE9; --surface:#FFFFFF; --raised:#FFFFFF;
+  --ink:#242620; --muted:#6E7068; --faint:#8A8C83;
+  --line:#E5E3DC; --line-2:#D5D2C9; --chip:rgba(36,38,32,.03); --chip-2:rgba(36,38,32,.06);
+  --ok:#3D7A57; --warn:#946512; --red:#B4483C;
+  --accent:#527C6C; --accent-ink:#4A7062; --accent-fill:#527C6C; --accent-on:#FFFFFF; --accent-hover:#486D5F;
+  --accent-soft:#EAF0EB; --accent-soft-2:#DCE7DF; --accent-line:#A9C0B5; --accent-2:#527C6C; --selection:#CFDED5;
+  --shadow:0 1px 2px rgba(36,38,32,.04); --shadow-pop:0 12px 32px rgba(36,38,32,.12),0 0 0 1px var(--line-2);
+  color-scheme:light;
+}
+:root{
+  --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r-sm:4px; --r:6px; --r-lg:8px;
+  --rail-w:212px;
+  /* the names older pages use, mapped onto the tokens */
+  --bg0:var(--bg); --bg1:var(--bg-2); --glass:var(--surface); --glass-2:var(--raised); --glass-3:var(--chip);
+  --hi:transparent; --pop:var(--raised); --grad:var(--accent-fill); --grad-text:var(--ink); --user-ink:var(--ink);
+  --glow:0 0 0 3px var(--accent-soft-2);
+}
+:root[data-rail="closed"],:root[data-rail-auto="closed"]{--rail-w:60px}
+/* opened over the page in a narrow window: the page keeps its 60px margin, the sidebar lies on top at full width */
+:root[data-rail-overlay]{--rail-w:60px}
+:root[data-rail-overlay] #rail{width:212px!important;z-index:70;box-shadow:var(--shadow-pop)}
+/* the theme menu that common.js adds to each page's header */
+.theme-btn{border:1px solid var(--line-2);background:var(--surface);color:var(--muted);border-radius:var(--r);height:28px;min-width:28px;
+  padding:0 8px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:5px;flex:none}
+.theme-btn:hover{color:var(--ink);border-color:var(--accent-line)}
+.theme-menu{position:fixed;z-index:80;min-width:210px;padding:6px;border-radius:var(--r-lg);background:var(--raised);box-shadow:var(--shadow-pop);font-size:13px}
+.theme-menu .tm-h{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:600;padding:6px 8px 4px}
+.theme-menu button,.theme-menu a{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--ink);padding:6px 8px;border-radius:var(--r-sm);
+  cursor:pointer;text-decoration:none;font:inherit;text-align:left}
+.theme-menu button:hover,.theme-menu a:hover{background:var(--chip-2)}
+.theme-menu button.on{color:var(--accent-ink)}.theme-menu button.on::after{content:"✓";margin-left:auto}
+.theme-menu hr{border:0;border-top:1px solid var(--line);margin:5px 2px}
+.theme-menu .sw{display:flex;gap:5px;padding:4px 8px 6px;flex-wrap:wrap}
+.theme-menu .sw i{width:18px;height:18px;border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px var(--line-2) inset}
+.theme-menu .sw i.on{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--ink)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14.5px/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  font-feature-settings:"kern","liga"}
+a{color:var(--accent-ink);text-decoration-color:color-mix(in srgb,var(--accent-ink) 40%,transparent);text-underline-offset:2px}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select{accent-color:var(--accent-fill)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::selection{background:var(--selection)}
+*{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:9px;border:2px solid transparent;background-clip:padding-box}
+h1,h2,h3{font-weight:600;letter-spacing:-.005em}
+/* One type scale for every page: the page title in the header, section titles, card titles, the title of the item a
+   detail pane shows, an empty state's title, and the small uppercase labels over lists and fields. Pages use these
+   instead of their own sizes. */
+:root{--t-page:600 22px/1.2 var(--serif);--t-sec:600 18px/1.25 var(--serif);--t-card:600 16px/1.25 var(--serif);
+  --t-item:600 19px/1.3 var(--serif);--t-empty:600 20px/1.3 var(--serif);--t-label:600 11px/1.3 var(--sans);--t-label-ls:.08em;--t-sub:12.5px}
+
+/* no decorative background: the paper is the background */
+.bg{display:none!important}
+
+/* a panel: a quiet surface with a hairline border, no blur, almost no shadow */
+.glass{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+/* page headers are not panels: a title row on the page itself, over a hairline */
+header.glass{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;
+  padding-left:4px!important;padding-right:0!important}
+header.glass h1{font-family:var(--serif)!important;font-weight:600;font-size:22px!important;letter-spacing:-.01em;line-height:1.2!important}
+/* every page header: the same height and padding, never squeezed by a long page below it; its note in one style */
+header.glass{flex:none!important;box-sizing:border-box;min-height:52px;padding-top:8px!important;padding-bottom:8px!important;align-items:center!important;gap:10px!important}
+header.glass>.sub,header.glass>.today,header.glass>.count,header.glass>.meta{font-size:var(--t-sub)!important;color:var(--muted)!important;font-weight:400}
+header.glass h1 .logo{display:none}
+
+.btn{border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r);padding:5px 11px;font-size:13px;cursor:pointer;text-decoration:none;color:inherit;
+  display:inline-flex;align-items:center;gap:6px;transition:background .12s,border-color .12s,color .12s;line-height:1.4}
+.btn:hover{border-color:var(--accent-line);background:var(--chip)}
+.btn.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink)}
+.btn.primary{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--accent-on);font-weight:500}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn:disabled{opacity:.5;cursor:default}
+.icon{border:0;background:none;cursor:pointer;color:var(--muted);padding:5px 7px;border-radius:var(--r);font-size:15px;line-height:1;transition:background .12s,color .12s}
+.icon:hover{background:var(--chip-2);color:var(--ink)}
+.grow{flex:1}
+.meta{color:var(--muted);font-size:12.5px}
+/* segmented controls (tabs, view switches): text with an underline-like selected state */
+.seg{display:inline-flex;gap:2px;background:var(--chip);border:1px solid var(--line);border-radius:var(--r);padding:2px}
+.seg button{border:0!important;background:none!important;color:var(--muted);border-radius:var(--r-sm)!important;padding:3px 10px;cursor:pointer;font-size:12.5px;box-shadow:none!important}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--surface)!important;color:var(--ink);box-shadow:0 0 0 1px var(--line-2)!important}
+:root[data-accent="prominent"] .seg button.on{background:var(--accent-soft)!important;color:var(--accent-ink);box-shadow:0 0 0 1px var(--accent-line)!important}
+/* inputs */
+.inp,input[type=text].inp,input[type=search].inp{background:var(--surface);border-color:var(--line-2)}
+.inp:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft-2)!important}
+
+@keyframes pulse{50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.logo{width:24px;height:24px;flex:none;background:url(/logo.png) center/contain no-repeat}
+dialog{border:0;border-radius:var(--r-lg);background:var(--raised);color:var(--ink);width:min(520px,94vw);padding:20px;box-shadow:var(--shadow-pop)}
+dialog::backdrop{background:rgba(20,22,18,.35)}
+dialog textarea,dialog input{width:100%;border:1px solid var(--line-2);border-radius:var(--r);padding:9px;background:var(--surface);outline:none}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);border:0;color:var(--bg);padding:8px 16px;border-radius:var(--r-lg);
+  font-size:13px;display:none;z-index:999;box-shadow:var(--shadow-pop)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* "Cited by" hover card (common.js) */
+.cite-pop{position:fixed;z-index:60;border-radius:var(--r-lg);box-shadow:var(--shadow-pop);padding:12px 14px;max-height:min(60vh,520px);overflow-y:auto;font-size:13px;
+  background:var(--pop);animation:rise .15s ease-out}
+.cite-pop .cp-h{display:flex;align-items:center;gap:8px;color:var(--muted);margin-bottom:6px}
+.cite-pop .cp-h b{color:var(--ink);font-size:13.5px}
+.cite-pop .cp-sort{display:inline-flex;gap:2px;background:var(--glass-3);border:1px solid var(--line);border-radius:9px;padding:2px}
+.cite-pop .cp-sort button{border:0;background:none;color:var(--muted);font-size:11.5px;padding:2px 8px;border-radius:7px;cursor:pointer}
+.cite-pop .cp-sort button.on{background:var(--chip-2);color:var(--ink)}
+.cite-pop .cp-it{padding:7px 4px;border-top:1px solid var(--line)}
+.cite-pop .cp-it a{color:var(--ink);text-decoration:none;font-weight:500;line-height:1.35}.cite-pop .cp-it a:hover{color:var(--accent-ink)}
+.cite-pop .cp-m{color:var(--faint);font-size:11.5px;margin-top:2px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.cite-pop .cp-add{border:1px solid var(--line-2);background:none;color:var(--accent-ink);border-radius:999px;font-size:11px;padding:0 8px;cursor:pointer;margin-left:auto}
+.cite-pop .cp-add:hover{border-color:var(--accent)}
+.cite-pop .cp-in{color:var(--ok);font-size:11px;margin-left:auto}
+.cite-pop .cp-f{color:var(--faint);font-size:11px;margin-top:8px}.cite-pop .cp-f a{color:var(--muted)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line-2);border-top-color:var(--accent-2);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}
+.tex-pop{position:fixed;z-index:61;border-radius:var(--r-lg);padding:8px 10px;font-size:12px;box-shadow:var(--shadow-pop);background:var(--raised)}
+.tex-pop .tp-h{display:flex;align-items:center;gap:6px;color:var(--faint);font-size:11px;margin-bottom:4px}
+.tex-pop .tp-b{border:1px solid var(--line-2);background:none;color:var(--accent-ink);border-radius:999px;font-size:11px;padding:1px 10px;cursor:pointer}
+.tex-pop .tp-b:hover{border-color:var(--accent)}.tex-pop .tp-b:disabled{opacity:.7;cursor:default}
+.tex-pop .tp-src{margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);user-select:all;max-height:40vh;overflow:auto}
+.tex-pop .tp-name{display:flex;gap:8px;align-items:center;margin-top:7px}
+.tex-pop .tp-name input{flex:1;min-width:0;border:1px solid var(--line-2);background:var(--glass-3);border-radius:8px;padding:3px 8px;font-size:12px;outline:none}
+.tex-pop .tp-name input:focus{border-color:var(--accent)}
+.tex-pop .tp-name a{font-size:11px;color:var(--muted);white-space:nowrap}
+.katex{cursor:help}
+/* toolbars stay on one line; what does not fit moves into a ⋯ menu (common.js fitBars) */
+header.glass,#top,.etb,.ptb{flex-wrap:nowrap!important;min-width:0;overflow:hidden}
+header.glass>*,#top>*,.etb>*,.ptb>*{flex-shrink:0}
+header.glass>.meta,header.glass>.count,header.glass>.pname,header.glass>.state,#top>.meta,#top>#title,.etb>.cur,.ptb>#cStatus{
+  flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.glass>input.inp,header.glass>.inp{flex:0 1 230px;min-width:96px}
+header.glass>h1{white-space:nowrap}
+.ovf-btn{font-size:17px!important;line-height:1;padding:3px 9px!important;color:var(--muted)}
+.ovf-panel{position:fixed;z-index:75;min-width:200px;max-width:min(320px,calc(100vw - 16px));max-height:calc(100vh - 80px);overflow:auto;
+  border-radius:var(--r-lg);padding:5px;background:var(--raised);border:0;box-shadow:var(--shadow-pop);display:flex;flex-direction:column;gap:2px}
+.ovf-panel>*{display:flex!important;width:100%;justify-content:flex-start;align-items:center;margin:0!important;border-radius:8px!important;
+  text-align:left;box-shadow:none!important;transform:none!important}
+.ovf-panel>.sep,.ovf-panel>.grow{display:none!important}
+.ovf-panel .icon[title]::after,.ovf-panel button.icon[data-label]::after{content:attr(title);margin-left:10px;font:13px var(--sans);color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovf-panel .seg{width:100%}
+/* status labels that can move into » keep a readable width instead of shrinking to a stub */
+header.glass>[data-collapse].meta:not(:empty),header.glass>[data-collapse].state:not(:empty),header.glass>[data-collapse].count:not(:empty),.etb>[data-collapse].cur:not(:empty){min-width:72px}
+#top>#title,header.glass>.pname{min-width:84px}
+
+/* DOI chip (common.js doiHTML) */
+.doi{display:inline-flex;align-items:center;gap:2px;font:11.5px var(--mono);white-space:nowrap;vertical-align:baseline;max-width:100%}
+.doi a{color:var(--muted);text-decoration:none;overflow:hidden;text-overflow:ellipsis;border-bottom:1px dotted var(--line-2)}
+.doi a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.doi-copy{border:0;background:none;color:var(--faint);cursor:pointer;font-size:11px;padding:0 3px;border-radius:4px;line-height:1.4}
+.doi-copy:hover{color:var(--ink);background:var(--chip-2)}
+.doi.sm{font-size:10.5px}
+
+/* search palette (common.js) */
+.search-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:var(--glass-3);color:var(--muted);
+  border-radius:var(--r);padding:5px 8px 5px 9px;font:inherit;font-size:12.5px;cursor:pointer;flex:none;white-space:nowrap}
+.search-btn:hover{color:var(--ink);border-color:var(--accent)}
+.search-btn kbd,#pal kbd{font:10.5px var(--mono);border:1px solid var(--line-2);border-radius:5px;padding:0 4px;color:var(--faint);background:var(--chip)}
+@media (max-width:900px){.search-btn span,.search-btn kbd{display:none}}
+#pal{position:fixed;inset:0;z-index:1000;background:rgba(20,22,18,.32);display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px 16px}
+#pal[hidden]{display:none}
+.pal-box{width:min(640px,100%);max-height:72vh;display:flex;flex-direction:column;border-radius:var(--r-lg);background:var(--raised);
+  border:0;box-shadow:var(--shadow-pop);overflow:hidden}
+.pal-in{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);color:var(--muted)}
+#palQ{flex:1;border:0;background:none;outline:none;font:inherit;font-size:15.5px;color:var(--ink);min-width:0}
+.pal-list{overflow-y:auto;padding:6px}
+.pal-g{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:600;padding:10px 10px 4px}
+.pal-it{display:block;padding:8px 10px;border-radius:var(--r);text-decoration:none;color:var(--ink);cursor:pointer}
+.pal-it.on{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+.pal-t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pal-s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pal-w{font-size:10.5px;border:1px solid var(--line-2);border-radius:999px;padding:0 6px;margin-right:6px;color:var(--muted)}
+.pal-n{font-size:12px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pal-tex{font-family:var(--mono)}
+.pal-x{font-weight:400;color:var(--faint)}
+.pal-empty{padding:18px;color:var(--muted);text-align:center;font-size:13px}
+.pal-foot{display:flex;gap:14px;align-items:center;padding:8px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint)}
+.pal-foot .grow{flex:1} .pal-foot a{color:var(--accent);text-decoration:none}
+
+/* citation checks (Chat and Write) */
+.chk-sum{font-size:13px;line-height:2;margin:2px 0 10px}
+.chk-b{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:0 8px;border:1px solid var(--line-2);color:var(--muted);margin-right:4px;white-space:nowrap;line-height:18px}
+.chk-b.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}.chk-b.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 55%,transparent)}.chk-b.bad{color:var(--red);border-color:color-mix(in srgb,var(--red) 55%,transparent)}
+.chk-item{border:1px solid var(--line);border-radius:var(--r-lg);padding:10px 12px;margin-bottom:10px;background:var(--glass-3)}
+.chk-claim{font-size:13.5px;line-height:1.5;margin-bottom:6px;font-weight:500}
+.chk-src{border-top:1px solid var(--line);padding-top:7px;margin-top:7px;font-size:12.5px}
+.chk-rec{margin:4px 0 2px;line-height:1.45}.chk-rec a{color:inherit}
+.chk-issue{color:var(--warn);margin:3px 0;line-height:1.45}
+.chk-note{color:var(--muted);margin:4px 0;line-height:1.5}
+.chk-pass{margin:6px 0 2px;padding:7px 10px;border-left:3px solid var(--accent);background:var(--chip);border-radius:0 8px 8px 0;font-size:12.5px;line-height:1.55}
+.chk-pass mark{background:rgba(214,170,60,.28);color:inherit;border-radius:3px;padding:0 1px}
+.chk-more summary,.chk-how summary{cursor:pointer}
+.chk-unc{font-size:12.5px;line-height:1.5;margin:4px 0;padding-left:10px;border-left:2px solid var(--line-2);color:var(--muted)}
+
+/* the sidebar (common.js addRail): flush with the window's left edge, labelled, in groups; it folds to icons */
+#rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail-w);z-index:20;display:flex;flex-direction:column;align-items:stretch;gap:1px;
+  padding:12px 8px 10px;overflow-y:auto;scrollbar-width:none;background:var(--bg-2)!important;border:0!important;border-right:1px solid var(--line)!important;
+  border-radius:0!important;box-shadow:none!important}
+.rail-anim #rail{transition:width .16s ease}.rail-anim body.has-rail{transition:padding-left .16s ease}
+#rail::-webkit-scrollbar{display:none}
+body.has-rail{padding-left:calc(var(--rail-w) + 14px)!important}
+#rail a,#rail button{display:flex;flex-direction:row;align-items:center;gap:10px;padding:5px 9px;border-radius:var(--r);color:var(--muted);min-height:30px;
+  text-decoration:none;border:0;background:none;cursor:pointer;font:450 13px/1.2 var(--sans);transition:background .12s,color .12s;white-space:nowrap;
+  position:relative;text-align:left;width:100%}
+#rail svg{width:17px;height:17px;flex:none;stroke-width:1.6}
+#rail [hidden]{display:none!important}
+#rail a:hover,#rail button:hover{background:var(--chip-2);color:var(--ink)}
+#rail a.on{background:var(--chip-2);color:var(--ink);font-weight:550}
+#rail a.on svg{color:var(--accent)}
+:root[data-accent="prominent"] #rail a.on{background:var(--accent-soft);color:var(--accent-ink)}
+#rail a.on::before{content:"";position:absolute;left:-8px;top:7px;bottom:7px;width:2px;border-radius:2px;background:var(--accent)}
+#rail .r-logo{display:flex;align-items:center;gap:9px;padding:2px 9px 12px;margin-bottom:6px;font:600 15px var(--serif);color:var(--ink);letter-spacing:-.01em}
+#rail .r-logo:hover{background:none}
+#rail .r-logo .logo{width:22px;height:22px}
+#rail .r-n{margin-left:auto;font:600 10.5px/1 var(--sans);color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:3px 6px}
+:root[data-rail="closed"] #rail .r-n,:root[data-rail-auto="closed"] #rail .r-n{position:absolute;top:2px;right:6px;padding:2px 4px;font-size:9px}
+#rail .r-nav{display:flex;gap:2px;padding:0 4px 6px}
+#rail .r-nav button{width:30px;min-height:26px;padding:0;justify-content:center;border-radius:var(--r)}
+#rail .r-nav button:disabled{opacity:.35;cursor:default;background:none}
+#rail .r-nav button svg{width:16px;height:16px}
+:root[data-rail="closed"] #rail .r-nav,:root[data-rail-auto="closed"] #rail .r-nav{flex-direction:column;align-items:center;padding:0 0 6px}
+#rail .r-g{font:600 10px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--faint);padding:14px 9px 6px;white-space:nowrap}
+#rail .r-grow{flex:1;min-height:8px}
+#rail kbd{margin-left:auto;font:10.5px var(--mono);color:var(--faint);border:1px solid var(--line-2);border-radius:4px;padding:0 4px}
+:root[data-rail="closed"] #rail,:root[data-rail-auto="closed"] #rail{padding-left:8px;padding-right:8px}
+:root[data-rail="closed"] #rail span,:root[data-rail="closed"] #rail kbd,:root[data-rail="closed"] #rail .r-g,:root[data-rail-auto="closed"] #rail span,:root[data-rail-auto="closed"] #rail kbd,:root[data-rail-auto="closed"] #rail .r-g{display:none}
+:root[data-rail="closed"] #rail .r-g,:root[data-rail-auto="closed"] #rail .r-g{display:block;height:1px;padding:0;margin:9px 6px;background:var(--line);font-size:0}
+:root[data-rail="closed"] #rail a,:root[data-rail="closed"] #rail button,:root[data-rail-auto="closed"] #rail a,:root[data-rail-auto="closed"] #rail button{justify-content:center;padding:6px 0}
+:root[data-rail="closed"] #rail .r-logo,:root[data-rail-auto="closed"] #rail .r-logo{justify-content:center;padding:2px 0 12px}
+#rail .r-fold svg{transition:transform .16s}
+:root[data-rail="closed"] #rail .r-fold svg,:root[data-rail-auto="closed"] #rail .r-fold svg{transform:rotate(180deg)}
+@media (max-width:760px){
+  #rail{top:auto;left:0;right:0;bottom:0;width:auto;height:58px;flex-direction:row;padding:4px 6px;overflow-x:auto;overflow-y:hidden;
+    border-right:0!important;border-top:1px solid var(--line)!important}
+  #rail a,#rail button{flex:1 0 56px;flex-direction:column;gap:3px;padding:5px 2px;font-size:10px;justify-content:center;width:auto}
+  #rail a.on::before{display:none}
+  #rail .r-logo,#rail .r-grow,#rail .r-g,#rail .r-fold,#rail .r-nav,#rail kbd{display:none!important}
+  :root[data-rail="closed"] #rail span{display:inline}
+  body.has-rail{padding-left:12px!important;padding-bottom:72px!important}}
+
+#updBar{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:95;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;
+  border-radius:var(--r-lg);background:var(--raised);border:0;box-shadow:var(--shadow-pop);font-size:13px}
+
+/* the sidebar has Search; the header copy is only for the narrow layout, where the sidebar is a bottom bar */
+@media (min-width:761px){body.has-rail header .search-btn{display:none!important}}
+
+/* a panel's width handle (common.js makeResizable) */
+.rz-h{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:5}
+.rz-h::after{content:"";position:absolute;left:3px;top:0;bottom:0;width:2px;background:transparent;transition:background .12s}
+.rz-h:hover::after,.rz-h.on::after{background:var(--accent-line)}
+
+/* Every view (the Desk tabs, the Library list, a Research project's tabs) has the same three parts: a head (title, one line on what it is, its main actions on the right), a bar
+   (its input or filters, one row), then its content; sections inside a tab use one smaller title. */
+.tab-head{display:flex;align-items:flex-end;gap:10px 16px;flex-wrap:wrap;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.tab-head .th-t{flex:1 1 320px;min-width:0}.tab-head h2{margin:0 0 3px;font:var(--t-sec);color:var(--ink)}
+.tab-head .sub{margin:0!important;color:var(--muted);font-size:var(--t-sub);line-height:1.5}
+.tab-head .th-a{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tab-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 14px;padding:8px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg-2);position:relative;z-index:2}
+.tab-bar>input,.tab-bar>.inp:not(select),.tab-bar>.pnw{flex:1 1 220px;min-width:0}
+.tab-bar .chips{margin:0}
+.tab-sec{display:flex;align-items:baseline;gap:8px;font:var(--t-card);margin:22px 0 8px}
+.tab-sec .meta{font-family:var(--sans)}.tab-sec .grow{flex:1}
+
+/* right-click on a page: Open in new window, Copy link (common.js) */
+.open-menu{position:fixed;z-index:1000;min-width:180px;padding:4px;border-radius:var(--r);background:var(--raised);box-shadow:var(--shadow-pop);border:1px solid var(--line-2);display:flex;flex-direction:column}
+.open-menu button{all:unset;padding:6px 10px;border-radius:var(--r-sm);font-size:13px;color:var(--ink);cursor:pointer}
+.open-menu button:hover,.open-menu button:focus{background:var(--chip-2)}
+
+/* ---------------------------------------------------------------- motion (motion.js; Settings → Appearance → Motion)
+   Inspired by animate-ui.com, written for this app. All of it is scoped to data-motion="on", so off, or a computer
+   that asks for reduced motion, gives the still interface above. */
+:root{--spring:cubic-bezier(.2,.9,.3,1)}
+@supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,0.091,0.284,0.498,0.687,0.832,0.933,0.994,1.026,1.037,1.037,1.031,1.023,1.015,1.009,1.004,1.001,0.999,0.999,0.999,0.999,0.999,0.999,1,1)}}
+#backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.r-on,.r-hov{display:none}
+/* pages: the new page fades in while the sidebar stays put and its pill glides to the new page (appearance.js skips
+   this when motion is off) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.17s}
+:root[data-motion="on"]:not(.vt-theme) #rail{view-transition-name:rd-rail}
+:root[data-motion="on"]:not(.vt-theme) .r-on{view-transition-name:rd-rail-on}
+::view-transition-old(rd-rail),::view-transition-old(rd-rail-on){display:none}
+::view-transition-new(rd-rail),::view-transition-new(rd-rail-on){animation:none}
+::view-transition-group(rd-rail-on){animation-duration:.42s;animation-timing-function:var(--spring)}
+/* a change of theme: the new one opens in a circle over the old (motion.js) */
+.vt-theme::view-transition-old(root),.vt-theme::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media (min-width:761px){
+  :root[data-motion="on"] .r-on:not([hidden]),:root[data-motion="on"] .r-hov{display:block;position:absolute;left:0;top:0;border-radius:var(--r);background:var(--chip-2);pointer-events:none}
+  :root[data-motion="on"] .r-on.live{transition:transform .42s var(--spring),width .16s,height .16s}
+  :root[data-motion="on"] .r-on::before{content:"";position:absolute;left:-8px;top:7px;bottom:7px;width:2px;border-radius:2px;background:var(--accent)}
+  :root[data-motion="on"][data-accent="prominent"] .r-on{background:color-mix(in srgb,var(--accent) 17%,transparent)}
+  :root[data-motion="on"] .r-hov{opacity:0;transition:transform .3s var(--spring),width .16s,height .16s,opacity .15s}
+  :root[data-motion="on"] .r-hov.show{opacity:.75}
+  :root[data-motion="on"] #rail.r-live>a:not(.r-logo),:root[data-motion="on"] #rail.r-live>button,:root[data-motion="on"] #rail.r-live .r-ao a{background:none!important}
+  :root[data-motion="on"] #rail.r-live a.on::before{display:none}
+}
+/* tabs and switches: the selected background or underline is drawn by a pseudo-element, which motion.js glides */
+:root[data-motion="on"] .seg>button{position:relative;z-index:1}
+:root[data-motion="on"] .seg>button.on{z-index:0;background:none!important;box-shadow:none!important}
+:root[data-motion="on"] .seg>button.on::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--surface);
+  box-shadow:0 0 0 1px var(--line-2);transform-origin:0 50%}
+:root[data-motion="on"][data-accent="prominent"] .seg>button.on::before{background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent-line)}
+:root[data-motion="on"] .tabs>button{position:relative!important}
+:root[data-motion="on"] .tabs>button.on{border-bottom-color:transparent!important}
+:root[data-motion="on"] .tabs>button.on::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;border-radius:2px;background:var(--accent);transform-origin:0 50%}
+/* dialogs, menus and messages arrive with a soft spring */
+@keyframes rd-fade{from{opacity:0}}
+@keyframes rd-pop{from{opacity:0;transform:translateY(10px) scale(.965)}}
+@keyframes rd-drop{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+@keyframes rd-toast{from{opacity:0;transform:translate(-50%,16px) scale(.94)}}
+:root[data-motion="on"] .modal,:root[data-motion="on"] #pal:not([hidden]),:root[data-motion="on"] dialog[open]::backdrop{animation:rd-fade .18s ease-out}
+:root[data-motion="on"] .modal>*,:root[data-motion="on"] dialog[open],:root[data-motion="on"] #pal:not([hidden])>.pal-box{animation:rd-pop .38s var(--spring)}
+:root[data-motion="on"] .theme-menu,:root[data-motion="on"] .ovf-panel:not([hidden]),:root[data-motion="on"] .open-menu,:root[data-motion="on"] .menu.glass,:root[data-motion="on"] .popm{
+  animation:rd-drop .3s var(--spring);transform-origin:50% 0}
+:root[data-motion="on"] #toast{animation:rd-toast .42s var(--spring)}
+/* buttons give a little under the finger; main ones ripple */
+:root[data-motion="on"] :is(.btn,.icon,.mini,.opt){transition:background .12s,border-color .12s,color .12s,transform .25s var(--spring)}
+:root[data-motion="on"] :is(.btn,.icon,.mini,.opt):active:not(:disabled){transform:scale(.965);transition-duration:.12s,.12s,.12s,.06s}
+:root[data-motion="on"] :is(.btn.primary,.mini.go){position:relative;overflow:hidden}
+.rd-rip{position:absolute!important;border-radius:50%;background:currentColor;pointer-events:none}
+/* rolling numbers */
+.rd-dg{display:inline-block;height:1em;overflow:hidden;vertical-align:-.12em;line-height:1}
+.rd-dg>span{display:flex;flex-direction:column}.rd-dg i{font-style:normal;height:1em;line-height:1;text-align:center}

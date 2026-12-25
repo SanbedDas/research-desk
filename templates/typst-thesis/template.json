@@ -1,0 +1,7 @@
+{
+  "name": "Typst thesis or report",
+  "category": "Typst",
+  "description": "A thesis or long report in Typst: title page, contents, chapters starting on new pages, and a bibliography.",
+  "main": "main.typ",
+  "order": 2
+}

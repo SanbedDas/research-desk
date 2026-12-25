@@ -1,0 +1,51 @@
+\documentclass[a4paper,onecolumn,unpublished]{quantumarticle}
+%% Remove "unpublished" when preparing the final version for Quantum.
+\ifdefined\pdfoutput\pdfoutput=1\fi  % arXiv: build with pdfLaTeX
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{Your title}
+\author{First Author}
+\email{first.author@example.org}
+\affiliation{Department, Institution, City, Country}
+\author{Second Author}
+\affiliation{Department, Institution, City, Country}
+
+\maketitle
+
+\begin{abstract}
+One paragraph: the question, what you did, what you found, and why it matters.
+\end{abstract}
+
+\section{Introduction}
+State the question and why it matters. Resistant bacteria arise by chance before they meet a virus~\cite{luria1943},
+as replica plating later showed directly~\cite{lederberg1952}.
+
+\section{Model}
+\begin{equation}
+  \partial_t \rho + \nabla\cdot\mathbf{J} = 0 .
+  \label{eq:continuity}
+\end{equation}
+Equation~(\ref{eq:continuity}) expresses conservation of mass.
+
+\section{Results}
+\begin{figure}[t]
+  \centering
+  % Replace the box with \includegraphics[width=\columnwidth]{figures/your-figure}
+  \fbox{\parbox[c][3.2cm][c]{0.9\columnwidth}{\centering Figure goes here}}
+  \caption{Describe what the figure shows and what the reader should notice.}
+  \label{fig:example}
+\end{figure}
+Figure~\ref{fig:example} shows the main result.
+
+\section{Discussion}
+What the results mean, their limits, and what comes next.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

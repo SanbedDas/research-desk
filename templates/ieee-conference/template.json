@@ -1,0 +1,8 @@
+{
+  "name": "IEEE conference",
+  "category": "Engineering & computing",
+  "description": "IEEEtran in conference mode.",
+  "main": "main.tex",
+  "order": 61,
+  "package": "ieeetran"
+}

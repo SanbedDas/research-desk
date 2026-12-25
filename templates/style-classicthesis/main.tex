@@ -1,0 +1,107 @@
+\documentclass[11pt,a4paper,twoside,openright,titlepage]{scrreprt}
+\usepackage{fontspec}
+\defaultfontfeatures[DejaVu Sans Mono]{Extension=.ttf,UprightFont=DejaVuSansMono,BoldFont=DejaVuSansMono-Bold}
+\usepackage[palatino=false,eulerchapternumbers,linedheaders,listings,floatperchapter]{classicthesis}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Ligatures=TeX,Numbers=OldStyle]
+\usepackage{unicode-math}
+\setmathfont{texgyrepagella-math.otf}
+\linespread{1.05}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\colorlet{ACC}{CTsemi}
+\colorlet{FIGC}{black}
+\newenvironment{keyresult}{\begin{quote}\itshape}{\end{quote}}
+\newcommand{\aside}[1]{\marginpar{\footnotesize #1}}
+\hypersetup{colorlinks=true,allcolors=CTsemi}
+
+\begin{document}
+\begin{titlepage}
+  \begin{center}
+    \vspace*{3cm}
+    {\Large\spacedallcaps{The nerve impulse}}\\[1cm]
+    {\large\spacedlowsmallcaps{Your Name}}\\[6cm]
+    {\spacedlowsmallcaps{A thesis submitted for the degree of Doctor of Philosophy}}\\[4pt]
+    Department, Institution\\[4pt]
+    \the\year
+  \end{center}
+\end{titlepage}
+\pagenumbering{roman}
+\chapter*{Abstract}
+A nerve impulse is a brief electrical pulse that always has the same height. This thesis describes how the
+currents through the membrane produce it, what sets its threshold, and how it travels along the axon.
+\tableofcontents
+\cleardoublepage
+\pagenumbering{arabic}
+\chapter{Introduction}
+\label{sec:intro}
+Every movement you make begins with an electrical pulse that runs along a nerve. Hodgkin and Huxley explained
+its shape by measuring how the membrane of the squid giant axon lets ions through
+\citep{hodgkin1952}.\aside{The axon is up to about \SI{1}{\milli\metre} wide, large enough to put an electrode
+inside.} Hodgkin and Katz had already shown that the pulse depends on the sodium outside the cell
+\citep{hodgkin1949}.
+
+\section{The question}
+How can a membrane at rest produce a pulse that always has the same height? The answer lies in a feedback:
+a small depolarisation opens sodium channels, which depolarises the membrane further.
+
+\begin{keyresult}
+A stimulus above the threshold gives a full action potential; one below it gives none.
+\end{keyresult}
+
+\chapter{Model}
+\label{sec:model}
+The membrane voltage $V$ follows from a balance of currents,
+\begin{equation}
+  C\,\frac{dV}{dt} = I - g_\mathrm{Na}\,m^3h\,(V-E_\mathrm{Na}) - g_\mathrm{K}\,n^4\,(V-E_\mathrm{K}) - g_\mathrm{L}\,(V-E_\mathrm{L}),
+  \label{eq:model}
+\end{equation}
+while each gating variable $x = m, h, n$ relaxes at rates that depend on the voltage,
+\begin{equation}
+  \frac{dx}{dt} = \alpha_x(V)\,(1-x) - \beta_x(V)\,x,
+\end{equation}
+so that the channels open and close with a delay. Equation~\eqref{eq:model} is solved with the values of
+Table~\ref{tab:values}.
+
+\begin{figure}[htb]
+  \centering
+  \begin{tikzpicture}
+    \draw[FIGC!50, ->] (0,-0.4) -- (4.6,-0.4) node[right, FIGC] {\small time};
+    \draw[FIGC!50, ->] (0,-0.4) -- (0,2.4) node[above, FIGC] {\small $V$};
+    \draw[FIGC!40, dashed] (0,0.45) -- (4.4,0.45) node[right, FIGC] {\small threshold};
+    \draw[ACC, very thick] plot[smooth, tension=0.6] coordinates {(0,0) (0.8,0.02) (1.2,0.35) (1.5,1.4) (1.7,2.1) (1.95,1.5) (2.3,0.3) (2.7,-0.2) (3.4,-0.08) (4.3,0)};
+  \end{tikzpicture}
+  \caption{An action potential: the voltage climbs past the threshold, overshoots, and dips below rest before it recovers.}
+  \label{fig:main}
+\end{figure}
+
+\chapter{Results}
+Figure~\ref{fig:main} sketches the pulse. The sodium channels open first; the potassium channels follow, which
+brings the voltage back down and, for a moment, below its resting value.
+
+\begin{table}[htb]
+  \centering
+  \caption{Values for the squid axon.}
+  \label{tab:values}
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Quantity & Value & Unit \\
+    \midrule
+    Sodium conductance $g_\mathrm{Na}$ & 120 & \si{\milli\siemens\per\square\centi\metre} \\
+    Potassium conductance $g_\mathrm{K}$ & 36 & \si{\milli\siemens\per\square\centi\metre} \\
+    Leak conductance $g_\mathrm{L}$ & 0.3 & \si{\milli\siemens\per\square\centi\metre} \\
+    Capacitance $C$ & 1 & \si{\micro\farad\per\square\centi\metre} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\chapter{Discussion}
+The same scheme, with other channels, describes heart muscle and many kinds of neuron. The next step is to
+understand how networks of such cells act \emph{together} to produce rhythms and responses.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

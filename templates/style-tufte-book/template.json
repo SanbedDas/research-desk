@@ -1,0 +1,10 @@
+{
+  "name": "Tufte book",
+  "category": "Styles \u00b7 Theses & books",
+  "description": "Tufte's book layout: side notes instead of footnotes, figures that breathe, sans-free elegance. Lovely for monographs and long notes.",
+  "main": "main.tex",
+  "order": 3,
+  "package": "tufte-book",
+  "fonts": "Palatino",
+  "style": true
+}

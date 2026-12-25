@@ -1,0 +1,10 @@
+{
+  "name": "Tufte handout",
+  "category": "Styles \u00b7 Papers",
+  "description": "Edward Tufte's layout: a wide margin for side notes and small figures, beside the text. Clear and calm.",
+  "main": "main.tex",
+  "order": 6,
+  "package": "tufte-handout",
+  "fonts": "Palatino",
+  "style": true
+}

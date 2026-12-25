@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects · Research Desk</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+body{display:flex;flex-direction:column;gap:12px;padding:12px;font-size:14px;line-height:1.55;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 16px;border-radius:var(--r-lg);flex-wrap:wrap}
+header h1{font:600 20px/1 var(--serif);margin:0;display:flex;align-items:center;gap:10px}
+.count{font-size:12.5px;color:var(--muted)}
+.inp,.ta,select.inp{border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r);padding:6px 10px;outline:none;font-size:13px;min-width:0;color:var(--ink);font-family:var(--sans)}
+.ta{width:100%;resize:vertical;line-height:1.5;padding:8px 10px}
+.inp:focus,.ta:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.navl{font-size:12.5px;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:var(--r)}.navl:hover{color:var(--ink);background:var(--chip-2)}
+main{flex:1;display:flex;gap:12px;min-height:0}
+.panel{border-radius:var(--r-lg);min-height:0;overflow-y:auto}
+#plist{width:270px;flex:none;padding:12px}
+#plist h3,.lbl{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:8px 4px 6px}
+.pc{padding:10px 12px;border-radius:var(--r-lg);cursor:pointer;border:1px solid transparent;margin-bottom:4px}
+.pc:hover{background:var(--chip-2)}.pc.on{background:var(--chip-2);border-color:var(--line-2)}
+.pc .t{font:600 14.5px/1.3 var(--serif)}.pc .q{font-size:12px;color:var(--muted);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc .m{font-size:11px;color:var(--faint);margin-top:4px}
+.pc.done{opacity:.6}
+#view{flex:1;padding:16px 18px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--glass-3);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px}
+.ptitle{font:600 23px/1.25 var(--serif);border:0;background:none;color:var(--ink);width:100%;outline:none;padding:2px 0}
+.qh{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.qh .ta{min-height:58px;background:transparent}
+.prow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.seg{display:inline-flex;padding:3px;border-radius:var(--r-lg);background:var(--glass-3);border:1px solid var(--line);gap:2px}
+.seg button{border:0;background:none;color:var(--muted);font-size:12.5px;padding:4px 12px;border-radius:var(--r);cursor:pointer}
+.seg button.on{background:var(--chip-2);color:var(--ink);box-shadow:0 0 0 1px var(--line-2) inset}
+.tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+.empty{color:var(--muted);padding:40px 14px;text-align:center;line-height:1.7}
+.kchip{display:inline-flex;align-items:center;gap:5px;font-size:11px;border-radius:999px;padding:0 8px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.kchip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.st{font-size:11px;border-radius:999px;padding:0 7px;border:1px solid var(--line-2)}
+.st.supported,.st.answered,.st.done{color:var(--ok);border-color:var(--ok)}.st.refuted{color:var(--red);border-color:var(--red)}.st.open,.st.unsure{color:var(--accent-ink)}
+/* items */
+.addbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 14px;padding:8px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg-2)}.addbar .inp.t{flex:1 1 260px}
+.kgroup{margin:0 0 14px}
+.it{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--glass-3);margin-bottom:6px;cursor:pointer}
+.it:hover{border-color:var(--line-2);background:var(--chip)}.it.on{border-color:var(--accent)}
+.it .tx{flex:1;min-width:0}.it .tt{font-weight:600}.it .bd{font-size:13px;color:var(--muted);margin-top:2px;max-height:4.6em;overflow:hidden}
+.it .ln{font-size:12px;color:var(--faint);margin-top:4px}.it .ln b{color:var(--muted);font-weight:500}
+.bd p{margin:0 0 4px}
+/* map */
+#map{flex:1;min-height:380px;position:relative;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--glass-3);overflow:hidden}
+#map svg{width:100%;height:100%;display:block;cursor:grab}
+#map .lg{position:absolute;left:10px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px;max-width:70%}
+#map .hint{position:absolute;right:12px;top:8px;font-size:11.5px;color:var(--faint)}
+.node text{font:12px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--bg0);stroke-width:3px;pointer-events:none}
+.edge-l{font:10.5px var(--sans);fill:var(--muted);paint-order:stroke;stroke:var(--bg0);stroke-width:3px}
+/* timeline */
+.logf{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center;margin:0 0 14px;padding:8px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg-2)}
+.day{margin:0 0 10px}.day h4{font:600 12px var(--sans);color:var(--faint);margin:0 0 4px;letter-spacing:.04em}
+.ev{display:flex;gap:10px;align-items:flex-start;padding:6px 4px 6px 0;border-left:2px solid var(--line);padding-left:12px;position:relative}
+.ev:before{content:"";position:absolute;left:-5px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--line-2)}
+.ev.log:before{background:var(--accent)}.ev.milestone:before{background:var(--ok);width:10px;height:10px;left:-6px}.ev.change:before{background:#c9933a}
+.ev .x{flex:1}.ev .x.log,.ev .x.milestone{color:var(--ink)}.ev .x{color:var(--muted)}.ev.milestone .x{font-weight:600}
+/* files */
+.frow{display:flex;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid var(--line);font-size:13px}
+.frow .p{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12.5px}
+.frow img{width:42px;height:32px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.frow .ph{width:42px;height:32px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:var(--t-label);color:var(--faint);text-transform:uppercase}
+.drop{border:1.5px dashed var(--line-2);border-radius:var(--r-lg);padding:16px;text-align:center;color:var(--muted);margin:10px 0}
+.drop.over{border-color:var(--accent);background:var(--chip-2)}
+.path{font:12px var(--mono);color:var(--muted);word-break:break-all}
+/* editor */
+#edit{width:400px;flex:none;padding:16px 16px 22px;display:flex;flex-direction:column;gap:4px}
+#edit .lbl{margin:12px 0 5px}
+#eBody{min-height:150px;font-family:var(--mono);font-size:12.5px}
+#ePrev{font-size:13.5px;border:1px dashed var(--line-2);border-radius:var(--r-lg);padding:8px 10px;min-height:30px;overflow-x:auto}
+#ePrev p{margin:0 0 6px}
+.lk{display:flex;gap:6px;align-items:center;font-size:12.5px;padding:4px 0;border-top:1px solid var(--line)}
+.lk .r{color:var(--accent-ink)}.lk span.n{flex:1;min-width:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:10vh;z-index:20}
+.modal .box{width:min(620px,calc(100vw - 32px));max-height:72vh;overflow:auto;padding:16px;border-radius:var(--r-lg)}
+.pick{padding:7px 10px;border-radius:var(--r);cursor:pointer}.pick:hover{background:var(--chip-2)}.pick .s{font-size:12px;color:var(--faint)}
+.new{max-width:640px}
+/* suggestions */
+.job{display:flex;gap:10px;align-items:center;padding:10px 14px;border:1px solid var(--accent);border-radius:var(--r-lg);background:var(--chip-2);font-size:13px}
+.sg{padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--glass-3);margin-bottom:8px}
+.sg .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sg .ti{flex:1 1 300px;font-weight:600;resize:none;font-family:var(--sans);line-height:1.4;field-sizing:content;border:1px solid transparent;background:none;color:var(--ink);font-size:14px;padding:3px 6px;border-radius:var(--r);min-width:0}
+.sg .ti:hover,.sg .ti:focus{border-color:var(--line-2);outline:none}
+.sg blockquote{margin:8px 0 4px;padding:6px 10px;border-left:3px solid var(--line-2);color:var(--ink);font-size:13px;background:var(--glass)}
+.sg.verbatim blockquote{border-left-color:var(--ok)}.sg.close blockquote{border-left-color:#c9933a}.sg.nf blockquote{border-left-color:var(--red)}
+.vd{font-size:11px;border-radius:999px;padding:0 8px;border:1px solid}.vd.verbatim{color:var(--ok)}.vd.close{color:#c9933a}.vd.nf{color:var(--red)}
+.sg blockquote mark{background:rgba(80,160,110,.22);color:inherit;border-radius:3px;padding:0 1px}
+.sg .ac{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.src{display:flex;gap:8px;align-items:baseline;margin:14px 0 8px}.src b{font:600 15px var(--serif)}
+.tabs .n{display:inline-block;min-width:16px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--accent);color:#fff;font-size:10.5px;line-height:16px;text-align:center}
+/* weak points */
+.obs{display:flex;gap:10px;align-items:flex-start;padding:8px 4px;border-top:1px solid var(--line)}
+.obs i.lv{width:9px;height:9px;border-radius:50%;flex:none;margin-top:6px}.obs i.high{background:var(--red)}.obs i.medium{background:#c9933a}.obs i.low{background:var(--line-2)}
+.chipi{display:inline-block;font-size:12px;border:1px solid var(--line-2);border-radius:999px;padding:0 8px;margin:3px 4px 0 0;cursor:pointer;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+.chipi:hover{color:var(--ink);border-color:var(--accent)}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin:8px 0}.pair .vs{align-self:center;color:var(--red);font-size:12px}
+.pair .c{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;font-size:13px;cursor:pointer}.pair .c:hover{border-color:var(--accent)}
+.lit{margin-top:8px;font-size:12.5px;border:1px dashed var(--line-2);border-radius:var(--r);padding:7px 10px;color:var(--muted)}
+.lit a{color:var(--accent-ink)}.lit b{color:var(--ink)}
+.dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 10px;font-size:13px;margin-top:6px}.dl dt{color:var(--faint)}.dl dd{margin:0}
+@media (max-width:700px){.pair{grid-template-columns:1fr}.pair .vs{justify-self:center}}
+.conf{font-size:11px;border-radius:999px;padding:0 8px;border:1px solid}.conf.high{color:var(--ok)}.conf.medium{color:#c9933a}.conf.low{color:var(--red)}
+.gev{margin:4px 0 8px}.gev blockquote{margin:4px 0;padding:4px 8px;border-left:3px solid var(--ok);font-size:12.5px;color:var(--muted)}.gev blockquote mark{background:rgba(80,160,110,.22);color:var(--ink)}
+/* compare */
+.cpick{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:13px;max-height:200px;overflow:auto}
+.cpapers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:12px 0}.cp{border:1px solid var(--line);border-radius:var(--r-lg);padding:8px 10px;font-size:13px}
+.cmx-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-lg)}.cmx{border-collapse:collapse;font-size:12.5px;min-width:100%}
+.cmx th,.cmx td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left;min-width:180px}
+.cmx th{position:sticky;top:0;background:var(--glass-2)}.cmx td.fl{min-width:110px;color:var(--faint);font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls)}
+.cs{margin:0 0 6px}.cs summary{cursor:pointer;list-style:none}.cs summary::-webkit-details-marker{display:none}.cs blockquote{margin:6px 0 2px;padding:4px 8px;border-left:3px solid var(--ok);font-size:12px;color:var(--muted)}
+.cs blockquote mark{background:rgba(80,160,110,.22);color:var(--ink)}.cs.flash{outline:2px solid var(--accent);border-radius:6px}
+.vb{font-size:11px;font-weight:700}.vb.ok{color:var(--ok)}.vb.close{color:#c9933a}
+.rchip{font-size:11.5px;border:1px solid var(--line-2);border-radius:999px;padding:1px 8px;margin:2px 4px 0 0;background:none;color:var(--accent-ink);cursor:pointer}
+.lbl3{font-size:11px;color:#a463c9;border:1px solid rgba(164,99,201,.5);border-radius:999px;padding:0 7px}
+.aibox{margin-top:16px;padding:10px 12px;border:1px dashed rgba(164,99,201,.45);border-radius:var(--r-lg)}
+.shr{font-size:12.5px;padding:3px 0}.shr .n{color:var(--faint);display:inline-block;min-width:24px}
+.rvp{font-size:13.5px;line-height:1.6;margin:0 0 8px}.pcite{color:var(--accent-ink);font-size:12px}
+@media (max-width:1100px){#edit{position:fixed;inset:12px 12px 12px auto;width:min(420px,calc(100vw - 24px));z-index:5;background:var(--glass-2)}}
+@media (max-width:820px){#plist{display:none}.qh{grid-template-columns:1fr}.logf{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="glass">
+  <h1><span class="logo"></span><span id="pageTitle">Projects</span></h1>
+  <span class="count" id="count" data-collapse="3"></span>
+  <span class="grow"></span>
+  <select class="inp" id="pSel" aria-label="Project" data-collapse="1" style="max-width:220px"></select>
+  <button class="btn primary" id="newBtn" data-collapse="2">New project</button>
+  <a class="navl" href="/desk">Desk</a><a class="navl" href="/library">Library</a><a class="navl" href="/feynman">Chat</a><a class="navl" href="/write">Write</a><a class="navl" href="/help" title="How to use Research Desk">Guide</a>
+</header>
+<main>
+  <aside id="plist" class="panel glass"></aside>
+  <section id="view" class="panel glass"></section>
+  <aside id="edit" class="panel glass" hidden></aside>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(b||{})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));return j;};
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3000)}
+const COL={question:'#8b6cd8',hypothesis:'#a463c9',claim:'#4f7fd6',result:'#3f9e6e',method:'#2b9aa8',assumption:'#c9933a',concept:'#7d8796',
+  equation:'#5b62c9',file:'#8a8f98',paper:'#c76a8a',note:'#d0805a',talk:'#c76a8a',chat:'#c76a8a',writing:'#c76a8a',link:'#c76a8a'};
+const STATUS={question:['open','answered'],hypothesis:['open','supported','refuted','unsure'],claim:['','supported','refuted','unsure'],
+  result:['','unsure'],method:['','done'],assumption:['','supported','refuted','unsure']};
+const OWN=['question','hypothesis','claim','result','method','assumption','concept','equation'];
+let PROJ=[],KINDS={},RELS={},P=null,sel=null,view='items',POS={},MAPZ=null;  // POS, MAPZ: the map's layout, kept while the page is open
+try{view=localStorage.getItem('rd.research.view')||'items'}catch(e){}
+const kchip=k=>`<span class="kchip"><i style="background:${COL[k]||'#888'}"></i>${esc(KINDS[k]||k)}</span>`;
+const stchip=s=>s?`<span class="st ${esc(s)}">${esc(s)}</span>`:'';
+const fmtSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB';
+const isImg=p=>/\.(png|jpe?g|gif|svg|webp)$/i.test(p);
+const fileUrl=(rel,dl)=>`/api/research/file/${encodeURIComponent(P.project.id)}?path=${encodeURIComponent(rel)}${dl?'&download=1':''}`;
+const refHref=i=>!i.ref_url?'':i.ref_url.startsWith('file:')?fileUrl(i.ref_url.slice(5)):i.ref_url;
+
+async function loadList(){const r=await fetch('/api/research').then(r=>r.json());PROJ=r.projects||[];KINDS=r.kinds||{};RELS=r.rels||{};
+  $('#count').textContent=PROJ.length+(PROJ.length===1?' project':' projects');drawList();}
+function drawList(){
+  const act=PROJ.filter(p=>p.status!=='done'),done=PROJ.filter(p=>p.status==='done');
+  const card=p=>{const n=Object.values(p.counts||{}).reduce((a,b)=>a+b,0);
+    return `<div class="pc ${p.status} ${P&&P.project.id===p.id?'on':''}" data-p="${esc(p.id)}"><div class="t">${esc(p.title)}</div>
+      ${p.question?`<div class="q">${esc(p.question)}</div>`:''}<div class="m">${n} item${n===1?'':'s'} · ${p.links} link${p.links===1?'':'s'}${p.status==='paused'?' · paused':''} · ${esc((p.updated||'').slice(0,10))}</div></div>`;};
+  $('#plist').innerHTML=`<h3>Projects</h3>${act.map(card).join('')||'<p class="meta" style="padding:0 4px">No projects yet.</p>'}${done.length?'<h3>Finished</h3>'+done.map(card).join(''):''}`;
+  $('#plist').querySelectorAll('[data-p]').forEach(d=>d.onclick=()=>openProject(d.dataset.p));
+  $('#pSel').innerHTML='<option value="">Projects…</option>'+PROJ.map(p=>`<option value="${esc(p.id)}" ${P&&P.project.id===p.id?'selected':''}>${esc(p.title)}</option>`).join('');}
+$('#pSel').onchange=e=>{if(e.target.value)openProject(e.target.value);};
+
+function drawNew(){P=null;sel=null;$('#edit').hidden=true;drawList();history.replaceState(null,'','/research');
+  $('#view').innerHTML=`<div class="new">${tabHead('A new research project','A project keeps one line of research together: what you ask, what you think is true, what you found, the methods and assumptions, the papers and notes it rests on, your own files, and a dated record of what you tried. You write everything yourself, so nothing in it is invented.')}
+    <div class="lbl">Title</div><input class="inp" id="nT" style="width:100%" maxlength="300" placeholder="e.g. How bacteria become resistant">
+    <div class="lbl">Question</div><textarea class="ta" id="nQ" rows="2" placeholder="What do you want to find out?"></textarea>
+    <div class="lbl">Hypothesis <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></div><textarea class="ta" id="nH" rows="2" placeholder="What you expect, and why"></textarea>
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="nGo">Create project</button>${PROJ.length?'<button class="btn" id="nCancel">Cancel</button>':''}</div></div>`;
+  $('#nT').focus();
+  $('#nGo').onclick=async()=>{try{const r=await post('/api/research/project',{title:$('#nT').value,question:$('#nQ').value,hypothesis:$('#nH').value});
+      if($('#nH').value.trim())await post('/api/research/item',{project:r.id,kind:'hypothesis',title:$('#nH').value.trim().slice(0,500)});
+      await loadList();openProject(r.id);}catch(e){toast(e.message);}};
+  if($('#nCancel'))$('#nCancel').onclick=()=>PROJ[0]&&openProject(PROJ[0].id);}
+$('#newBtn').onclick=drawNew;
+
+async function openProject(id,keep){
+  try{P=await fetch('/api/research/project/'+encodeURIComponent(id)).then(r=>r.json());if(P.error)throw new Error(P.error);}
+  catch(e){toast(e.message);P=null;return drawNew();}
+  if(!keep){POS={};MAPZ=null;}KINDS=P.kinds;RELS=P.rels;try{localStorage.setItem('rd.research.p',id)}catch(e){}
+  history.replaceState(null,'','/research?p='+encodeURIComponent(id));
+  if(!keep){sel=null;$('#edit').hidden=true;}
+  drawList();drawProject();if(sel&&P.items.find(i=>i.id===sel))drawEdit();else{sel=null;$('#edit').hidden=true;}}
+const reload=()=>openProject(P.project.id,true).then(loadList);
+
+function drawProject(){const p=P.project;
+  $('#view').innerHTML=`<div class="card"><input class="ptitle" id="pT" value="${esc(p.title)}" maxlength="300" aria-label="Project title">
+    <div class="qh"><div><div class="lbl" style="margin-left:0">Question</div><textarea class="ta" id="pQ" rows="2" placeholder="What do you want to find out?">${esc(p.question)}</textarea></div>
+      <div><div class="lbl" style="margin-left:0">Hypothesis</div><textarea class="ta" id="pH" rows="2" placeholder="What you expect, and why">${esc(p.hypothesis)}</textarea></div></div>
+    <div class="prow"><span class="seg" id="pS">${['active','paused','done'].map(s=>`<button data-s="${s}" class="${p.status===s?'on':''}">${s==='done'?'Finished':s[0].toUpperCase()+s.slice(1)}</button>`).join('')}</span>
+      <span class="grow"></span>      <button class="btn" id="pChat" title="Start a chat that knows this project: its question, items, links and recent timeline">Discuss in Chat</button>
+      <button class="btn" id="pExp" title="The whole project as a Markdown file">Export .md</button><button class="btn" id="pDel" style="color:var(--red)">Delete</button></div></div>
+   <div class="tabs"><span class="seg" id="vS">${[['map','Map'],['items','Items'],['suggest','Suggestions'],['weak','Weak points'],['timeline','Timeline'],['files','Files']].map(([v,n])=>`<button data-v="${v}" class="${view===v?'on':''}">${n}${v==='suggest'&&P.suggestions.length?`<span class="n">${P.suggestions.length}</span>`:''}</button>`).join('')}</span>
+     <span class="meta">${P.items.length} items · ${P.links.length} links · ${P.events.length} timeline entries</span></div>
+   <div id="pHead"></div><div id="jobBox"></div><div class="body" id="pBody"></div>`;
+  const saveP=async(k,v)=>{if((p[k]||'')===v)return;try{await post('/api/research/project',{id:p.id,[k]:v});p[k]=v;toast('Saved.');reload();}catch(e){toast(e.message);}};
+  $('#pT').onchange=e=>saveP('title',e.target.value.trim());$('#pQ').onchange=e=>saveP('question',e.target.value.trim());$('#pH').onchange=e=>saveP('hypothesis',e.target.value.trim());
+  $('#pS').querySelectorAll('button').forEach(b=>b.onclick=()=>saveP('status',b.dataset.s));
+  $('#vS').querySelectorAll('button').forEach(b=>b.onclick=()=>{view=b.dataset.v;try{localStorage.setItem('rd.research.view',view)}catch(e){}
+    $('#vS').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawBody();});
+  $('#pExp').onclick=()=>saveAs('/api/research/export/'+encodeURIComponent(p.id),(p.title||'project').replace(/[^\w .-]/g,'_')+'.md','text/markdown').catch(e=>toast(e.message));
+  $('#pChat').onclick=async()=>{const r=await fetch('/api/research/context/'+encodeURIComponent(p.id)).then(r=>r.json());
+    location.href='/feynman?q='+encodeURIComponent('Here is my research project, as I keep it in Research Desk. Read it before answering.\n\n'+r.text+'\n\n---\nMy question: ');};
+  $('#pDel').onclick=async()=>{if(!confirm(`Delete the project “${p.title}”? Its items, links and timeline go. Files in its folder stay where they are.`))return;
+    try{await post('/api/research/project-delete',{id:p.id});P=null;try{localStorage.removeItem('rd.research.p')}catch(e){}await loadList();PROJ[0]?openProject(PROJ[0].id):drawNew();}catch(e){toast(e.message);}};
+  drawBody();}
+function viewURL(){if(!P)return;const q=new URLSearchParams();q.set('p',P.project.id);
+  history.replaceState(null,'','/research?'+q);if(window.railSync)railSync();}
+/* The page is three pages of the sidebar: Projects, Compare and Gaps. The title says which. */
+function pageTitle(){const t='Projects';const el=$('#pageTitle');if(el&&el.textContent!==t)el.textContent=t;document.title=t+' · Research Desk';}
+const VIEW_HEAD={map:['Map','The project’s items and how they link. Drag to arrange, scroll to zoom, click an item to edit it.'],
+  items:['Items','The questions, hypotheses, claims, results, methods and papers of this project.'],
+  suggest:['Suggestions','What a model found in a paper for this project, each with the passage found in the paper. Accept or reject each.'],
+  weak:['Weak points','Where the project is weak, from what it records, without AI: unsettled contradictions, hypotheses without evidence, assumptions nothing supports, items linked to nothing.'],
+  timeline:['Timeline','What happened in the project, with your log entries.'],files:['Files','The project’s folder on this computer.']};
+function drawViewHead(){const h=$('#pHead');if(!h||!P)return;const [t,s]=VIEW_HEAD[view]||VIEW_HEAD.items;
+  const n={items:P.items.filter(i=>i.kind!=='paper').length+' items · '+P.items.filter(i=>i.kind==='paper').length+' papers',suggest:P.suggestions.length+' waiting'}[view]||'';
+  h.innerHTML=tabHead(t,s,n?`<span class="meta">${esc(n)}</span>`:'');}
+function drawBody(){viewURL();pageTitle();drawViewHead();
+  const pb=$('#pBody'),dz={suggest:['ai','the suggestions (each quote is looked up in the paper)']}[view];
+  if(pb){if(dz){pb.dataset.disclose=dz[0];pb.dataset.discloseWhat=dz[1];pb.dataset.discloseSrc=dz[2]||'';}else{delete pb.dataset.disclose;delete pb.dataset.discloseWhat;delete pb.dataset.discloseSrc;}}({map:drawMap,items:drawItems,suggest:drawSuggest,weak:drawWeak,timeline:drawTimeline,files:drawFiles})[view in {map:1,items:1,suggest:1,weak:1,timeline:1,files:1}?view:'items']();drawJob();}
+
+/* ---------- items */
+const linksOf=id=>P.links.filter(l=>l.src===id||l.dst===id);
+const title=id=>(P.items.find(i=>i.id===id)||{}).title||'?';
+function linkText(l,id){return l.src===id?`<b>${esc(RELS[l.rel]||l.rel)}</b> ${esc(title(l.dst))}`:`${esc(title(l.src))} <b>${esc(RELS[l.rel]||l.rel)}</b> this`;}
+function drawItems(){const b=$('#pBody');
+  b.innerHTML=`<div class="addbar"><select class="inp" id="aK">${OWN.map(k=>`<option value="${k}">${esc(KINDS[k])}</option>`).join('')}</select>
+    <input class="inp t" id="aT" maxlength="500" placeholder="Add a claim, result, method, assumption… (Enter)">
+    <button class="btn primary" id="aGo">Add</button><button class="btn" id="aDesk" title="A paper, note, equation, talk, chat or Write project already on your desk">From the desk…</button>
+    <button class="btn" id="aAI" title="A model reads a paper and suggests items, each with a quote that Research Desk looks up in the paper">Suggest from a paper…</button></div>
+    <div id="iList"></div>`;
+  const kinds=Object.keys(KINDS).filter(k=>P.items.some(i=>i.kind===k));
+  $('#iList').innerHTML=kinds.length?kinds.map(k=>`<div class="kgroup"><div class="lbl">${esc(KINDS[k])} <span style="font-weight:400">${P.items.filter(i=>i.kind===k).length}</span></div>
+    ${P.items.filter(i=>i.kind===k).map(i=>`<div class="it ${sel===i.id?'on':''}" data-i="${esc(i.id)}"><div class="tx"><div class="tt">${esc(i.title)} ${stchip(i.status)}</div>
+      ${i.body?`<div class="bd">${md(i.body)}</div>`:''}${i.ref_where?`<div class="ln">${esc(i.ref_where)}</div>`:''}
+      ${linksOf(i.id).length?`<div class="ln">${linksOf(i.id).map(l=>linkText(l,i.id)).join(' · ')}</div>`:''}</div></div>`).join('')}</div>`).join('')
+    :`<p class="empty">Nothing in this project yet. Add what you think is true (claims, hypotheses), what you found (results), how (methods), what you take for granted (assumptions), and the papers and notes it rests on. Then link them: this result <i>supports</i> that hypothesis, this method <i>assumes</i> that.</p>`;
+  renderMath($('#iList'));
+  $('#iList').querySelectorAll('[data-i]').forEach(d=>d.onclick=e=>{if(e.target.closest('a'))return;sel=d.dataset.i;drawEdit();
+    $('#iList').querySelectorAll('.it').forEach(x=>x.classList.toggle('on',x===d));});
+  const add=async()=>{const t=$('#aT').value.trim();if(!t)return;try{const r=await post('/api/research/item',{project:P.project.id,kind:$('#aK').value,title:t});
+    sel=r.id;await reload();$('#aT').focus();}catch(e){toast(e.message);}};
+  $('#aGo').onclick=add;$('#aT').onkeydown=e=>{if(e.key==='Enter')add();};$('#aDesk').onclick=deskPicker;$('#aAI').onclick=()=>suggestDialog();}
+
+const WHERE=w=>/Methods/.test(w)?'method':/^Library|^Desk$/.test(w)?'paper':/^Notes/.test(w)?'note':/^Equations/.test(w)?'equation':/^Talks/.test(w)?'talk':/^Chat/.test(w)?'chat':/^Write/.test(w)?'writing':'link';
+function deskPicker(){
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="box glass"><div class="row"><input class="inp" id="dq" style="flex:1" placeholder="Search your papers, notes, equations, talks, chats, Write projects"><button class="btn" id="dx">Close</button></div><div id="dr" style="margin-top:10px"><p class="meta">Type to search the whole desk.</p></div></div>`;
+  document.body.appendChild(m);const close=()=>m.remove();m.onclick=e=>{if(e.target===m)close();};m.querySelector('#dx').onclick=close;
+  const q=m.querySelector('#dq');q.focus();let t;
+  q.oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{const v=q.value.trim();if(!v)return;
+    const r=await fetch('/api/search?q='+encodeURIComponent(v)).then(r=>r.json()).catch(()=>({groups:[]}));const box=m.querySelector('#dr');
+    r.groups=(r.groups||[]).filter(g=>g.group!=='Research');const all=r.groups.flatMap(g=>g.items.map(i=>({...i,group:g.group})));
+    let k=0;box.innerHTML=all.length?(r.groups||[]).map(g=>`<div class="lbl">${esc(g.group)}</div>`+g.items.map(i=>`<div class="pick" data-k="${k++}">${esc(i.title)}<div class="s">${esc([i.sub,i.where].filter(Boolean).join(' · '))}</div></div>`).join('')).join(''):'<p class="meta">Nothing found.</p>';
+    box.querySelectorAll('[data-k]').forEach(d=>d.onclick=async()=>{const i=all[+d.dataset.k];
+      try{const k=i.group==='Equations'?'equation':WHERE(i.where||'');
+        const r2=await post('/api/research/item',{project:P.project.id,kind:k,title:i.title.slice(0,500),ref_url:i.url,ref_where:[i.where,i.sub].filter(Boolean).join(' · ').slice(0,100),
+          body:i.latex?'$$'+i.latex+'$$':''});
+        toast('Added to the project.');sel=r2.id;close();reload();}catch(e){toast(e.message);}});},250);};
+  m.onkeydown=e=>{if(e.key==='Escape')close();};}
+
+/* ---------- the item editor */
+function drawEdit(){const i=P.items.find(x=>x.id===sel);const ed=$('#edit');if(!i){ed.hidden=true;return;}ed.hidden=false;
+  const own=OWN.includes(i.kind),sts=STATUS[i.kind];
+  ed.innerHTML=`<div class="row">${kchip(i.kind)}<span class="grow"></span><button class="icon" id="eX" aria-label="Close">&#10005;</button></div>
+    <div class="lbl">Title</div><input class="inp" id="eT" value="${esc(i.title)}" maxlength="500" style="width:100%">
+    <div class="row" style="margin-top:8px">${own?`<select class="inp" id="eK">${OWN.map(k=>`<option value="${k}" ${k===i.kind?'selected':''}>${esc(KINDS[k])}</option>`).join('')}</select>`:''}
+      ${sts?`<select class="inp" id="eS">${[...new Set(['',...sts,i.status])].map(s=>`<option value="${s}" ${s===(i.status||'')?'selected':''}>${s||'No status'}</option>`).join('')}</select>`:''}
+      ${i.kind==='paper'?`<button class="btn" id="eAI" title="A model reads this paper and suggests items for the project; every quote is looked up in the paper">Suggest items</button>`:''}
+      ${i.ref_url?`<a class="btn" href="${esc(refHref(i))}" ${/^https?:/.test(i.ref_url)||i.ref_url.startsWith('file:')?'target="_blank" rel="noopener"':''}>Open</a>`:''}</div>
+    ${i.ref_where?`<div class="meta" style="margin-top:4px">${esc(i.ref_where)}</div>`:''}
+    <div class="lbl">Details <span style="text-transform:none;letter-spacing:0;font-weight:400">Markdown, $math$</span></div>
+    <textarea class="ta" id="eBody" placeholder="${i.kind==='equation'?'$$ q = P/\\sqrt{A} $$  and what the symbols mean':i.kind==='method'?'Steps, parameters, code, where the files are':i.kind==='assumption'?'Why it is assumed, and what breaks if it is wrong':'Evidence, numbers, conditions, the source'}">${esc(i.body)}</textarea>
+    <div id="ePrev"></div>
+    <div class="row" style="margin-top:8px"><button class="btn primary" id="eSave">Save</button><span class="grow"></span><button class="btn" id="eDel" style="color:var(--red)">Remove</button></div>
+    <div class="lbl" style="margin-top:18px">Links</div>
+    ${linksOf(i.id).map(l=>`<div class="lk"><span class="n">${linkText(l,i.id)}</span><button class="icon" data-ul="${esc(l.id)}" aria-label="Remove link" title="Remove link">&#10005;</button></div>`).join('')||'<p class="meta" style="margin:0">No links yet.</p>'}
+    <div class="row" style="margin-top:8px">This <select class="inp" id="lR">${Object.entries(RELS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
+    <div class="row" style="margin-top:6px"><select class="inp" id="lD" style="flex:1;min-width:0">${P.items.filter(x=>x.id!==i.id).map(x=>`<option value="${esc(x.id)}">${esc((KINDS[x.kind]||x.kind)+': '+x.title.slice(0,70))}</option>`).join('')}</select>
+      <button class="btn" id="lGo" ${P.items.length<2?'disabled':''}>Link</button></div>
+    <div class="meta" style="margin-top:6px">Added ${esc((i.created||'').slice(0,10))}${i.updated&&i.updated!==i.created?' · changed '+esc(i.updated.slice(0,10)):''}</div>`;
+  const prev=()=>{$('#ePrev').innerHTML=$('#eBody').value.trim()?md($('#eBody').value):'<span class="meta">Preview</span>';renderMath($('#ePrev'));};prev();
+  $('#eBody').oninput=prev;$('#eX').onclick=()=>{sel=null;ed.hidden=true;drawBody();};
+  const save=async(extra)=>{try{await post('/api/research/item',{id:i.id,title:$('#eT').value.trim(),body:$('#eBody').value,...(extra||{})});toast('Saved.');reload();}catch(e){toast(e.message);}};
+  if($('#eAI'))$('#eAI').onclick=()=>startExtract({item:i.id});
+  $('#eSave').onclick=()=>save();$('#eBody').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))save();};
+  if($('#eK'))$('#eK').onchange=e=>save({kind:e.target.value});if($('#eS'))$('#eS').onchange=e=>save({status:e.target.value});
+  $('#eDel').onclick=async()=>{if(!confirm(`Remove “${i.title}” from the project? Its links go too.${i.kind==='file'?' The file itself stays in the folder.':''}`))return;
+    try{await post('/api/research/item-delete',{id:i.id});sel=null;ed.hidden=true;reload();}catch(e){toast(e.message);}};
+  ed.querySelectorAll('[data-ul]').forEach(b=>b.onclick=async()=>{try{await post('/api/research/link-delete',{id:b.dataset.ul});reload();}catch(e){toast(e.message);}});
+  $('#lGo').onclick=async()=>{try{await post('/api/research/link',{src:i.id,dst:$('#lD').value,rel:$('#lR').value});toast('Linked.');reload();}catch(e){toast(e.message);}};}
+
+/* ---------- AI suggestions from a paper (extract.py): every quote is looked up in the paper itself */
+function suggestDialog(){const papers=P.items.filter(i=>i.kind==='paper');
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="box glass"><h2 style="font:600 19px var(--serif);margin:0 0 6px">Suggest items from a paper</h2>
+    <p class="meta" style="margin:0 0 10px">A model reads the paper's open text (arXiv, an open-access PDF or Europe PMC; else only the abstract) with this project's question in mind, and suggests claims, results, methods, assumptions, concepts, equations and open questions, each with a quote. Research Desk then looks for every quote in the paper, without AI, and shows you the passage it finds there. Nothing joins the project until you accept it.</p>
+    ${papers.length?`<div class="lbl" style="margin-left:0">A paper in this project</div><select class="inp" id="sgP" style="width:100%">${papers.map(p=>`<option value="${esc(p.id)}">${esc(p.title.slice(0,110))}</option>`).join('')}</select>
+      <div class="lbl" style="margin-left:0">or another paper</div>`:'<div class="lbl" style="margin-left:0">The paper</div>'}
+    <input class="inp" id="sgR" style="width:100%" placeholder="DOI, arXiv id or link${papers.length?' (leave empty to use the paper above)':''}">
+    <p class="meta" style="margin:10px 0 0">It uses the model set for the app's AI helpers, through Feynman, and takes a minute or two. The paper's text goes to that model.</p>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="sgGo">Read it</button><button class="btn" id="sgX">Cancel</button></div></div>`;
+  document.body.appendChild(m);const close=()=>m.remove();m.onclick=e=>{if(e.target===m)close();};m.querySelector('#sgX').onclick=close;
+  m.querySelector('#sgR').focus();
+  m.querySelector('#sgGo').onclick=()=>{const ref=m.querySelector('#sgR').value.trim(),sel=m.querySelector('#sgP');
+    if(!ref&&!sel)return toast('Give a DOI, an arXiv id or a link.');close();startExtract(ref?{ref}:{item:sel.value});};}
+let JOB=null;try{JOB=JSON.parse(localStorage.getItem('rd.research.job')||'null')}catch(e){}
+async function startExtract(what){
+  try{const r=await post('/api/research/extract',{project:P.project.id,...what});JOB={id:r.id,kind:'extract',project:P.project.id,label:r.label,progress:r.progress};
+    try{localStorage.setItem('rd.research.job',JSON.stringify(JOB))}catch(e){}
+    if(what.ref)reload();else drawJob();pollJob();}catch(e){toast(e.message);}}
+function drawJob(){const b=$('#jobBox');if(!b)return;
+  b.innerHTML=JOB&&P&&JOB.project===P.project.id?`<div class="job"><span class="spin"></span><div style="flex:1"><b>${'Reading “'+esc((JOB.label||'').slice(0,90))+'”'}</b><div class="meta">${esc(JOB.progress||'Starting')}…</div></div></div>`:'';}
+async function pollJob(){if(!JOB)return;clearTimeout(pollJob.t);
+  const r=await fetch('/api/check/'+JOB.id).then(r=>r.json()).catch(()=>({status:'failed',error:'Server not reachable.'}));
+  if(r.status==='running'){JOB.progress=r.progress;drawJob();pollJob.t=setTimeout(pollJob,2000);return;}
+  const pid=JOB.project;JOB=null;try{localStorage.removeItem('rd.research.job')}catch(e){}
+  if(r.status==='done'){const x=r.result||{};
+    toast(`${x.verbatim+x.close+x['not found']} suggestions: ${x.verbatim} quoted word for word, ${x.close} close, ${x['not found']} not found in the paper.`);
+    if(P&&P.project.id===pid){view='suggest';try{localStorage.setItem('rd.research.view',view)}catch(e){}await reload();}}
+  else{toast(r.error||'The suggestions failed.');drawJob();}}
+const VD={verbatim:['verbatim','Quote found word for word'],close:['close','Close passage found'],'not found':['nf','Quote not in the paper']};
+function drawSuggest(){const b=$('#pBody'),S=P.suggestions;
+  if(!S.length){b.innerHTML=`<p class="empty">No suggestions waiting. <b>Suggest from a paper…</b> (on the Items tab, or <b>Suggest items</b> on a paper) has a model read a paper with this project's question in mind. Every suggestion comes with the passage Research Desk found in the paper, so you can judge it before you accept it.</p>
+    <div style="text-align:center"><button class="btn primary" id="sgNew">Suggest from a paper…</button></div>`;$('#sgNew').onclick=()=>suggestDialog();return;}
+  const by={};S.forEach(s=>(by[s.source]=by[s.source]||[]).push(s));
+  const card=s=>{const [c,label]=VD[s.verdict]||VD['not found'];
+    return `<div class="sg ${c}" data-s="${esc(s.id)}"><div class="hd"><select class="inp" data-k>${OWN.filter(k=>k!=='hypothesis').map(k=>`<option value="${k}" ${k===s.kind?'selected':''}>${esc(KINDS[k])}</option>`).join('')}</select>
+      <textarea class="ti" rows="2" maxlength="500" aria-label="Title">${esc(s.title)}</textarea><span class="vd ${c}" title="${esc(s.note)}">${label}</span></div>
+      ${s.details?`<div class="bd" style="font-size:13px;color:var(--muted);margin-top:4px">${md(s.details)}</div>`:''}
+      ${s.passage?`<blockquote>${esc(s.passage).replace(/\x01/g,'<mark>').replace(/\x02/g,'</mark>')}</blockquote><div class="meta">${s.verdict==='verbatim'?'From the paper'+(s.text_kind==='abstract'?' (abstract)':''):s.verdict==='close'?'The closest passage in the paper':'The closest passage in the paper; the model\'s quote is not there'}${s.page?' · p. '+s.page:''} · ${esc(s.note)}</div>`:`<div class="meta">${esc(s.note)}</div>`}
+      ${s.verdict!=='verbatim'&&s.quote?`<details class="meta" style="margin-top:4px"><summary>The model's quote</summary>${esc(s.quote)}</details>`:''}
+      ${s.relevance?`<div class="meta" style="margin-top:4px">Why it matters: ${esc(s.relevance)}</div>`:''}
+      <div class="ac"><button class="btn primary" data-acc>Accept</button><button class="btn" data-rej>Reject</button></div></div>`;};
+  b.innerHTML=Object.entries(by).map(([src,ss])=>{const good=ss.filter(s=>s.verdict!=='not found'),bad=ss.filter(s=>s.verdict==='not found');
+    return `<div class="src"><b>${esc(ss[0].source_title)}</b><span class="meta">${ss.length} suggestion${ss.length>1?'s':''} · ${esc(ss[0].model||'')}${ss[0].url?` · <a href="${esc(ss[0].url)}" target="_blank" rel="noopener">${ss[0].text_kind==='abstract'?'abstract':'open text'}</a>`:''}</span><span class="grow"></span><button class="btn" data-rall="${esc(src)}">Reject all</button></div>
+      ${good.map(card).join('')}
+      ${bad.length?`<details style="margin-top:6px"><summary class="meta" style="cursor:pointer">${bad.length} suggestion${bad.length>1?'s':''} whose quote is not in the paper (likely invented; do not rely on ${bad.length>1?'them':'it'})</summary>${bad.map(card).join('')}</details>`:''}`;}).join('')
+    +`<p class="meta" style="margin-top:14px">An accepted item keeps the passage from the paper and is linked to the paper (<i>states</i>). A word-for-word quote shows the paper says these words, not that the item's wording is right: read the passage before you accept.</p>`;
+  renderMath(b);
+  b.querySelectorAll('[data-s]').forEach(d=>{const id=d.dataset.s;
+    d.querySelector('[data-acc]').onclick=async()=>{try{await post('/api/research/suggestion/accept',{id,title:d.querySelector('.ti').value,kind:d.querySelector('[data-k]').value});toast('Added to the project.');reload();}catch(e){toast(e.message);}};
+    d.querySelector('[data-rej]').onclick=async()=>{try{await post('/api/research/suggestion/reject',{id});reload();}catch(e){toast(e.message);}};});
+  b.querySelectorAll('[data-rall]').forEach(x=>x.onclick=async()=>{if(!confirm('Reject every suggestion from this paper that is still waiting?'))return;
+    try{await post('/api/research/suggestion/reject-all',{project:P.project.id,source:x.dataset.rall});reload();}catch(e){toast(e.message);}});}
+
+/* ---------- weak points (discover.observations): facts about what the project records, no AI. */
+const itemChip=id=>{const i=P.items.find(x=>x.id===id);return i?`<span class="chipi" data-oi="${esc(id)}" title="${esc((KINDS[i.kind]||'')+': '+i.title)}">${esc(i.title.slice(0,60))}</span>`:'';};
+async function drawWeak(){const b=$('#pBody');b.innerHTML='<p class="meta"><span class="spin"></span> Checking the project’s links…</p>';
+  const r=await fetch('/api/research/observations/'+encodeURIComponent(P.project.id)).then(r=>r.json()).catch(()=>({observations:[]}));
+  if(view!=='weak')return;const obs=r.observations||[];
+  b.innerHTML=(obs.length?obs.map(x=>`<div class="obs"><i class="lv ${x.level}" title="${x.level==='high'?'Needs attention':x.level==='medium'?'Worth a look':'Housekeeping'}"></i><div style="flex:1;min-width:0"><div>${esc(x.title)}</div>${x.detail?`<div class="meta">${esc(x.detail)}</div>`:''}<div>${x.items.map(itemChip).join('')}</div></div></div>`).join('')
+      :`<p class="empty">${P.items.length?'Nothing to point out: every hypothesis has evidence linked, no assumption stands alone and nothing is left unlinked.':'Add items and link them; this list then shows where the project is weak.'}</p>`);
+  b.querySelectorAll('[data-oi]').forEach(x=>x.onclick=()=>{sel=x.dataset.oi;drawEdit();});}
+
+/* ---------- the map: the project's knowledge graph */
+function drawMap(){const b=$('#pBody');
+  if(!P.items.length){b.innerHTML='<p class="empty">The map shows the project\'s items and how they link. Add items first, then link them from an item\'s panel.</p>';return;}
+  const used=[...new Set(P.items.map(i=>i.kind))];
+  b.innerHTML=`<div id="map"><span class="hint">Drag to arrange · scroll to zoom · click an item to edit it</span><div class="lg">${used.map(kchip).join('')}</div></div>`;
+  if(!window.d3){$('#map').insertAdjacentHTML('beforeend','<p class="empty">The map needs an internet connection the first time (d3).</p>');return;}
+  const el=$('#map'),W=el.clientWidth,H=Math.max(380,el.clientHeight);
+  const nodes=P.items.map(i=>({id:i.id,i,deg:linksOf(i.id).length,...(POS[i.id]||{})}));const ids=new Set(nodes.map(n=>n.id));
+  const links=P.links.filter(l=>ids.has(l.src)&&ids.has(l.dst)).map(l=>({source:l.src,target:l.dst,rel:l.rel}));
+  const svg=d3.select(el).append('svg').attr('viewBox',[0,0,W,H]);const g=svg.append('g');
+  const zoom=d3.zoom().scaleExtent([.3,3]).on('zoom',e=>{g.attr('transform',e.transform);MAPZ=e.transform;});svg.call(zoom);
+  const ec=r=>r==='contradicts'?'var(--red)':r==='supports'?'var(--ok)':'var(--line-2)';
+  svg.append('defs').selectAll('marker').data(['supports','contradicts','other']).join('marker').attr('id',d=>'ar-'+d).attr('viewBox','0 -4 8 8')
+    .attr('refX',8).attr('markerWidth',7).attr('markerHeight',7).attr('orient','auto').append('path').attr('d','M0,-4L8,0L0,4').attr('fill',d=>ec(d));
+  const R=n=>9+Math.min(8,n.deg*2);
+  const sim=d3.forceSimulation(nodes).force('link',d3.forceLink(links).id(d=>d.id).distance(170)).force('charge',d3.forceManyBody().strength(-900))
+    .force('center',d3.forceCenter(W/2,H/2)).force('x',d3.forceX(W/2).strength(.04)).force('y',d3.forceY(H/2).strength(.07))
+    .force('collide',d3.forceCollide(d=>Math.min(110,22+Math.min(38,d.i.title.length)*3.2)).strength(.9));
+  let fitted=nodes.every(n=>POS[n.id]);if(fitted)sim.alpha(.15);  // once it settles, scale the drawing to fit the frame (only the first time, so dragging is not undone)
+  sim.on('end.fit',()=>{if(fitted)return;fitted=true;const bb=g.node().getBBox();if(!bb.width)return;
+    const k=Math.min(1.4,.92*Math.min(W/bb.width,H/bb.height));
+    svg.transition().duration(400).call(zoom.transform,d3.zoomIdentity.translate(W/2-k*(bb.x+bb.width/2),H/2-k*(bb.y+bb.height/2)).scale(k));});
+  const le=g.append('g').selectAll('line').data(links).join('line').attr('stroke',d=>ec(d.rel)).attr('stroke-width',1.6)
+    .attr('stroke-dasharray',d=>d.rel==='contradicts'?'5 4':null).attr('marker-end',d=>`url(#ar-${['supports','contradicts'].includes(d.rel)?d.rel:'other'})`);
+  const ll=g.append('g').selectAll('text').data(links).join('text').attr('class','edge-l').attr('text-anchor','middle').text(d=>RELS[d.rel]||d.rel);
+  const ng=g.append('g').selectAll('g').data(nodes).join('g').attr('class','node').style('cursor','pointer')
+    .call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y;}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y;})
+      .on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);}));
+  ng.append('circle').attr('r',R).attr('fill',d=>COL[d.i.kind]||'#888').attr('stroke',d=>d.id===sel?'var(--ink)':'var(--bg0)').attr('stroke-width',d=>d.id===sel?3:2)
+    .attr('stroke-dasharray',d=>d.i.status==='refuted'?'3 2':null);
+  ng.append('text').attr('dy',d=>R(d)+14).attr('text-anchor','middle').text(d=>d.i.title.length>38?d.i.title.slice(0,36)+'…':d.i.title);
+  ng.append('title').text(d=>(KINDS[d.i.kind]||'')+(d.i.status?' ('+d.i.status+')':'')+': '+d.i.title);
+  ng.on('click',(e,d)=>{sel=d.id;drawEdit();ng.selectAll('circle').attr('stroke',x=>x.id===sel?'var(--ink)':'var(--bg0)').attr('stroke-width',x=>x.id===sel?3:2);});
+  sim.on('tick',()=>{
+    le.each(function(d){const dx=d.target.x-d.source.x,dy=d.target.y-d.source.y,len=Math.hypot(dx,dy)||1,r=R(d.target)+3;
+      d3.select(this).attr('x1',d.source.x).attr('y1',d.source.y).attr('x2',d.target.x-dx/len*r).attr('y2',d.target.y-dy/len*r);});
+    ll.attr('x',d=>(d.source.x+d.target.x)/2).attr('y',d=>(d.source.y+d.target.y)/2-4);
+    ng.attr('transform',d=>`translate(${d.x},${d.y})`);nodes.forEach(n=>POS[n.id]={x:n.x,y:n.y});});
+  if(fitted)svg.call(zoom.transform,MAPZ||d3.zoomIdentity);}
+
+/* ---------- the timeline: research memory over time */
+let mineOnly=false;
+function drawTimeline(){const b=$('#pBody');const d0=new Date(),today=new Date(d0-d0.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  const days={};P.events.filter(e=>!mineOnly||['log','milestone'].includes(e.kind)).forEach(e=>(days[e.at.slice(0,10)]=days[e.at.slice(0,10)]||[]).push(e));
+  b.innerHTML=`<div class="logf"><input class="inp" type="date" id="lAt" value="${today}" max="${today}"><input class="inp" id="lTx" maxlength="2000" placeholder="What you tried, decided or found: “Ten cultures are too few to fit the rate; back to 40”">
+      <label class="meta" style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="lMs">Milestone</label><button class="btn primary" id="lGo">Log</button></div>
+    ${Object.entries(days).map(([d,es])=>`<div class="day"><h4>${new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short',year:'numeric',month:'short',day:'numeric'})}</h4>
+      ${es.map(e=>`<div class="ev ${esc(e.kind)}"><div class="x ${esc(e.kind)}">${esc(e.text)}${e.item&&P.items.find(i=>i.id===e.item)?` <a href="#" data-ei="${esc(e.item)}">open</a>`:''}</div>
+        ${['log','milestone'].includes(e.kind)?`<button class="icon" data-ed="${esc(e.id)}" aria-label="Remove entry" title="Remove entry">&#10005;</button>`:''}</div>`).join('')}</div>`).join('')}
+    ${Object.keys(days).length?'':'<p class="meta">No entries of your own yet.</p>'}
+    <p class="meta">Entries with a dot in the accent colour are yours; the others were recorded when the project changed.</p>`;
+  b.insertAdjacentHTML('afterbegin',`<label class="meta" style="display:flex;gap:6px;align-items:center;margin:0 0 8px"><input type="checkbox" id="lMine" ${mineOnly?'checked':''}>Your entries only</label>`);
+  $('#lMine').onchange=e=>{mineOnly=e.target.checked;drawTimeline();};
+  const go=async()=>{const t=$('#lTx').value.trim();if(!t)return;try{await post('/api/research/log',{project:P.project.id,text:t,at:$('#lAt').value,milestone:$('#lMs').checked});reload();}catch(e){toast(e.message);}};
+  $('#lGo').onclick=go;$('#lTx').onkeydown=e=>{if(e.key==='Enter')go();};
+  b.querySelectorAll('[data-ed]').forEach(x=>x.onclick=async()=>{try{await post('/api/research/log-delete',{id:x.dataset.ed});reload();}catch(e){toast(e.message);}});
+  b.querySelectorAll('[data-ei]').forEach(x=>x.onclick=e=>{e.preventDefault();sel=x.dataset.ei;drawEdit();});}
+
+/* ---------- the project's own files: code, parameters, outputs, figures */
+async function drawFiles(){const b=$('#pBody');b.innerHTML='<p class="meta"><span class="spin"></span> Reading the folder…</p>';
+  const r=await fetch('/api/research/files/'+encodeURIComponent(P.project.id)).then(r=>r.json()).catch(()=>({error:'Server not reachable.'}));
+  if(r.error){b.innerHTML=`<p class="empty">${esc(r.error)}</p>`;return;}
+  const inP=new Set(P.items.filter(i=>i.ref_url.startsWith('file:')).map(i=>i.ref_url.slice(5)));
+  b.innerHTML=`<div class="card"><div class="row"><div style="flex:1;min-width:0"><div class="lbl" style="margin-left:0">Project folder</div><div class="path">${esc(r.path)}</div></div>
+      <button class="btn" id="fPick" title="Use a folder you already work in">Choose folder…</button>${r.exists?'<button class="btn" id="fOpen">Show in Finder</button>':''}</div>
+      <p class="meta" style="margin:8px 0 0">Keep the code, parameters, outputs and figures of this project here. Research Desk lists and opens them, and never changes or deletes them. Add the ones that matter to the project, then link them: this script <i>tests</i> that hypothesis, this figure <i>supports</i> that result.</p></div>
+    <label class="drop" id="fDrop">Drop files here, or <u>pick files</u> to copy them into the project folder<input type="file" id="fIn" multiple hidden></label>
+    <div>${r.files.length?r.files.map(f=>`<div class="frow">${isImg(f.path)?`<img src="${esc(fileUrl(f.path))}" alt="" loading="lazy">`:`<span class="ph">${esc((f.path.split('.').pop()||'').slice(0,4))}</span>`}
+      <a class="p" href="${esc(fileUrl(f.path))}" target="_blank" rel="noopener" title="${esc(f.path)}">${esc(f.path)}</a><span class="meta">${fmtSize(f.size)} · ${esc(f.modified.slice(0,10))}</span>
+      ${inP.has(f.path)?'<span class="meta">In project</span>':`<button class="btn" data-fa="${esc(f.path)}">Add</button>`}</div>`).join('')+(r.more?'<p class="meta">Only the first 600 files are listed.</p>':'')
+      :`<p class="meta">${r.exists?'The folder is empty.':'The folder is created when you add the first file.'}</p>`}</div>`;
+  $('#fPick').onclick=async()=>{const f=await chooseFolder(r.path,'Folder for '+P.project.title);if(f===null)return toast('Type the folder path instead: this computer has no folder picker.');
+    if(!f)return;try{await post('/api/research/project',{id:P.project.id,folder:f});toast('Folder set.');reload();}catch(e){toast(e.message);}};
+  if($('#fOpen'))$('#fOpen').onclick=()=>post('/api/reveal',{path:r.path}).catch(e=>toast(e.message));
+  b.querySelectorAll('[data-fa]').forEach(x=>x.onclick=async()=>{try{await post('/api/research/item',{project:P.project.id,kind:'file',title:x.dataset.fa,ref_url:'file:'+x.dataset.fa,ref_where:'Files'});
+    toast('Added to the project.');reload();}catch(e){toast(e.message);}});
+  const up=async list=>{for(const f of list){try{const data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(f);});
+      await post('/api/research/upload',{project:P.project.id,name:f.name,data});toast('Copied '+f.name+'.');}catch(e){toast(e.message);}}reload();};
+  $('#fIn').onchange=e=>up([...e.target.files]);const d=$('#fDrop');
+  d.ondragover=e=>{e.preventDefault();d.classList.add('over');};d.ondragleave=()=>d.classList.remove('over');
+  d.ondrop=e=>{e.preventDefault();d.classList.remove('over');up([...e.dataTransfer.files]);};}
+
+(async()=>{await loadList();const qs=new URLSearchParams(location.search);let last='';try{last=localStorage.getItem('rd.research.p')||''}catch(e){}
+  if(qs.get('view'))view=qs.get('view')==='compare'||qs.get('view')==='discover'?'items':qs.get('view');  // Compare and Gaps were removed (0.41, 0.50)
+  pageTitle();
+  const id=qs.get('p')||(PROJ.find(p=>p.id===last)||PROJ[0]||{}).id;id?openProject(id):drawNew();if(JOB)pollJob();})();
+</script>
+</body>
+</html>

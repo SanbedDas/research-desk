@@ -1,0 +1,7 @@
+{
+  "name": "Typst slides",
+  "category": "Typst",
+  "description": "Talk slides in Typst at 16:9: each level-one heading starts a new slide.",
+  "main": "main.typ",
+  "order": 3
+}

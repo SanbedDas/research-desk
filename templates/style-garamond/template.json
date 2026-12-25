@@ -1,0 +1,10 @@
+{
+  "name": "Garamond essay",
+  "category": "Styles \u00b7 Papers",
+  "description": "EB Garamond, the Renaissance classic, on a narrow column with generous margins: an elegant essay or review.",
+  "main": "main.tex",
+  "order": 4,
+  "package": "ebgaramond, newtxmath, microtype",
+  "fonts": "EB Garamond",
+  "style": true
+}

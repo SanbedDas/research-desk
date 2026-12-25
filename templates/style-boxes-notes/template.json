@@ -1,0 +1,10 @@
+{
+  "name": "Coloured-box notes",
+  "category": "Styles \u00b7 Notes",
+  "description": "Clean sans-serif notes (Fira Sans) with coloured boxes for definitions, key results and warnings. Great for revision and teaching.",
+  "main": "main.tex",
+  "order": 2,
+  "package": "tcolorbox, FiraSans, newtxsf",
+  "fonts": "Fira Sans",
+  "style": true
+}

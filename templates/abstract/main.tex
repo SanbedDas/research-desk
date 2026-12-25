@@ -1,0 +1,71 @@
+% A one-page abstract for a conference, meeting or workshop.
+% Most meetings ask for one page or 250-300 words: check the call for abstracts, then trim.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}   % letterpaper for US meetings
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage[affil-it]{authblk}                % several authors, numbered affiliations
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+% ---------------------------------------------------------------- authors and affiliations
+% Each author lists the numbers of their affiliations in [ ]; * marks the corresponding author.
+% Add or remove \author and \affil lines as needed: the numbers are yours to keep in step.
+\author[1,2,*]{First Author}
+\author[2]{Second Author}
+\author[1,3]{Third Author}
+\author[3]{Fourth Author}
+
+\affil[1]{Department of Physics, First University, 12 University Road, City 400001, Country}
+\affil[2]{Laboratory of Soft Matter, Second Institute, 5 Research Park, City 560012, Country}
+\affil[3]{Centre for Biophysics, Third University, 1 Campus Avenue, City 10115, Country}
+\affil[*]{Corresponding author: \href{mailto:first.author@example.org}{first.author@example.org}}
+
+\renewcommand\Authsep{, }
+\renewcommand\Authand{ and }
+\renewcommand\Authands{, and }
+\renewcommand\Affilfont{\small}
+\setlength{\affilsep}{0.8em}
+
+\title{\Large\bfseries Your abstract title: say the finding, not just the topic}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\vspace{-2.5em}
+
+\begin{center}\small
+\textbf{Keywords:} neurons; membrane currents; excitability
+\end{center}
+
+% ---------------------------------------------------------------- the abstract
+% Four moves in one paragraph or two: the question, what you did, what you found (with a number), why it matters.
+State the question and why it matters. A nerve impulse is carried by ions that cross the membrane \cite{hodgkin1952},
+and its height depends on the sodium outside the cell \cite{hodgkin1949}.
+
+Say what you did: the system, the model or experiment, and the method. For example, we simulate $N = 10^4$ neurons
+with membrane capacitance $C$, leak conductance $g$ and noise of strength $\sigma$,
+\begin{equation*}
+  C\,\frac{dV_i}{dt} = -g\,(V_i - E) + \sum_j w_{ij}\,I_j(t) + \sigma\,\xi_i(t) .
+\end{equation*}
+
+Give the main result with a number, then why it matters and what it opens up.
+
+% An optional figure: many meetings allow one. Delete this block if yours does not.
+\begin{figure}[h]
+  \centering
+  % Replace the box with \includegraphics[width=0.55\textwidth]{figures/your-figure}
+  \fbox{\parbox[c][3.2cm][c]{0.55\textwidth}{\centering Figure goes here}}
+  \caption{\small One sentence on what the figure shows.}
+\end{figure}
+
+% ---------------------------------------------------------------- references (keep to two or three)
+{\small
+\renewcommand{\refname}{\normalsize References}
+\bibliographystyle{unsrt}
+\bibliography{references}
+}
+
+\end{document}

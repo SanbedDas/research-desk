@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge graph · Research Desk</title>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+/* Knowledge graph: the whole desk as one graph, from what it records (no AI). Filter by kind, focus on one thing and
+   its neighbours, find how two things are connected, and see what the graph shows. */
+body{display:flex;flex-direction:column;gap:12px;padding:12px;height:100vh;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 4px;flex:none}
+header h1{margin:0}
+.inp{border:1px solid var(--line-2);border-radius:var(--r);padding:5px 9px;background:var(--surface);font-size:13px;outline:none;color:var(--ink)}
+main{flex:1;display:flex;gap:12px;min-height:0}
+#left{width:260px;flex:none;border-radius:var(--r-lg);padding:12px 14px;overflow:auto}
+#left h3{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:14px 0 6px}
+#left h3:first-child{margin-top:2px}
+.kind{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 2px;cursor:pointer}
+.kind i{width:10px;height:10px;border-radius:50%;flex:none}
+.kind .n{margin-left:auto;font-size:11.5px;color:var(--faint)}
+.ins{font-size:12.5px}
+.ins a{display:block;padding:4px 6px;border-radius:var(--r-sm);color:var(--ink);text-decoration:none;cursor:pointer;line-height:1.35}
+.ins a:hover{background:var(--chip-2)}
+.ins a small{color:var(--faint);margin-left:4px}
+.ins p{color:var(--muted);margin:0 0 4px}
+#stage{flex:1;position:relative;border-radius:var(--r-lg);overflow:hidden;min-width:0}
+#cv{width:100%;height:100%;display:block;cursor:grab}
+#cv.drag{cursor:grabbing}
+.tools{position:absolute;left:12px;top:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;z-index:2}
+.tools .seg button{font-size:12px}
+.hint{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:var(--faint);z-index:2;pointer-events:none}
+#tip{position:absolute;pointer-events:none;z-index:3;max-width:360px;padding:6px 9px;border-radius:var(--r);background:var(--raised);box-shadow:var(--shadow-pop);font-size:12px;display:none}
+#tip b{font:600 13px/1.3 var(--serif);display:block}
+#tip .fh{font:600 10px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--faint);margin-top:7px}
+#tip ul{margin:3px 0 0;padding-left:15px;font-size:12px;line-height:1.4}
+#tip li{margin-top:2px}
+#ctx{position:absolute;z-index:4;display:none;min-width:200px;max-width:280px;padding:4px;border-radius:var(--r);background:var(--raised);box-shadow:var(--shadow-pop);font-size:13px}
+#ctx .t{padding:5px 10px 6px;font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line);margin-bottom:3px}
+#ctx button{all:unset;display:block;box-sizing:border-box;width:100%;padding:6px 10px;border-radius:var(--r-sm);cursor:pointer}
+#ctx button:hover,#ctx button:focus-visible{background:var(--chip-2)}
+#side .tabs{display:flex;gap:4px;margin-top:14px;border-bottom:1px solid var(--line)}
+#side .tabs button{all:unset;cursor:pointer;padding:6px 8px;font:600 12px var(--sans);color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+#side .tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+#side{width:330px;flex:none;border-radius:var(--r-lg);padding:14px 16px;overflow:auto}
+#side .k{font:600 10.5px var(--sans);text-transform:uppercase;letter-spacing:.08em}
+#side h2{font:var(--t-sec);margin:4px 0 4px}
+#side .sub{font-size:12.5px;color:var(--muted)}
+#side .eqv{overflow-x:auto;margin:8px 0}
+#side .grp{margin-top:12px}
+#side .grp h4{font:600 11px var(--sans);color:var(--faint);margin:0 0 4px}
+#side .fnd{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+#side .fnd li{position:relative;padding:6px 8px 6px 22px;font-size:13px;line-height:1.45;border-radius:var(--r);background:var(--chip);cursor:pointer}
+#side .fnd li:hover{background:var(--chip-2)}
+#side .fnd li>b{position:absolute;left:7px;top:6px;font-size:11px;color:var(--accent-ink)}
+#side .fnd li.close>b{color:var(--warn)}
+#side .fnd .q{display:none;margin-top:5px;font-size:12px;color:var(--muted);border-left:2px solid var(--line-2);padding-left:8px}
+#side .fnd li.open .q{display:block}
+#side .fbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+#side .fbar .sub{flex:1;min-width:0}
+#side .nb{display:flex;gap:6px;align-items:baseline;padding:4px 2px;font-size:12.5px;cursor:pointer;border-radius:var(--r-sm)}
+#side .nb:hover{background:var(--chip-2)}
+#side .nb i{width:8px;height:8px;border-radius:50%;flex:none;transform:translateY(-1px)}
+.path{font-size:12.5px;margin-top:10px;line-height:1.7}
+.path .rel{color:var(--faint);font-style:italic}
+@media (max-width:1100px){main:not(.l-on) #left{display:none}}
+@media (max-width:820px){main:not(.r-on) #side{display:none}}
+main.l-off #left,main.r-off #side,#side.empty{display:none}
+.pbtn{font-size:13px;padding:4px 9px}.pbtn.on{background:var(--chip-2)}
+#addP{display:flex;gap:4px;align-items:center}#addP .inp{width:210px}
+#live{position:absolute;right:12px;bottom:10px;z-index:2;font-size:12px;max-width:380px;padding:7px 10px;border-radius:var(--r);background:var(--raised);box-shadow:var(--shadow-pop);display:none}
+</style>
+</head>
+<body>
+<header class="glass"><h1>Knowledge graph</h1><span class="seg" id="view" role="group" aria-label="What the graph shows"><button data-v="papers">Papers · citations</button><button data-v="desk">Whole desk</button></span><span class="meta" id="cnt"></span><span class="grow"></span>
+  <form id="addP" title="Add a paper to your library: it joins the graph with its citations within seconds"><input class="inp" id="addRef" placeholder="Add a paper: DOI or arXiv id" aria-label="Add a paper by DOI or arXiv id"><button class="btn primary">Add</button></form>
+  <input class="inp" id="q" type="search" placeholder="Find a paper, note, idea…" style="width:220px" aria-label="Find in the graph"></header>
+<main>
+  <aside id="left" class="glass" aria-label="Kinds and what the graph shows"></aside>
+  <section id="stage" class="glass">
+    <div class="tools"><button class="btn pbtn" id="lB" title="Show or hide the left panel" aria-label="Left panel">◧</button><span class="seg" id="scope"><button data-s="all" class="on">Everything</button><button data-s="1">Neighbours</button><button data-s="2">Two steps</button></span>
+      <span class="seg" id="lay" hidden><button data-l="time" title="Older papers on the left: every arrow points back in time">Timeline</button><button data-l="free">Free</button></span>
+      <button class="btn" id="fitB">Fit</button><button class="btn pbtn" id="rB" title="Show or hide the right panel (a node's details)" aria-label="Right panel">◨</button><button class="btn" id="unpinB" hidden title="Let the papers you moved go back into the layout">Release moved</button><button class="btn" id="pathB" title="How are two things connected?">Path…</button></div>
+    <div id="live" role="status"></div>
+    <canvas id="cv" aria-label="The graph of your desk"></canvas><div id="tip"></div><div id="ctx" role="menu"></div>
+    <div class="hint" id="hint"></div>
+  </section>
+  <aside id="side" class="glass" aria-label="The selected node"></aside>
+</main>
+<div id="toast" role="status"></div>
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+function toast(t,ms){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms||3000)}
+const COL={paper:'#5b7fb8',project:'#c46a2b',item:'#c99a2e',note:'#7a8a4a',equation:'#8a5bb0',talk:'#b04a6a',manuscript:'#2f8a7a',topic:'#8a8f86',person:'#9a7a5a'};
+let VIEW='papers',LAY='time';try{VIEW=localStorage.getItem('rd.graph.view')||'papers';LAY=localStorage.getItem('rd.graph.lay')||'time'}catch(_){}
+const G={data:null,nodes:[],links:[],by:{},nb:{},on:new Set(Object.keys(COL)),sel:null,scope:'all',path:null,pathFrom:null,hover:null,q:''};
+const cv=$('#cv'),ctx=cv.getContext('2d');let W=0,H=0,tr=d3.zoomIdentity,sim=null;
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+
+const first=a=>{const x=(a||'').split(',').map(t=>t.trim()).filter(Boolean);return x.length?x[0]+(x.length>1?' et al.':''):'';};
+async function fetchData(){
+  if(VIEW!=='papers')return await (await fetch('/api/graph')).json();
+  const d=await (await fetch('/api/graph?view=papers')).json();  // library papers; lines = citations (OpenAlex)
+  return {papers:true,linker:d.linker,dropped:d.dropped||[],kinds:{paper:'Paper'},edges:d.edges.map(e=>({s:e.s,t:e.t,rel:'cites'})),
+    nodes:d.nodes.map(n=>({id:n.id,kind:'paper',label:n.title||n.id,sub:[first(n.authors),n.year].filter(Boolean).join(', '),url:'/library?paper='+encodeURIComponent(n.id),
+      venue:n.venue,doi:n.doi,ids:n.ids,refs_n:n.refs_n,checked:n.checked,found:n.found,year:n.year,year_checked:n.year_checked,lib_year:n.lib_year}))};}
+async function load(keep){const old=keep&&G.nodes?Object.fromEntries(G.nodes.map(n=>[n.id,n])):{};
+  G.data=await fetchData();
+  G.nodes=G.data.nodes.map(n=>{const o=old[n.id];return Object.assign({},n,o?{x:o.x,y:o.y,fx:o.fx,fy:o.fy}:{});});G.by=Object.fromEntries(G.nodes.map(n=>[n.id,n]));
+  G.on=new Set(Object.keys(COL));
+  G.links=G.data.edges.map(e=>({source:e.s,target:e.t,rel:e.rel}));
+  G.nb={};G.data.edges.forEach(e=>{(G.nb[e.s]=G.nb[e.s]||[]).push([e.t,e.rel,'out']);(G.nb[e.t]=G.nb[e.t]||[]).push([e.s,e.rel,'in']);});
+  G.nodes.forEach(n=>{n.deg=(G.nb[n.id]||[]).length;n.cited=(G.nb[n.id]||[]).filter(x=>x[2]==='in').length;});
+  $('#cnt').textContent=G.data.papers?`${G.nodes.length} papers, ${G.links.length} citations`:`${G.nodes.length} things, ${G.links.length} links`;
+  $('#hint').textContent=(G.data.papers?'Arrows point from a paper to a paper it cites · ':'')+'click a node to see its links · double-click to open it · drag to move (it stays) · scroll to zoom';
+  $('#view').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));
+  $('#lay').hidden=!G.data.papers;$('#lay').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===LAY));
+  drawLeft();start(keep);if(G.sel&&!G.by[G.sel])G.sel=null;
+  const want=new URLSearchParams(location.search).get('n');if(!keep&&want&&G.by[want])select(want,true);else drawSide();
+  const lk=G.data.linker;if(lk&&lk.running){clearTimeout(G.poll);G.poll=setTimeout(()=>load(true),4000);}}
+
+/* ---------------- left: kinds and insights */
+function drawLeftPapers(){const lk=G.data.linker||{},ns=G.nodes;
+  const lk2=n=>`<a data-go="${esc(n.id)}">${esc(n.label.length>70?n.label.slice(0,70)+'…':n.label)}<small>${n.sub?esc(n.sub):''}</small></a>`;
+  const by=(f,m)=>[...ns].filter(n=>f(n)>0).sort((a,b)=>f(b)-f(a)).slice(0,m||8);
+  const lone=ns.filter(n=>!n.deg&&n.checked),nf=ns.filter(n=>n.checked&&!n.found),un=ns.filter(n=>!n.checked);
+  const dr=G.data.dropped||[];
+  $('#left').innerHTML=`<h3>Citations</h3><div class="ins"><p>Every node is a paper in your library (its arXiv and journal versions are one node). <b>An arrow goes from the citing paper to the paper it cites</b> (the arrowhead touches the cited one), from the citing paper's reference list in <a href="https://openalex.org" target="_blank" rel="noopener" style="display:inline;padding:0">OpenAlex</a>. Nothing else draws a line.</p>
+      <p>Years are when each paper was published (the journal version, from Crossref), not when it was posted to arXiv. On the <b>Timeline</b>, older papers are on the left, so every arrow points back in time.${dr.length?` ${dr.length} reference${dr.length===1?' was':'s were'} left out: the citing paper is older than the one it would cite, so the match was wrong.`:''}</p>
+      <p>${lk.running?`<span class="spin"></span> Looking up references… ${lk.done}/${lk.total}`:un.length?`${un.length} paper${un.length===1?'':'s'} not looked up yet.`:'Every paper looked up.'}${lk.error?' Some lookups failed; they are tried again.':''}</p></div>
+    ${by(n=>n.cited).length?`<h3>Most cited in your library</h3><div class="ins">${by(n=>n.cited).map(n=>lk2(n).replace('</small>',` · cited by ${n.cited}</small>`)).join('')}</div>`:''}
+    ${by(n=>n.deg-n.cited).length?`<h3>Cite the most of your library</h3><div class="ins">${by(n=>n.deg-n.cited).map(n=>lk2(n).replace('</small>',` · cites ${n.deg-n.cited}</small>`)).join('')}</div>`:''}
+    ${lone.length?`<h3>Not connected · ${lone.length}</h3><div class="ins"><p>They cite none of your papers, and none cites them.</p>${lone.slice(0,15).map(lk2).join('')}</div>`:''}
+    ${nf.length?`<h3>Not in OpenAlex · ${nf.length}</h3><div class="ins"><p>No record found, so their citations are unknown.</p>${nf.map(lk2).join('')}</div>`:''}`;
+  $('#left').querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>select(a.dataset.go,true));
+  $('#left').querySelectorAll('.ins a').forEach(renderMath);}
+function drawLeft(){if(G.data.papers)return drawLeftPapers();const c={};G.nodes.forEach(n=>c[n.kind]=(c[n.kind]||0)+1);const i=G.data.insights,K=G.data.kinds;
+  const lk=n=>`<a data-go="${esc(n.id)}"><span style="color:${COL[n.kind]}">●</span> ${esc(n.label.length>70?n.label.slice(0,70)+'…':n.label)}${n.deg!=null?`<small>${n.deg}</small>`:''}</a>`;
+  $('#left').innerHTML=`<h3>Show</h3>${Object.keys(COL).filter(k=>c[k]).map(k=>`<label class="kind"><input type="checkbox" data-k="${k}" ${G.on.has(k)?'checked':''}><i style="background:${COL[k]}"></i>${K[k]}<span class="n">${c[k]}</span></label>`).join('')}
+    <h3>Most connected</h3><div class="ins">${i.hubs.map(lk).join('')}</div>
+    ${i.open.length?`<h3>Open, with nothing linked</h3><div class="ins"><p>Questions and hypotheses no paper, result or note is tied to yet.</p>${i.open.map(lk).join('')}</div>`:''}
+    ${i.bridges.length?`<h3>Bridges</h3><div class="ins"><p>Papers your projects share.</p>${i.bridges.map(lk).join('')}</div>`:''}
+    ${i.loose_n?`<h3>Not yet in your work</h3><div class="ins"><p>${i.loose_n} library paper${i.loose_n===1?'':'s'} not in a project, note or manuscript.</p>${i.loose.slice(0,12).map(lk).join('')}</div>`:''}`;
+  $('#left').querySelectorAll('[data-k]').forEach(b=>b.onchange=()=>{b.checked?G.on.add(b.dataset.k):G.on.delete(b.dataset.k);restart();});
+  $('#left').querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>select(a.dataset.go,true));
+  $('#left').querySelectorAll('.ins a').forEach(renderMath);}
+
+/* ---------------- what is shown: kinds, and the scope around the selection */
+function visible(){let ids=new Set(G.nodes.filter(n=>G.on.has(n.kind)).map(n=>n.id));
+  if(G.sel&&G.scope!=='all'){const keep=new Set([G.sel]);let front=[G.sel];
+    for(let d=0;d<+G.scope;d++){const nx=[];front.forEach(x=>(G.nb[x]||[]).forEach(([y])=>{if(!keep.has(y)&&ids.has(y)){keep.add(y);nx.push(y);}}));front=nx;}ids=keep;}
+  return ids;}
+function start(keep){const ids=visible(),nodes=G.nodes.filter(n=>ids.has(n.id)),links=G.links.filter(l=>ids.has(l.source.id||l.source)&&ids.has(l.target.id||l.target));
+  if(sim)sim.stop();
+  const T=G.data.papers&&LAY==='time';G.tx=null;
+  if(T){  // each year that has a paper gets its own column, in order: an 1882 classic does not squash the rest
+    const ys=[...new Set(nodes.map(n=>n.year).filter(Boolean))].sort((a,b)=>a-b),w=Math.max(500,ys.length*55),col=Object.fromEntries(ys.map((y,i)=>[y,i]));
+    const f=y=>{if(col[y]!=null)return -w/2+col[y]/Math.max(1,ys.length-1)*w;const i=ys.findIndex(v=>v>y);return i<0?w/2+40:-w/2+(i-.5)/Math.max(1,ys.length-1)*w;};
+    G.tx={y0:ys[0],y1:ys[ys.length-1],ys,f};}
+  sim=d3.forceSimulation(nodes).force('link',d3.forceLink(links).id(d=>d.id).distance(l=>l.rel==='has'?36:l.rel==='tagged'?44:60).strength(T?.08:.5))
+    .force('charge',d3.forceManyBody().strength(T?-160:-90))
+    .force('x',T?(()=>{for(const n of nodes)if(n.fx==null){n.x=n.year?G.tx.f(n.year):G.tx.f(G.tx.y1)+60;n.vx=0;}}):d3.forceX().strength(.04))  // on the Timeline a paper stays in its year's column
+    .force('y',d3.forceY().strength(T?.025:.04))
+    .force('collide',d3.forceCollide(d=>radius(d)+3)).alphaDecay(.03).alpha(keep?.15:1).on('tick',draw).on('end',()=>{if(!G.fitted&&!G.touched){G.fitted=true;fit();}});  // never jump while you are working in it
+  G.vis={nodes,links};pinned();}
+function pinned(){const n=G.nodes.filter(n=>n.fx!=null).length;$('#unpinB').hidden=!n;$('#unpinB').textContent=`Release moved (${n})`;}
+function restart(){start();setTimeout(fit,700);}
+const radius=n=>G.data&&G.data.papers?4+Math.min(9,Math.sqrt(n.cited||0)*2.2):n.kind==='project'?9:n.kind==='topic'||n.kind==='person'?4:4+Math.min(7,Math.sqrt(n.deg||0)*1.6);
+
+/* ---------------- drawing */
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw();}
+new ResizeObserver(resize).observe(cv);
+function draw(){if(!G.vis||!W)return;const ink=css('--ink'),muted=css('--muted'),line=css('--line-2'),acc=css('--accent'),bg=css('--surface');
+  ctx.save();ctx.clearRect(0,0,W,H);ctx.translate(W/2+tr.x,H/2+tr.y);ctx.scale(tr.k,tr.k);
+  const focus=G.hover||G.sel,near=focus?new Set([focus,...(G.nb[focus]||[]).map(x=>x[0])]):null,onPath=G.path?new Set(G.path):null;
+  if(G.tx){const {ys,f}=G.tx,top=(-H/2-tr.y)/tr.k,bot=(H/2-tr.y)/tr.k,gap=(ys.length>1?f(ys[1])-f(ys[0]):100)*tr.k,every=Math.max(1,Math.ceil(34/Math.max(1,gap)));
+    ctx.save();ctx.font=`${10.5/tr.k}px -apple-system,sans-serif`;ctx.fillStyle=muted;ctx.strokeStyle=line;ctx.lineWidth=1/tr.k;ctx.globalAlpha=.55;
+    ys.forEach((y,i)=>{const x=f(y);ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bot);ctx.stroke();if(i%every===0||i===ys.length-1)ctx.fillText(String(y),x+3/tr.k,top+14/tr.k);});
+    ctx.restore();}
+  const pathEdge=(a,b)=>onPath&&G.path.some((x,i)=>i&&((G.path[i-1]===a&&x===b)||(G.path[i-1]===b&&x===a)));
+  for(const l of G.vis.links){const a=l.source,b=l.target,pe=pathEdge(a.id,b.id),hot=(focus&&(a.id===focus||b.id===focus))||(G.freshE&&G.freshE.has(a.id+'>'+b.id));
+    ctx.globalAlpha=pe?1:onPath?.08:near&&!hot?.12:hot?.9:G.data.papers?.6:.45;ctx.strokeStyle=pe||hot?acc:G.data.papers?muted:line;ctx.lineWidth=(pe?2.4:hot?1.4:.8)/Math.sqrt(tr.k);
+    if(l.rel==='contradicts'){ctx.setLineDash([4/tr.k,3/tr.k]);ctx.strokeStyle=pe||hot?acc:'#c0453a';}else ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    if(l.rel==='cites'&&(G.data.papers||hot||pe)){  // arrowhead at the cited paper
+      const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,rr=radius(b)+1.5,x=b.x-ux*rr,y=b.y-uy*rr,s=(hot||pe?6:4.5)/Math.sqrt(tr.k);
+      ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-ux*s-uy*s*.55,y-uy*s+ux*s*.55);ctx.lineTo(x-ux*s+uy*s*.55,y-uy*s-ux*s*.55);ctx.fill();}}
+  ctx.setLineDash([]);
+  for(const n of G.vis.nodes){const dim=(near&&!near.has(n.id))||(onPath&&!onPath.has(n.id))||(G.q&&!(n.label+' '+n.sub).toLowerCase().includes(G.q));
+    ctx.globalAlpha=dim?.15:1;const r=radius(n);ctx.beginPath();
+    if(n.kind==='project'){ctx.rect(n.x-r,n.y-r,2*r,2*r);}else if(n.kind==='item'){ctx.moveTo(n.x,n.y-r-1);ctx.lineTo(n.x+r+1,n.y);ctx.lineTo(n.x,n.y+r+1);ctx.lineTo(n.x-r-1,n.y);ctx.closePath();}
+    else ctx.arc(n.x,n.y,r,0,7);
+    if(G.data.papers&&!n.checked){ctx.lineWidth=1.4/tr.k;ctx.strokeStyle=COL.paper;ctx.stroke();}else{ctx.fillStyle=COL[n.kind];ctx.fill();}
+    if(G.fresh&&G.fresh.has(n.id)){ctx.save();ctx.lineWidth=2.5/tr.k;ctx.strokeStyle=acc;ctx.beginPath();ctx.arc(n.x,n.y,r+5/tr.k,0,7);ctx.stroke();ctx.restore();}
+    if(n.fx!=null){ctx.save();ctx.lineWidth=1/tr.k;ctx.strokeStyle=muted;ctx.beginPath();ctx.arc(n.x,n.y,r+2.5/tr.k,0,7);ctx.stroke();ctx.restore();}
+    if(n.id===G.sel||(onPath&&onPath.has(n.id))){ctx.lineWidth=2/tr.k;ctx.strokeStyle=ink;ctx.stroke();}
+    if(n.id===G.sel)continue;  // drawn last, on top
+    const show=G.sel?(n.id===G.hover||(onPath&&onPath.has(n.id))):(n.id===focus||(near&&near.has(n.id)&&tr.k>.7)||n.kind==='project'||tr.k>(G.data.papers?2.6:1.6)||(onPath&&onPath.has(n.id))||(G.fresh&&G.fresh.has(n.id)));
+    if(show&&!dim){ctx.globalAlpha=1;ctx.font=`${n.kind==='project'?600:400} ${11/Math.sqrt(tr.k)}px -apple-system,sans-serif`;ctx.fillStyle=n.id===focus?ink:muted;
+      const t=n.label.replace(/\$[^$]*\$/g,'…');ctx.fillText(t.length>46?t.slice(0,46)+'…':t,n.x+r+4,n.y+3);}}
+  const sn=G.sel&&G.by[G.sel];
+  if(sn&&sn.x!=null&&G.vis.nodes.includes(sn)){  // the selected node's whole title, always, over everything else
+    const r=radius(sn),fs=12.5/Math.sqrt(tr.k),words=sn.label.replace(/\$[^$]*\$/g,'…').split(/\s+/),lines=[];let cur='';
+    for(const w of words){if((cur+' '+w).trim().length>40&&cur){lines.push(cur);cur=w;}else cur=(cur+' '+w).trim();}
+    if(cur)lines.push(cur);if(lines.length>3){lines.length=3;lines[2]=lines[2].replace(/\s*\S*$/,'')+' …';}
+    ctx.globalAlpha=1;ctx.font=`600 ${fs}px -apple-system,sans-serif`;ctx.lineJoin='round';ctx.lineWidth=4/Math.sqrt(tr.k);ctx.strokeStyle=bg;ctx.fillStyle=ink;
+    const y0=sn.y+4-(lines.length-1)*fs*.6;
+    lines.forEach((t,i)=>{ctx.strokeText(t,sn.x+r+5,y0+i*fs*1.2);ctx.fillText(t,sn.x+r+5,y0+i*fs*1.2);});
+    ctx.lineWidth=2/tr.k;ctx.strokeStyle=ink;ctx.beginPath();ctx.arc(sn.x,sn.y,r,0,7);ctx.stroke();}
+  ctx.restore();}
+function fit(){if(!W)resize();const ns=G.vis?G.vis.nodes:[];if(!ns.length||!W)return;const xs=ns.map(n=>n.x),ys=ns.map(n=>n.y);
+  const w=Math.max(...xs)-Math.min(...xs)+80,h=Math.max(...ys)-Math.min(...ys)+80,k=Math.min(2.2,Math.max(.2,Math.min(W/w,H/h)));
+  tr=d3.zoomIdentity.translate(-k*(Math.min(...xs)+Math.max(...xs))/2,-k*(Math.min(...ys)+Math.max(...ys))/2).scale(k);zoomer.transform(d3.select(cv),tr);}
+const zoomer=d3.zoom().scaleExtent([.15,6]).filter(e=>!e.button&&(e.type!=='mousedown'||!nodeAt(e))).on('zoom',e=>{tr=e.transform;draw();});
+d3.select(cv).call(zoomer).on('dblclick.zoom',null);
+function toGraph(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left-W/2-tr.x)/tr.k,(e.clientY-r.top-H/2-tr.y)/tr.k];}
+function nodeAt(e,tight){if(!G.vis)return null;const [x,y]=toGraph(e);let best=null,bd=1e9;for(const n of G.vis.nodes){const d=(n.x-x)**2+(n.y-y)**2,r=radius(n)+(tight?3/tr.k:Math.max(4,10/tr.k));if(d<r*r&&d<bd){bd=d;best=n;}}return best;}
+let drag=null,moved=false,down=null;
+cv.addEventListener('wheel',()=>{G.touched=true;},{passive:true});
+cv.addEventListener('mousedown',e=>{G.touched=true;if(e.button)return;const n=nodeAt(e);if(!n)return;e.preventDefault();drag=n;moved=false;down=[e.clientX,e.clientY];
+  n._fx=n.fx;n._fy=n.fy;n.fx=n.x;n.fy=n.y;cv.classList.add('drag');$('#tip').style.display='none';});
+addEventListener('mousemove',e=>{if(drag){if(!moved&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<4)return;
+    if(!moved){moved=true;sim.alphaTarget(.15).restart();}const [x,y]=toGraph(e);drag.fx=x;drag.fy=y;drag.x=x;drag.y=y;draw();return;}
+  if(e.target!==cv)return;const n=nodeAt(e),tip=$('#tip');G.hover=n?n.id:null;draw();
+  if(n){const r=cv.getBoundingClientRect();tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px';
+    const pts=G.pts[n.id];
+    tip.innerHTML=`<b>${esc(n.label)}</b><span class="meta">${esc(G.data.kinds[n.kind])}${n.sub?' · '+esc(n.sub):''}</span>${pts&&pts.length?`<div class="fh">Main findings</div><ul>${pts.slice(0,4).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}`;renderMath(tip);}else tip.style.display='none';});
+addEventListener('mouseup',()=>{if(!drag)return;  // a moved node stays where you put it (Release moved lets it go)
+  if(!moved){drag.fx=drag._fx;drag.fy=drag._fy;}sim.alphaTarget(0);drag=null;cv.classList.remove('drag');pinned();
+  if(moved)setTimeout(()=>moved=false,0);});
+cv.addEventListener('click',e=>{if(moved)return;const n=nodeAt(e);if(G.pathFrom&&n){findPath(G.pathFrom,n.id);return;}if(n)select(n.id);else if(G.sel&&G.scope==='all'){G.sel=null;G.path=null;drawSide();draw();}});
+cv.addEventListener('dblclick',e=>{const n=nodeAt(e);if(n&&n.url)location.href=n.url;});
+/* right-click: on a node, a menu (Summarise with Feynman, Connected papers, Open, Read, Path); on empty space, deselect */
+cv.addEventListener('contextmenu',e=>{e.preventDefault();hideCtx();const n=nodeAt(e,true);if(!n){if(G.sel)deselect();return;}
+  const m=$('#ctx'),f=G.find[n.id],has=(G.pts[n.id]||[]).length||(f&&f.state==='done'),paper=n.kind==='paper',items=[];
+  if(paper)items.push(['find',has?'Main findings':'Summarise with Feynman']);
+  items.push(['links',paper&&G.data.papers?'Connected papers':'Links']);
+  if(n.url)items.push(['open','Open']);if(paper)items.push(['read','Read']);items.push(['path','Path from here…']);
+  m.innerHTML=`<div class="t">${esc(n.label)}</div>`+items.map(([k,l])=>`<button role="menuitem" data-a="${k}">${esc(l)}</button>`).join('');
+  const r=cv.getBoundingClientRect();m.style.display='block';
+  m.style.left=Math.min(e.clientX-r.left,r.width-m.offsetWidth-6)+'px';m.style.top=Math.min(e.clientY-r.top,r.height-m.offsetHeight-6)+'px';
+  $('#tip').style.display='none';
+  m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{hideCtx();const a=b.dataset.a;
+    if(a==='open')return void(location.href=n.url);if(a==='read')return void(location.href='/reader?paper='+encodeURIComponent(n.id));
+    if(PAN.r==='off'){PAN.r='on';panels();}
+    G.tab=a==='links'?'links':'find';select(n.id);
+    if(a==='path')startPath(n.id);if(a==='find')summarise(n.id);});
+  m.querySelector('button').focus();});
+function hideCtx(){$('#ctx').style.display='none';}
+addEventListener('mousedown',e=>{if(!$('#ctx').contains(e.target))hideCtx();});
+addEventListener('keydown',e=>{if(e.key==='Escape')hideCtx();});
+cv.addEventListener('wheel',hideCtx,{passive:true});
+async function summarise(pid){await loadFindings(pid);const f=G.find[pid];if(f&&(f.state==='none'||f.state==='failed'))startFindings(pid);}
+
+/* ---------------- selection, neighbours, paths */
+function select(id,center){G.sel=id;G.path=null;if(!G.on.has(G.by[id].kind)){G.on.add(G.by[id].kind);drawLeft();}
+  if(G.scope!=='all')restart();drawSide();draw();
+  if(center){setTimeout(()=>{const n=G.by[id];if(n&&n.x!=null){tr=d3.zoomIdentity.translate(-n.x*Math.max(tr.k,1.3),-n.y*Math.max(tr.k,1.3)).scale(Math.max(tr.k,1.3));zoomer.transform(d3.select(cv),tr);}},G.scope==='all'?50:800);}
+  history.replaceState(null,'','/graph?n='+encodeURIComponent(id));}
+function drawSide(){const s=$('#side');s.classList.toggle('empty',!G.sel);
+  if(!G.sel){s.innerHTML='';return;}
+  if(G.data&&G.data.papers&&!G.sel){s.innerHTML=`<div class="k" style="color:var(--faint)">Your library as a citation network</div><h2>Which of your papers cite which</h2>
+    <p class="sub">Each node is a paper in your library; an arrow goes from a paper to one it cites. The citations are the papers' own reference lists, from OpenAlex: no AI, no guesses from shared authors or topics. A paper with no record in OpenAlex shows no lines.</p>
+    <p class="sub">Hollow nodes are still being looked up. Bigger nodes are cited by more of your papers. Drag a paper to move it; it stays there.</p>`;return;}
+  if(G.data&&G.data.papers)return drawSidePaper();
+  if(!G.sel){s.innerHTML=`<div class="k" style="color:var(--faint)">Your desk as one graph</div><h2>Everything you keep, and how it connects</h2>
+    <p class="sub">Papers, projects and their questions, claims and results, notes, equations, talks and manuscripts, linked only by what the desk records: citations, project links, highlights you sent, notes that quote a paper, papers a manuscript cites, equations two papers share. No AI.</p>
+    <p class="sub">Click a node to see its links. <b>Neighbours</b> or <b>Two steps</b> shows only what is around it. <b>Path…</b> finds how two things are connected.</p>`;return;}
+  const n=G.by[G.sel],paper=n.kind==='paper',groups={};(G.nb[n.id]||[]).forEach(([o,rel,dir])=>{const m=G.by[o];if(!m)return;const key=relWord(rel,dir);(groups[key]=groups[key]||[]).push(m);});
+  s.innerHTML=`<button class="icon" id="sideX" aria-label="Close" style="float:right">✕</button><div class="k" style="color:${COL[n.kind]}">${esc(G.data.kinds[n.kind])}</div><h2>${esc(n.label)}</h2><div class="sub">${esc(n.sub||'')}</div>
+    ${n.latex?`<div class="eqv" data-tex="${esc(n.latex)}"></div>`:''}
+    <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">${n.url?`<a class="btn primary" href="${esc(n.url)}">Open</a>`:''}${n.kind==='paper'?`<a class="btn" href="/reader?paper=${encodeURIComponent(n.id)}">Read</a>`:''}<button class="btn" id="pFrom">Path from here…</button></div>
+    ${paper?tabsHTML((G.nb[n.id]||[]).length,'Links')+`<div data-pane="find"${G.tab==='links'?' hidden':''}><div class="grp" id="finds"></div></div><div data-pane="links"${G.tab==='links'?'':' hidden'}>`:''}
+    ${Object.entries(groups).sort((a,b)=>b[1].length-a[1].length).map(([rel,ms])=>`<div class="grp"><h4>${esc(rel)} · ${ms.length}</h4>${ms.slice(0,40).map(m=>`<div class="nb" data-go="${esc(m.id)}"><i style="background:${COL[m.kind]}"></i><span>${esc(m.label)}${m.sub?` <span class="meta">${esc(m.sub)}</span>`:''}</span></div>`).join('')}</div>`).join('')||'<p class="sub" style="margin-top:12px">Nothing linked to it yet.</p>'}
+    ${paper?'</div>':''}${G.path?pathHTML():''}`;
+  s.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>select(a.dataset.go,true));
+  s.querySelectorAll('[data-tex]').forEach(el=>{try{katex.render(el.dataset.tex,el,{displayMode:true,throwOnError:false});}catch(_){}});
+  renderMath(s);$('#pFrom').onclick=()=>startPath(n.id);$('#sideX').onclick=deselect;if(paper){tabs(s);loadFindings(n.id);}}
+function drawSidePaper(){const s=$('#side'),n=G.by[G.sel];if(!n){G.sel=null;return drawSide();}
+  const out=(G.nb[n.id]||[]).filter(x=>x[2]==='out').map(x=>G.by[x[0]]).filter(Boolean),inn=(G.nb[n.id]||[]).filter(x=>x[2]==='in').map(x=>G.by[x[0]]).filter(Boolean);
+  const row=m=>`<div class="nb" data-go="${esc(m.id)}"><i style="background:${COL.paper}"></i><span>${esc(m.label)} <span class="meta">${esc(m.sub||'')}</span></span></div>`;
+  const others=(n.ids||[]).filter(x=>x!==n.id);
+  s.innerHTML=`<button class="icon" id="sideX" aria-label="Close" style="float:right">✕</button><div class="k" style="color:${COL.paper}">Paper</div><h2>${esc(n.label)}</h2><div class="sub">${esc(n.sub||'')}${n.venue?' · '+esc(n.venue):''}</div>
+    ${n.year_checked&&n.lib_year&&n.lib_year!==n.year?`<div class="sub" style="margin-top:2px">Published ${n.year}; your library lists it as ${n.lib_year} (when it was posted to arXiv).</div>`:''}
+    ${n.doi?`<div class="sub" style="margin-top:4px">${doiHTML(n.doi)}</div>`:''}
+    <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><a class="btn primary" href="${esc(n.url)}">Open</a><a class="btn" href="/reader?paper=${encodeURIComponent(n.id)}">Read</a><button class="btn" id="pFrom">Path from here…</button></div>
+    ${tabsHTML(out.length+inn.length,'Connected papers')}
+    <div data-pane="find"${G.tab==='links'?' hidden':''}><div class="grp" id="finds"></div></div>
+    <div data-pane="links"${G.tab==='links'?'':' hidden'}>
+    <p class="sub" style="margin-top:10px">${!n.checked?'Not looked up yet.':!n.found?'No record in OpenAlex, so its references are unknown.':`${n.refs_n} reference${n.refs_n===1?'':'s'} in OpenAlex; ${out.length} of them ${out.length===1?'is':'are'} in your library.`}</p>
+    ${others.length?`<p class="sub">Also in your library as another version: ${others.map(esc).join(', ')}</p>`:''}
+    <div class="grp"><h4>Cites · ${out.length}</h4>${out.map(row).join('')||'<p class="sub">None of your library papers.</p>'}</div>
+    <div class="grp"><h4>Cited by · ${inn.length}</h4>${inn.map(row).join('')||'<p class="sub">None of your library papers.</p>'}</div></div>
+    ${G.path?pathHTML():''}`;
+  s.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>select(a.dataset.go,true));renderMath(s);$('#pFrom').onclick=()=>startPath(n.id);
+  $('#sideX').onclick=deselect;tabs(s);loadFindings(n.id);}
+/* a paper's panel has two tabs: what it finds, and what it is connected to (remembered as you go from paper to paper) */
+function tabsHTML(n,what){return `<div class="tabs" role="tablist"><button role="tab" data-t="find" class="${G.tab!=='links'?'on':''}">Main findings</button><button role="tab" data-t="links" class="${G.tab==='links'?'on':''}">${what} · ${n}</button></div>`;}
+function tabs(s){s.querySelectorAll('.tabs [data-t]').forEach(b=>b.onclick=()=>{G.tab=b.dataset.t;
+  s.querySelectorAll('.tabs [data-t]').forEach(x=>x.classList.toggle('on',x===b));s.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==G.tab);});}
+
+/* ---------------------------------------------------------------- main findings: on request, Feynman reads the paper and
+   lists what it finds; each point's quote is looked up in the paper (findings.py). Kept, so it shows at once next time. */
+G.find={};G.pts={};  // pts: every summarised paper's points, for the hover card
+fetch('/api/findings/all').then(r=>r.json()).then(d=>{Object.assign(G.pts,d.points||{});}).catch(()=>{});
+G.findP={};
+async function loadFindings(pid){  // one look-up per paper; a second caller waits for the same one
+  if(!G.find[pid]){G.find[pid]={state:'loading'};
+    G.findP[pid]=fetch('/api/findings?paper='+encodeURIComponent(pid)).then(r=>r.json())
+      .then(r=>{G.find[pid]=r.findings?{state:'done',data:r.findings}:{state:'none'};}).catch(()=>{G.find[pid]={state:'none'};});}
+  await G.findP[pid];drawFindings(pid);}
+function drawFindings(pid){const el=$('#finds');if(!el||G.sel!==pid)return;const f=G.find[pid]||{state:'loading'};
+  const head='';
+  const go=(label,cls)=>`<button class="btn ${cls||''}" id="fGo">${label}</button>`;
+  if(f.state==='loading'){el.innerHTML=head+'<p class="sub">…</p>';return;}
+  if(f.state==='none'){el.innerHTML=head+`<div class="fbar">${go('Summarise with Feynman','primary')}</div>
+    <p class="sub" style="margin-top:6px">Feynman reads the paper (its open full text, else the abstract, else your PDF) and lists what it finds, in a few points. Each point’s quote is then looked up in the paper.</p>`;}
+  else if(f.state==='running'){el.innerHTML=head+`<p class="sub"><span class="spin"></span> ${esc(f.progress||'Starting')}…</p>`;return;}
+  else if(f.state==='failed'){el.innerHTML=head+`<p class="sub" style="color:var(--red)">${esc(f.error)}</p><div class="fbar">${go('Try again')}</div>`;}
+  else{const d=f.data,P=d.points||[],A=d.set_aside||[];G.pts[pid]=P.map(x=>x.point);
+    const li=x=>`<li class="${x.verdict==='close'?'close':''}" title="Click for the passage in the paper"><b>${x.verdict==='close'?'≈':'✓'}</b>${esc(x.point)}
+      <div class="q">“${esc(x.passage||x.quote)}”${x.page?` <span class="meta">p. ${x.page}</span>`:''}<br><span class="meta">${x.verdict==='close'?'A close passage, not word for word: read it to judge.':'Word for word in the paper.'}</span></div></li>`;
+    el.innerHTML=head+(P.length?`<ul class="fnd">${P.map(li).join('')}</ul>`:'<p class="sub">Feynman gave no point the paper backs.</p>')+
+      (A.length?`<details class="sub" style="margin-top:6px"><summary>${A.length} point${A.length>1?'s':''} set aside: the quote is not in the paper</summary><ul class="fnd">${A.map(x=>`<li><b>✕</b>${esc(x.point)}</li>`).join('')}</ul></details>`:'')+
+      `<div class="fbar"><span class="sub">From ${esc(d.text_kind==='abstract'?'the abstract':d.via==='your PDF'?'your PDF':'the full text')}${d.via&&d.via!=='your PDF'&&d.text_kind!=='abstract'?' ('+esc(d.via)+')':''} · ${esc(d.model||'')} · ${esc((d.made||'').slice(0,10))}</span>${go('Redo')}</div>`;
+    el.querySelectorAll('.fnd li').forEach(x=>x.onclick=()=>x.classList.toggle('open'));}
+  const b=$('#fGo');if(b)b.onclick=()=>startFindings(pid);renderMath(el);}
+async function startFindings(pid){G.find[pid]={state:'running',progress:'Starting'};drawFindings(pid);
+  let job;try{const r=await fetch('/api/findings/start',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify({paper:pid})});
+    job=await r.json();if(!r.ok||job.error)throw new Error(job.error||'HTTP '+r.status);}
+  catch(e){G.find[pid]={state:'failed',error:e.message};drawFindings(pid);return;}
+  const tick=async()=>{let j;try{j=await fetch('/api/check/'+job.id).then(r=>r.json());}catch(_){setTimeout(tick,2000);return;}
+    if(j.status==='running'){G.find[pid]={state:'running',progress:j.progress};drawFindings(pid);setTimeout(tick,1500);return;}
+    G.find[pid]=j.status==='done'&&j.result?{state:'done',data:j.result}:{state:'failed',error:j.error||'Feynman could not summarise it.'};drawFindings(pid);};
+  tick();}
+function deselect(){G.sel=null;G.path=null;history.replaceState(null,'','/graph');drawSide();draw();}
+function startPath(id){G.pathFrom=id;toast('Now click the other node, or find it in the search box.',5000);$('#q').focus();}
+function findPath(a,b){G.pathFrom=null;const prev={[a]:null},q=[a];  // breadth first: the shortest chain of links
+  while(q.length){const x=q.shift();if(x===b)break;for(const [y] of (G.nb[x]||[]))if(!(y in prev)){prev[y]=x;q.push(y);}}
+  if(!(b in prev)){toast('They are not connected on your desk yet.',4000);return;}
+  const path=[];for(let x=b;x!==null;x=prev[x])path.unshift(x);G.path=path;G.sel=a;
+  if(G.scope!=='all'){G.scope='all';$('#scope').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.s==='all'));start();}
+  drawSide();draw();}
+/* a link read in the direction it is walked: "cites" one way, "cited by" the other */
+const INV={has:'part of',cites:'cited by',includes:'in',from:'source of',quotes:'quoted in','highlight from':'highlighted into',
+  tagged:'tag of',by:'author of','links to':'linked from',on:'topic of',supports:'supported by',tests:'tested by',uses:'used by',assumes:'assumed by',
+  states:'stated by',answers:'answered by','is derived from':'gives'};
+const relWord=(rel,dir)=>dir==='out'?rel:(INV[rel]||rel);
+function pathHTML(){const p=G.path,rel=(x,y)=>{const e=(G.nb[x]||[]).find(e=>e[0]===y)||[];return relWord(e[1]||'',e[2]);};
+  return `<div class="grp"><h4>How they connect · ${p.length-1} step${p.length===2?'':'s'}</h4><div class="path">${p.map((x,i)=>`${i?`<span class="rel">${esc(rel(p[i-1],x))}</span><br>`:''}<a href="#" data-go="${esc(x)}">${esc(G.by[x].label)}</a><br>`).join('')}</div></div>`;}
+
+/* ---------------- tools */
+$('#scope').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.s!=='all'&&!G.sel){toast('Click a node first.');return;}
+  G.scope=b.dataset.s;$('#scope').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));restart();});
+$('#fitB').onclick=fit;
+/* the left and right panels: hide either, remembered (the graph takes the room) */
+let PAN={l:'on',r:'on'};try{PAN=Object.assign(PAN,JSON.parse(localStorage.getItem('rd.graph.panels')||'{}'))}catch(_){}
+function panels(){const m=document.querySelector('main');m.classList.toggle('l-off',PAN.l==='off');m.classList.toggle('l-on',PAN.l==='on');
+  m.classList.toggle('r-off',PAN.r==='off');m.classList.toggle('r-on',PAN.r==='on');
+  $('#lB').classList.toggle('on',PAN.l==='on');$('#rB').classList.toggle('on',PAN.r==='on');
+  $('#lB').setAttribute('aria-pressed',PAN.l==='on');$('#rB').setAttribute('aria-pressed',PAN.r==='on');
+  try{localStorage.setItem('rd.graph.panels',JSON.stringify(PAN))}catch(_){}}
+$('#lB').onclick=()=>{PAN.l=PAN.l==='on'?'off':'on';panels();};
+$('#rB').onclick=()=>{PAN.r=PAN.r==='on'?'off':'on';panels();};
+panels();
+$('#lay').querySelectorAll('button').forEach(b=>b.onclick=()=>{LAY=b.dataset.l;try{localStorage.setItem('rd.graph.lay',LAY)}catch(_){}
+  G.nodes.forEach(n=>{n.fx=null;n.fy=null;});load(true).then(()=>setTimeout(fit,700));});
+$('#unpinB').onclick=()=>{G.nodes.forEach(n=>{n.fx=null;n.fy=null;});pinned();sim.alpha(.3).restart();};
+$('#view').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.v===VIEW)return;VIEW=b.dataset.v;try{localStorage.setItem('rd.graph.view',VIEW)}catch(_){}
+  G.sel=null;G.path=null;G.fitted=false;G.scope='all';$('#scope').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.s==='all'));
+  history.replaceState(null,'','/graph');load().then(()=>setTimeout(fit,900));});
+$('#pathB').onclick=()=>{if(!G.sel){toast('Click the first node, then Path…');return;}startPath(G.sel);};
+$('#q').oninput=()=>{G.q=$('#q').value.trim().toLowerCase();draw();};
+$('#q').onkeydown=e=>{if(e.key!=='Enter')return;const q=G.q,hit=G.nodes.find(n=>(n.label+' '+n.sub).toLowerCase().includes(q));
+  if(!hit){toast('Nothing matches.');return;}if(G.pathFrom){findPath(G.pathFrom,hit.id);}else select(hit.id,true);$('#q').value='';G.q='';};
+addEventListener('rd-theme',draw);addEventListener('rd-appearance',draw);
+load().then(()=>setTimeout(()=>{if(!G.touched)fit();},900));
+/* live: the graph follows the library. A paper added anywhere (here, Library, Read, the Inbox, Feynman) appears with its
+   citations within seconds, ringed, with its new lines lit, and is said in a note. */
+let STAMP='',WANT='';
+async function poll(){if(document.hidden||VIEW!=='papers'){setTimeout(poll,4000);return;}
+  try{const r=await (await fetch('/api/graph/stamp')).json();
+    if(STAMP&&r.stamp!==STAMP){const before=new Set(G.nodes.map(n=>n.id)),eb=new Set(G.links.map(l=>(l.source.id||l.source)+'>'+(l.target.id||l.target)));
+      await load(true);const nn=G.nodes.filter(n=>!before.has(n.id)),ne=G.links.map(l=>(l.source.id||l.source)+'>'+(l.target.id||l.target)).filter(k=>!eb.has(k));
+      if(nn.length||ne.length){G.fresh=new Set([...(G.fresh||[]),...nn.map(n=>n.id)]);G.freshE=new Set([...(G.freshE||[]),...ne]);  // a paper first appears, then its own references arrive: both stay litne.forEach(k=>k.split('>').forEach(x=>{if(!before.has(x))G.fresh.add(x);}));
+        const want=WANT&&G.nodes.find(n=>n.id===WANT||(n.ids||[]).includes(WANT));if(want)G.fresh.add(want.id);
+        const who=want||nn[0]||G.by[(ne[0]||'').split('>')[0]];
+        if(who){const out=(G.nb[who.id]||[]).filter(x=>x[2]==='out').length,inn=(G.nb[who.id]||[]).filter(x=>x[2]==='in').length;
+          const merged=want&&who.id!==WANT&&!nn.includes(who);
+          liveNote(`<b>${esc(who.label)}</b><br>${merged?'Already in your graph: what you added is another version of it (one node). ':nn.includes(who)?'Added to your library. ':''}Cites ${out} of your papers, cited by ${inn}${ne.length?` · ${ne.length} new line${ne.length===1?'':'s'}`:''}.`);
+          if(!G.sel||who.id===WANT){setTimeout(()=>select(who.id,true),400);}}
+        clearTimeout(G.freshT);G.freshT=setTimeout(()=>{G.fresh=null;G.freshE=null;draw();},25000);draw();}}
+    if(WANT&&STAMP===r.stamp){const w=G.nodes.find(n=>n.id===WANT||(n.ids||[]).includes(WANT));  // added, nothing new to draw
+      if(w&&!G.fresh){G.fresh=new Set([w.id]);select(w.id,true);liveNote(`<b>${esc(w.label)}</b><br>${w.id!==WANT?'Already in your graph as another version of what you added. ':'Already in your library. '}Cites ${(G.nb[w.id]||[]).filter(x=>x[2]==='out').length} of your papers, cited by ${(G.nb[w.id]||[]).filter(x=>x[2]==='in').length}.`);WANT='';}}
+    STAMP=r.stamp;if(r.busy)liveNote(`<span class="spin"></span> Finding the citations of <b>${esc(r.busy)}</b>…`,true);}catch(_){}
+  setTimeout(poll,r_ms());}
+const r_ms=()=>WANT?1500:4000;
+function liveNote(h,quiet){const el=$('#live');el.innerHTML=h;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',quiet?5000:12000);}
+setTimeout(poll,1500);
+$('#addP').onsubmit=async e=>{e.preventDefault();const ref=$('#addRef').value.trim();if(!ref)return;
+  try{const r=await fetch('/api/library/add',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify({ref})}).then(r=>r.json());
+    if(r.error)throw new Error(r.error);WANT=r.id;$('#addRef').value='';liveNote(`<span class="spin"></span> Added <b>${esc(r.title||ref)}</b>. Finding its citations…`,true);
+    setTimeout(()=>{WANT='';},60000);}catch(err){toast(err.message);}};
+</script>
+</body>
+</html>

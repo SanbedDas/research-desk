@@ -1,0 +1,8 @@
+{
+  "name": "Cover letter to an editor",
+  "category": "Letters & CV",
+  "description": "A KOMA-Script letter (scrlttr2) ready to address to a journal editor.",
+  "main": "main.tex",
+  "order": 110,
+  "package": "koma-script"
+}

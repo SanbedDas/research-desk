@@ -1,0 +1,7 @@
+{
+  "name": "Slides: plain Beamer",
+  "category": "Talks & posters",
+  "description": "Default Beamer, 16:9.",
+  "main": "main.tex",
+  "order": 100
+}

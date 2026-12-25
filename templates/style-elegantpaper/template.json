@@ -1,0 +1,10 @@
+{
+  "name": "ElegantPaper",
+  "category": "Styles \u00b7 Papers",
+  "description": "The ElegantLaTeX paper class: a polished working-paper look with coloured headings.",
+  "main": "main.tex",
+  "order": 7,
+  "package": "elegantpaper",
+  "fonts": "Times-like (TeX Gyre Termes)",
+  "style": true
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Soft Matter (RSC references)",
+  "category": "Chemistry: RSC",
+  "description": "A two-column article with the Royal Society of Chemistry reference style from CTAN. RSC's own Word and LaTeX templates are on its website; use them for the final submission.",
+  "main": "main.tex",
+  "order": 40,
+  "package": "rsc"
+}

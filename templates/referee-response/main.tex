@@ -1,0 +1,43 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+
+\newcounter{refcomment}
+\newenvironment{refcomment}{\refstepcounter{refcomment}\par\medskip\noindent\textbf{Comment~\therefcomment.}
+  \begin{quote}\itshape\color{black!65}}{\end{quote}}
+\newenvironment{reply}{\par\noindent\textbf{Response.}\ }{\par\medskip}
+\newcommand{\changed}[1]{\textcolor{blue!70!black}{#1}}
+
+\title{Response to the referees\\\large Manuscript: ``Your title''}
+\author{Your Name, on behalf of all authors}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+We thank the referees for their careful reading. Below, each comment is quoted in grey, followed by our response.
+Changes in the manuscript are shown \changed{in blue}.
+
+\section*{Referee 1}
+
+\begin{refcomment}
+The referee's first comment, copied here.
+\end{refcomment}
+\begin{reply}
+Our answer, and what we changed: \changed{the new sentence as it now reads in the manuscript.}
+\end{reply}
+
+\section*{Referee 2}
+
+\begin{refcomment}
+Another comment.
+\end{refcomment}
+\begin{reply}
+Our answer.
+\end{reply}
+
+\end{document}

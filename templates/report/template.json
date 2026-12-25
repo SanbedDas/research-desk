@@ -1,0 +1,8 @@
+{
+  "name": "Report or lab notes",
+  "category": "Theses & reports",
+  "description": "A clean single-column report (KOMA-Script scrartcl) with a table of contents.",
+  "main": "main.tex",
+  "order": 91,
+  "package": "koma-script"
+}

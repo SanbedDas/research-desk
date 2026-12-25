@@ -1,0 +1,8 @@
+{
+  "name": "ACM (conference or journal)",
+  "category": "Engineering & computing",
+  "description": "acmart, the ACM class, in the sigconf format. Use acmsmall, acmlarge or manuscript for other venues.",
+  "main": "main.tex",
+  "order": 62,
+  "package": "acmart"
+}

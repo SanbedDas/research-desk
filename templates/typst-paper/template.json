@@ -1,0 +1,7 @@
+{
+  "name": "Typst two-column paper",
+  "category": "Typst",
+  "description": "A two-column physics-style paper in Typst, with a one-column title and abstract, and Physical Review style references.",
+  "main": "main.typ",
+  "order": 1
+}

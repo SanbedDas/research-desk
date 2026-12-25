@@ -1,0 +1,16 @@
+# The Research Desk signalling service on Cloudflare Workers (free plan is enough). See COLLABORATION.md.
+#   cd relay && npx wrangler deploy
+# Optional TURN (for networks that block direct connections), Cloudflare Realtime TURN:
+#   npx wrangler secret put TURN_KEY_ID
+#   npx wrangler secret put TURN_KEY_API_TOKEN
+name = "research-desk-relay"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]

@@ -1,0 +1,10 @@
+{
+  "name": "Midnight & gold thesis",
+  "category": "Styles \u00b7 Showcase",
+  "description": "Deep navy pages with gold accents, a full-bleed gradient cover drawn in TikZ, big chapter numerals, a styled contents page and gold-ruled result boxes.",
+  "main": "main.tex",
+  "order": 2,
+  "package": "pagecolor, tikz (remember picture, shading), tcolorbox, titlesec, etoc",
+  "fonts": "Libertinus",
+  "style": true
+}

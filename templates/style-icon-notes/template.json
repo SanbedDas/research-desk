@@ -1,0 +1,10 @@
+{
+  "name": "Colourful icon notes",
+  "category": "Styles \u00b7 Showcase",
+  "description": "Modern course notes: tip, note and warning boxes with icons, a coloured header band on every page, progress bars, QR links and a TikZ mind-map.",
+  "main": "main.tex",
+  "order": 5,
+  "package": "awesomebox, fontawesome5, tcolorbox, smartdiagram, progressbar, qrcode, eso-pic",
+  "fonts": "Fira Sans",
+  "style": true
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Kaobook thesis",
+  "category": "Styles \u00b7 Theses & books",
+  "description": "kaobook: a modern book and thesis class with a wide margin for notes, figures and references, inspired by Tufte. Fresh and airy.",
+  "main": "main.tex",
+  "order": 2,
+  "package": "kaobook (shipped with the template, from github.com/fmarotta/kaobook)",
+  "fonts": "Palatino (newpx)",
+  "style": true
+}

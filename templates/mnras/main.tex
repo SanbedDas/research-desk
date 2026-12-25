@@ -1,0 +1,63 @@
+\documentclass[fleqn,usenatbib]{mnras}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+
+\title[Short title]{Your title}
+\author[F. Author et al.]{First Author,$^{1}$\thanks{E-mail: first.author@example.org}
+Second Author$^{2}$
+\\
+$^{1}$Department, Institution, City, Country\\
+$^{2}$Department, Institution, City, Country}
+
+\date{Accepted XXX. Received YYY; in original form ZZZ}
+\pubyear{2026}
+
+\begin{document}
+\label{firstpage}
+\pagerange{\pageref{firstpage}--\pageref{lastpage}}
+\maketitle
+
+\begin{abstract}
+One paragraph: the question, what you did, what you found, and why it matters.
+\end{abstract}
+
+\begin{keywords}
+keyword one -- keyword two
+\end{keywords}
+
+\section{Introduction}
+State the question and why it matters. Three genes that switch one another off in a ring can keep time~\cite{elowitz2000},
+and two can store a memory~\cite{gardner2000}.
+
+\section{Model}
+\begin{equation}
+  \partial_t \rho + \nabla\cdot\mathbf{J} = 0 .
+  \label{eq:continuity}
+\end{equation}
+Equation~(\ref{eq:continuity}) expresses conservation of mass.
+
+\section{Results}
+\begin{figure}[t]
+  \centering
+  % Replace the box with \includegraphics[width=\columnwidth]{figures/your-figure}
+  \fbox{\parbox[c][3.2cm][c]{0.9\columnwidth}{\centering Figure goes here}}
+  \caption{Describe what the figure shows and what the reader should notice.}
+  \label{fig:example}
+\end{figure}
+Figure~\ref{fig:example} shows the main result.
+
+\section{Discussion}
+What the results mean, their limits, and what comes next.
+
+\section*{Acknowledgements}
+Funding and thanks.
+
+\section*{Data Availability}
+Where the data can be found.
+
+\bibliographystyle{mnras}
+\bibliography{references}
+
+\bsp
+\label{lastpage}
+\end{document}

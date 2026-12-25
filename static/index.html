@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Desk</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+/* desk layout on top of theme.css */
+:root{--warn:#c9a06a;--violet:#7f78b8}
+body{display:flex;flex-direction:column;gap:12px;padding:12px;font-size:14px;line-height:1.55;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+
+header{display:flex;align-items:center;gap:12px;padding:9px 12px 9px 16px;border-radius:var(--r-lg);flex-wrap:wrap}
+header h1{font:600 20px/1 var(--serif);margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.btn{text-decoration:none}
+.btn.on{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent-line);box-shadow:none}
+#runinfo{display:flex;align-items:center;gap:6px}
+
+/* Desk tabs: words over a hairline; the open one underlined in the accent */
+.tabs{display:flex;gap:22px;padding:0 2px!important;overflow-x:auto;flex:none;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
+.tabs .btn{border:0;border-bottom:2px solid transparent;border-radius:0;background:none!important;padding:8px 0 7px;color:var(--muted);font-size:13.5px;box-shadow:none!important}
+.tabs .btn:hover{color:var(--ink)}
+.tabs .btn.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:550}
+.tabs .n{font-size:11px;opacity:.75;margin-left:5px;font-variant-numeric:tabular-nums}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+section.col{overflow-y:auto;padding:16px 16px 40px;min-width:0;border-radius:var(--r-lg);background:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow);;}
+.col h2{font:var(--t-sec);margin:0 0 3px;display:flex;align-items:center;gap:8px}
+.col h2::before{display:none}
+.col .sub{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+/* one tab at a time: Feed, Radar, Peers, Topics, Notes, My research */
+/* Notes page: no Desk tabs or feed controls */
+body.notes-page #tabs,body.notes-page #runinfo,body.notes-page #repBtn,body.notes-page #profBtn,body.notes-page #refBtn{display:none!important}
+section.col{display:none;flex:1} section.col.show{display:block;padding-left:max(16px,calc((100% - 1040px)/2));padding-right:max(16px,calc((100% - 1040px)/2))}
+
+/* ---------- notes ---------- */
+#notes.show{display:flex;padding:0;overflow:hidden}
+.nlist{width:300px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.nlist .nhead{padding:16px 14px 8px}
+.nlist .nhead .tab-bar{margin:0}.nlist .nhead .tab-head{margin-bottom:10px}
+#nq{flex:1}
+.nitems{flex:1;overflow-y:auto;padding:0 8px 16px}
+.nit{padding:9px 10px;border-radius:var(--r);cursor:pointer;margin-bottom:2px;border:1px solid transparent}
+.nit:hover{background:var(--chip-2)} .nit.on{background:var(--chip-2);border-color:var(--line-2)}
+.nit .t{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nit .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nit .d{font-size:11px;color:var(--faint)}
+.ned{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px 18px 18px}
+.ned .bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#nTitle{font:600 20px/1.3 var(--serif);border:0;background:none;padding:4px 2px;box-shadow:none;flex:1;min-width:160px}
+#nTitle:focus{box-shadow:none;border:0}
+#nBody{flex:1;min-height:200px;resize:none;font:14px/1.6 var(--mono)}
+#nView{flex:1;overflow-y:auto;border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;background:var(--glass-3)}
+#nTags{margin-top:8px}
+.nfolders{padding:2px 8px 8px;border-bottom:1px solid var(--line);margin-bottom:6px;max-height:38%;overflow-y:auto;flex:none}
+.nf{display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--muted)}
+.nf:hover{background:var(--chip-2);color:var(--ink)} .nf.on{background:var(--chip-2);color:var(--ink);font-weight:600}
+.nf.drop{outline:2px dashed var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.nf .ic{width:16px;text-align:center;font-size:11px;opacity:.8} .nf .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nf .c{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.nf .fx{display:none;border:0;background:none;color:var(--faint);cursor:pointer;font-size:11px;padding:0 3px;border-radius:4px}
+.nf:hover .fx{display:inline} .nf .fx:hover{color:var(--ink);background:var(--chip)}
+.nfadd{border:0;background:none;color:var(--accent);cursor:pointer;font-size:12.5px;padding:5px 9px;text-align:left}
+.nfadd:hover{text-decoration:underline}
+.nres{font-size:11.5px;color:var(--faint);padding:2px 10px 6px}
+.nsel{border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r);padding:6px 8px;font:inherit;font-size:12.5px;color:inherit;max-width:170px}
+.nempty{margin:auto;text-align:center;color:var(--muted);max-width:360px}
+@media (max-width:760px){#notes.show{flex-direction:column;overflow-y:auto}.nlist{width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:40vh}}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chip{border:1px solid var(--line);background:var(--glass-3);border-radius:999px;padding:3px 11px;font-size:12.5px;cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 30%,transparent)}
+
+/* the feed reads like a journal's contents: entries on the page, divided by hairlines, the title leading */
+.paper{padding:18px 2px 16px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+.paper:last-child{border-bottom:0}
+.paper .t{font:600 18px/1.32 var(--serif);margin:0 0 5px;letter-spacing:-.005em;text-wrap:pretty}
+.paper .t a{color:var(--ink);text-decoration:none}.paper .t a:hover{color:var(--accent-ink)}
+.paper .m{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.tag.watch{color:#2b9aa8;border-color:rgba(43,154,168,.45)}.tag.proj{color:var(--accent-ink);text-decoration:none}
+.projmenu{position:fixed;z-index:30;min-width:220px;max-width:260px;padding:6px;border-radius:var(--r-lg);display:flex;flex-direction:column}
+.projmenu button{border:0;background:none;color:var(--ink);text-align:left;padding:6px 8px;border-radius:var(--r);cursor:pointer;font-size:13px}.projmenu button:hover{background:var(--chip-2)}
+#radar .rh{display:flex;gap:8px;align-items:baseline;font:var(--t-card);margin:22px 0 8px}
+#radar .brief .hl{padding:10px 0;border-top:1px solid var(--line)}#radar .brief .hl .t{font:600 15px/1.35 var(--serif)}#radar .brief .hl .t a{color:var(--ink);text-decoration:none}
+#radar .brief p{margin:6px 0;font-size:13.5px}#radar blockquote{margin:4px 0;padding:4px 10px;border-left:3px solid var(--ok);font-size:12.5px;color:var(--muted)}
+#radar blockquote mark{background:rgba(80,160,110,.22);color:var(--ink)}
+.lbl2{display:inline-block;font-size:10.5px;border-radius:999px;padding:0 7px;margin-right:4px;border:1px solid}.lbl2.est{color:var(--ok)}.lbl2.ai{color:#a463c9}
+#radar .rg{padding:6px 0;font-size:13.5px;border-top:1px solid var(--line)}#radar .rp{font-size:12px;margin-top:3px}#radar .rp a{color:var(--accent-ink)}
+.trt{border-collapse:collapse;font-size:13px;width:100%}.trt td,.trt th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}.trt th{color:var(--faint);font-weight:500;font-size:12px}
+.trt td.up{color:var(--ok)}.trt td.down{color:var(--red)}
+.spark{display:inline-flex;align-items:flex-end;gap:2px;height:24px}.spark i{display:block;width:7px;background:var(--grad);border-radius:2px 2px 0 0}
+.wres{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.wchip{display:inline-flex;align-items:center;gap:4px;margin:3px 4px 0 0}.wchip .x{border:0;background:none;color:var(--faint);cursor:pointer;padding:0 0 0 4px}
+.paper .why{margin:0 0 10px;padding:0;border:0;font-size:14px;line-height:1.6;color:var(--ink);max-width:72ch}
+.paper .row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.paper .row .btn{padding:4px 13px;font-size:12.5px;margin-right:6px}
+.pt{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;background:none;color:var(--muted);font-size:12.5px;padding:4px 8px;border-radius:var(--r);cursor:pointer;list-style:none}
+.pt:hover{background:var(--chip-2);color:var(--ink)}.pt.on{color:var(--accent-ink);border-color:var(--line-2);background:var(--chip-2)}
+.pmore{position:relative;display:inline-block}
+.pmenu{position:absolute;left:0;top:calc(100% + 4px);z-index:12;min-width:200px;display:flex;flex-direction:column;padding:5px;border-radius:var(--r-lg);background:var(--pop)}
+.pmenu>*{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;text-align:left;padding:7px 10px;border-radius:var(--r);cursor:pointer;text-decoration:none;display:block;width:100%}
+.pmenu>*:hover{background:var(--chip-2)}.pmenu .on{color:var(--accent-ink)}
+.paper.read .t a{color:var(--muted)} .paper.down{opacity:.5}
+.paper .row .btn{padding:4px 10px;font-size:12.5px}
+.score{display:inline-flex;gap:3px;align-items:center;margin-right:6px;vertical-align:1px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--line-2)}
+.dot.c{background:var(--accent)} .dot.tr{background:var(--muted)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.new{font:600 10px/1 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink);background:var(--accent-soft);border-radius:var(--r-sm);padding:3px 5px;margin-left:8px;vertical-align:3px}
+
+.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);padding:13px 14px;margin:0 0 12px;position:relative;overflow:hidden}
+.card.flag::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px}
+.card.flag::before{background:var(--accent)}
+.card h3{font-size:14px;margin:0 0 4px} .card p{margin:0 0 8px}
+.card details summary{cursor:pointer;color:var(--muted);font-size:12.5px;margin-bottom:6px}
+.card .paper{margin:0 -4px;padding:10px 4px}
+pre{font:12px/1.5 var(--mono);background:var(--glass-2);border:1px solid var(--line);border-radius:var(--r);padding:9px 11px;overflow-x:auto;margin:6px 0}
+.tag{font-size:10.5px;border:1px solid var(--line-2);border-radius:999px;padding:0 7px;color:var(--muted);margin-left:5px;vertical-align:1px}
+.tag.peer{border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent-ink);background:color-mix(in srgb,var(--accent) 10%,transparent);margin:0 4px 0 0}
+
+textarea,input[type=text]{width:100%;border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r);padding:8px 10px;outline:none;transition:border-color .15s,box-shadow .15s}
+textarea:focus,input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 5px}
+.chat{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.msg{white-space:pre-wrap;padding:9px 12px;font-size:13.5px;overflow-wrap:anywhere;animation:rise .2s ease-out}
+.msg.u{background:var(--grad);color:#fff;align-self:flex-end;max-width:90%;border-radius:var(--r-lg) 16px 5px 16px;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 30%,transparent)}
+.msg.a{border:1px solid var(--line);background:var(--glass-2);border-radius:var(--r-lg) 16px 16px 5px}
+.empty{color:var(--muted);padding:10px 0}
+.exp{font-size:11.5px;color:var(--warn)}
+.sug{border-top:1px solid var(--line);padding:9px 0}.sug:first-of-type{border-top:0}
+.sug .meta i{display:block}
+.pnw{position:relative}
+.pgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
+.plist{position:sticky;top:8px;max-height:calc(100vh - 140px);overflow-y:auto;border:1px solid var(--line);border-radius:var(--r-lg);padding:6px;background:var(--bg)}
+.plist .pn{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:var(--r-sm);cursor:pointer;color:var(--ink);font-size:13px}
+.plist .pn small{color:var(--faint);font-size:11px;white-space:nowrap}.plist .pn small b{color:var(--accent-ink);font-weight:600}
+.plist .pn:hover{background:var(--chip-2)}.plist .pn.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.plist .wy{font-style:normal;font-size:10px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);border-radius:8px;padding:0 5px;margin-left:4px;white-space:nowrap}
+.yf{font-weight:600;color:var(--accent-ink);font-size:11px}
+.pid{font-size:13px;margin:6px 0 0}.pid.warn{color:var(--accent-ink)}
+.pv{font-size:12.5px;color:var(--muted);margin:-4px 0 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pv.ok{color:var(--faint)}.pv.unsure{color:var(--accent-ink)}
+.pcand{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.pcand:first-of-type{border-top:0}
+.pall .wyr{padding:4px 0;font-size:13.5px;border-top:1px solid var(--line)}.pall .wyr a{color:var(--ink)}
+.wyc{border-color:var(--accent-line)}.wyc .wyr{padding:3px 0;font-size:13.5px}.wyc .wyr a{color:var(--ink)}.wyc .wyr a:hover{color:var(--accent-ink)}
+.pone h4.py{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:16px 2px 6px}
+@media (max-width:820px){.pgrid{grid-template-columns:1fr}.plist{position:static;max-height:200px}}
+.pnl{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:20;background:var(--raised);border:1px solid var(--line-2);border-radius:var(--r);
+  box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:340px;overflow-y:auto;padding:4px 0}
+.pnl .gh{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);padding:6px 10px 2px}
+.pnl .op{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+.pnl .op small{color:var(--muted);font-size:11.5px;text-align:right}
+.pnl .op.on,.pnl .op:hover{background:var(--accent-soft)}
+.pnl .nt{color:var(--faint);font-size:11.5px;padding:6px 10px}
+
+dialog{width:min(640px,94vw)}
+#report{width:min(880px,96vw);max-height:90vh}
+.job{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:7px 0 0}
+.job .fy{font-size:10.5px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--grad);color:#fff}
+.job.failed{color:var(--warn)}
+.job.running .st::after,.job.queued .st::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent-2);margin-left:6px;animation:pulse 1.2s infinite}
+.md{font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.md h1,.md h2,.md h3,.md h4{font-family:var(--serif);margin:18px 0 7px;line-height:1.25}
+.md h1{font-size:22px}.md h2{font-size:19px}.md h3,.md h4{font-size:15.5px}
+.md ul,.md ol{padding-left:22px;margin:4px 0 11px}.md p{margin:0 0 11px}.md li::marker{color:var(--accent)}
+.md code{font:12.5px var(--mono);background:var(--chip-2);border:1px solid var(--line);border-radius:6px;padding:0 5px}
+.md table{border-collapse:separate;border-spacing:0;font-size:13px;margin:10px 0;display:block;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-lg)}
+.md td,.md th{border-bottom:1px solid var(--line);padding:6px 10px;vertical-align:top;text-align:left}
+.md th{background:var(--chip-2)}
+.md a{text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+@media (max-width:700px){body{padding:8px;gap:8px} header{border-radius:var(--r-lg)} section.col{border-radius:var(--r-lg);padding:14px 12px 30px}}
+.ned .nmode button{padding:3px 10px}
+.ntools{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin-bottom:6px;padding:3px;border:1px solid var(--line);border-radius:var(--r);background:var(--glass-3)}
+.ntools button{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;padding:3px 8px;border-radius:7px;cursor:pointer;min-width:26px}
+.ntools button:hover{background:var(--chip-2);color:var(--ink)}.ntools .sep{width:1px;height:16px;background:var(--line-2);margin:0 4px}
+.ntools .nhint{font-size:11px;padding-right:6px}
+@media (max-width:1100px){.ntools .nhint{display:none}}
+.nwrap{flex:1;display:flex;gap:10px;min-height:0}.nwrap>*{flex:1;min-width:0}
+.nwrap.split #nBody{flex:1}.nwrap.split #nView{flex:1}
+#nBody.drop{outline:2px dashed var(--accent);outline-offset:-4px}
+#nView img.md-img{max-width:100%;border-radius:var(--r);display:block;margin:8px auto}
+#nView blockquote{border-left:3px solid var(--line-2);margin:6px 0;padding:2px 12px;color:var(--muted)}
+.eqpick{position:fixed;z-index:80;width:420px;max-height:60vh;display:flex;flex-direction:column;border-radius:var(--r-lg);padding:8px;box-shadow:var(--shadow)}
+.eqpick .row{display:flex;gap:6px}.eqpick input{flex:1}
+.eqpick .list{overflow-y:auto;margin-top:6px}.eqit{padding:6px 8px;border-radius:var(--r);cursor:pointer}.eqit:hover{background:var(--chip-2)}.eqit .eqr{overflow-x:auto}
+.expmenu{position:fixed;z-index:80;display:flex;flex-direction:column;padding:6px;border-radius:var(--r-lg);min-width:270px;box-shadow:var(--shadow)}
+.expmenu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;padding:7px 10px;border-radius:var(--r);cursor:pointer;text-align:left}
+.expmenu button:hover{background:var(--chip-2)}
+#me .inp{border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r);padding:7px 11px;outline:none;font-size:13px;color:var(--ink)}
+#me .inp:focus{border-color:var(--accent)}
+#me .card{background:var(--glass-3);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px;margin:0 0 14px}
+.me-head{display:grid;grid-template-columns:1fr auto auto;gap:24px;align-items:start}
+.me-n{font:600 26px/1.2 var(--serif);margin-bottom:4px}
+.me-links{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;margin:6px 0 8px}
+#me .tag{display:inline-flex;gap:5px;font-size:12px;border:1px solid var(--line-2);border-radius:999px;padding:2px 10px;margin:3px 4px 0 0;color:var(--muted)}
+#me .tag i{font-style:normal;color:var(--faint)}
+#me .tag.own{color:var(--accent-ink);border-color:var(--accent);font-size:12.5px}
+.me-int{display:flex;flex-wrap:wrap;align-items:center;gap:0}
+.me-m{border-collapse:collapse;font-size:13.5px}.me-m th,.me-m td{padding:5px 12px;text-align:right;border-bottom:1px solid var(--line)}
+.me-m th{color:var(--faint);font-weight:500;font-size:12px}.me-m td:first-child{text-align:left;color:var(--muted)}.me-m td+td{font-variant-numeric:tabular-nums;font-weight:600}
+.me-chart{min-width:230px}.me-bars{display:flex;align-items:flex-end;gap:5px;height:110px;margin-top:8px}
+.me-bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.me-bars .b span{display:block;width:100%;min-height:2px;border-radius:4px 4px 0 0;background:var(--grad)}
+.me-bars .b i{font-style:normal;font-size:10.5px;color:var(--faint)}
+.me-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.me-tools .inp{flex:1 1 280px;min-width:0}
+.me-sug{border-color:var(--accent)!important}
+.me-lh{display:flex;align-items:center;gap:10px;margin:22px 0 8px}.me-lh h2{margin:0;font:var(--t-card)}
+.me-p{display:flex;gap:14px;align-items:flex-start;padding:13px 16px;margin:0 0 8px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--glass-3)}
+.me-p.sm{padding:10px 0;border:0;border-top:1px solid var(--line);border-radius:0;margin:0;background:none}
+.me-p .tx{flex:1;min-width:0}.me-p .t{font:600 16px/1.35 var(--serif)}.me-p .t a{color:var(--ink);text-decoration:none}.me-p .t a:hover{color:var(--accent-ink)}
+.me-p .badge{font:500 10.5px var(--sans);border:1px solid var(--line-2);border-radius:999px;padding:0 7px;margin-left:8px;color:var(--muted);vertical-align:2px}
+.me-p .a{font-size:13px;color:var(--muted);margin-top:3px}.me-p .a b{color:var(--ink)}.me-p .v{font-size:12.5px;color:var(--faint);margin-top:2px}
+.me-p .c{text-align:center;min-width:64px}.me-p .c b{display:block;font:600 19px var(--serif)}.me-p .c span{font-size:10.5px;color:var(--faint)}
+.me-p .act{display:flex;gap:4px;align-items:center}
+.me-data{margin-top:12px}.me-data summary{cursor:pointer;color:var(--muted);font-size:13px;margin-bottom:8px}
+.me-co{display:flex;flex-wrap:wrap}
+.me-cand{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}
+.seg.sm{display:inline-flex;padding:2px;border-radius:var(--r);background:var(--glass-3);border:1px solid var(--line)}.seg.sm button{border:0;background:none;color:var(--muted);font-size:12px;padding:3px 10px;border-radius:var(--r);cursor:pointer}.seg.sm button.on{background:var(--chip-2);color:var(--ink)}
+@media (max-width:900px){.me-head{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="glass">
+  <h1><span class="logo"></span><span id="pageName">Desk</span></h1>
+  <span class="grow"></span>
+  <span class="meta" id="runinfo" data-collapse="3">Loading…</span>
+  <a class="btn" href="/library">Library</a>
+  <a class="btn" href="/talks" title="Talks, lectures and podcasts on your topics">Talks</a>
+  <a class="btn" href="/equations">Equations</a>
+  <a class="btn" href="/write">Write</a>
+  <a class="btn" href="/help" title="How to use Research Desk">Guide</a>
+  <a class="btn" href="/feynman">Chat</a>
+  <button class="btn" id="repBtn" data-collapse="2">Feynman reports</button>
+  <button class="btn" id="profBtn" data-collapse="1">Profile</button>
+  <button class="btn primary" id="refBtn" data-collapse="0.8">Refresh now</button>
+</header>
+<nav class="tabs glass" id="tabs">
+  <button class="btn on" data-c="feed">Feed<span class="n" id="nFeed"></span></button><button class="btn" data-c="radar">Radar</button><button class="btn" data-c="peers">Peers<span class="n" id="nPeers"></span></button>
+  <button class="btn" data-c="topics">Topics<span class="n" id="nTopics"></span></button>
+  <span hidden id="nNotes"></span><button class="btn" data-c="me">My research</button>
+</nav>
+<main>
+  <section class="col show" id="feed" data-disclose="ai search" data-disclose-what="the ranking and the reasons given under each paper" data-disclose-src="arXiv, bioRxiv and OpenAlex"></section>
+  <section class="col" id="radar" data-disclose="search" data-disclose-what="trends and watched works" data-disclose-src="OpenAlex"></section>
+  <section class="col" id="peers" data-disclose="ai search" data-disclose-what="the suggested people" data-disclose-src="your library and OpenAlex"></section>
+  <section class="col" id="topics" data-disclose="search" data-disclose-src="arXiv"></section>
+  <section class="col" id="notes"></section>
+  <section class="col" id="me" data-disclose="search" data-disclose-what="your works, metrics and co-authors" data-disclose-src="OpenAlex"></section>
+</main>
+<dialog id="prof"></dialog>
+<dialog id="report"></dialog>
+<div id="toast" role="status"></div>
+
+<script src="/typewriter.js"></script>
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>
+let LISTS={};  // the feed's categories, from config (set up in Profile)
+let S=null, feedFilter='new', poll=null;
+const $=s=>document.querySelector(s);
+const daysLeft=iso=>Math.ceil((new Date(iso)-Date.now())/864e5);
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3500)}
+async function post(path,body){
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(body||{})});
+  return r.json();
+}
+async function load(){
+  try{S=await (await fetch('/api/state'+(NOTES_PAGE?'?only=lastRun,callsToday,config,refreshing,feynman,jobs,profile':''))).json();LISTS=S.config.lists||{};render();}
+  catch(e){$('#runinfo').textContent='Server not running. Start it with the Research Desk app.';}
+}
+
+/* This page is two pages: the Desk (/desk: feed, radar, peers, topics, my research, one tab at a time, remembered;
+   ?tab= opens one) and Notes (/notes), which shows only the notes. */
+const NOTES_PAGE=location.pathname==='/notes';
+if(NOTES_PAGE){document.body.classList.add('notes-page');document.title='Notes · Research Desk';$('#pageName').textContent='Notes';}
+else document.title='Desk · Research Desk';
+function showTab(c){if(NOTES_PAGE)c='notes';else if(c==='notes'){location.href='/notes';return;}
+  if(!document.getElementById(c))c='feed';
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.c===c));
+  document.querySelectorAll('section.col').forEach(s=>s.classList.toggle('show',s.id===c));
+  if(!NOTES_PAGE)try{localStorage.setItem('rd.desk.tab',c)}catch(e){}
+  if(window.railSync)railSync(c);
+  if(c==='notes'&&!NOTES_P)loadNotes();
+  if(c==='me'&&!ME)loadMe();
+  if(c==='radar'&&!RADAR)loadRadar();}
+document.querySelectorAll('#tabs button').forEach(b=>{b.onclick=()=>showTab(b.dataset.c);  // ⌘-click or right-click: in a new window
+  b.dataset.open=b.dataset.c==='notes'?'/notes':'/desk?tab='+b.dataset.c;b.title=(b.title?b.title+' · ':'')+(/Mac/.test(navigator.platform)?'⌘':'Ctrl')+'-click to open in a new window';});
+document.addEventListener('keydown',e=>{ // Alt+1..5 switches tabs
+  if(e.altKey&&!e.metaKey&&!e.ctrlKey&&/^Digit[1-6]$/.test(e.code)){const b=document.querySelectorAll('#tabs button')[+e.code.slice(5)-1];if(b){e.preventDefault();showTab(b.dataset.c);}}});
+setTimeout(()=>{const qs=new URLSearchParams(location.search),qn=qs.get('note');if(qn){noteSel=qn;noteFolder='all';}
+  if(NOTES_PAGE){showTab('notes');if(qs.get('new')){(NOTES_P||loadNotes()).then(newNote);history.replaceState(null,'','/notes');}return;}
+  let t=qs.get('tab');try{t=t||localStorage.getItem('rd.desk.tab')}catch(e){}if(t&&t!=='feed'&&t!=='notes')showTab(t);});
+
+$('#refBtn').onclick=async()=>{await post('/api/refresh');toast('Refreshing. You will get a notification when it finishes.');startPoll();};
+function startPoll(){clearInterval(poll);poll=setInterval(async()=>{await load();if(S&&!S.refreshing){clearInterval(poll);}},3000);}
+
+function render(){
+  const lr=S.lastRun;
+  $('#runinfo').textContent=S.refreshing?'Refreshing…':
+    (lr?`Last refresh ${new Date(lr.at).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})}: ${lr.added} new${lr.error?' (with errors)':''}`:'Not refreshed yet')+
+    ` · AI calls today ${S.callsToday}/${S.config.max_claude_calls_per_day}`;
+  $('#refBtn').disabled=S.refreshing;
+  if(lr&&lr.error) $('#runinfo').title=lr.error;
+  if(NOTES_PAGE){updJobs();return;}   // Notes shows none of the papers
+  rFeed();rTopics();rPeers();updJobs();counts();
+  if(!RADAR)loadRadar().then(()=>rFeed());  // project names for the paper tags
+}
+function counts(){
+  const set=(id,n)=>{const e=document.getElementById(id);if(e)e.textContent=n?String(n):''};
+  if(NOTES)set('nNotes',NOTES.length);
+  if(!S||!S.papers)return;
+  const recent=p=>+p.year>=new Date().getFullYear()-1;
+  set('nFeed',S.papers.filter(p=>(p.kind==='feed'||(p.kind==='peer'&&p.peer_id&&recent(p)))&&p.status==='unread'&&p.vote!==-1).length);
+  set('nPeers',S.peers.length);set('nTopics',S.topics.length);
+}
+
+/* ---------- notes: ideas written down, Markdown and LaTeX ---------- */
+let NOTES=null, NOTES_P=null, FOLDERS=[], noteSel=null, noteTimer=null, noteQ='';
+let noteView=(()=>{try{return localStorage.getItem('rd.noteMode')||'split'}catch(e){return 'split'}})();  // edit, split or view
+let TWN=null;let noteFolder='all';try{noteFolder=localStorage.getItem('rd.notes.folder')||'all'}catch(e){}
+function loadNotes(keep){return NOTES_P=(async()=>{
+  try{const d=await (await fetch('/api/notes')).json();NOTES=d.notes||[];FOLDERS=d.folders||[];}catch(e){NOTES=NOTES||[];}
+  if(!/^(all|pinned|unfiled)$/.test(noteFolder)&&!FOLDERS.some(f=>f.id===noteFolder))noteFolder='all';
+  if(!keep&&!noteSel){const f=NOTES.filter(inFolder);if(f.length)noteSel=f[0].id;}
+  rNotes();if(S)counts();})();
+}
+const inFolder=n=>noteFolder==='all'||(noteFolder==='pinned'?n.pinned:noteFolder==='unfiled'?!n.folder:n.folder===noteFolder);
+const folderName=id=>(FOLDERS.find(f=>f.id===id)||{}).name||'';
+const noteSnippet=n=>(n.body||'').replace(/[#*_>`$\\]/g,'').replace(/\s+/g,' ').trim().slice(0,90);
+const noteWhen=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString([], {day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'})+' '+d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})};
+function setFolder(f){noteFolder=f;try{localStorage.setItem('rd.notes.folder',f)}catch(e){}
+  const first=NOTES.filter(inFolder)[0];if(!NOTES.some(n=>n.id===noteSel&&inFolder(n)))noteSel=first?first.id:null;rNotes();}
+function rNotes(){
+  const el=$('#notes');if(!NOTES){el.innerHTML='<p class="empty" style="padding:20px">Loading…</p>';return;}
+  const q=noteQ.toLowerCase();
+  // a search looks through every folder
+  const shown=NOTES.filter(n=>q?[n.title,n.body,n.tags,folderName(n.folder)].some(x=>(x||'').toLowerCase().includes(q)):inFolder(n));
+  const n=NOTES.find(x=>x.id===noteSel);
+  const cnt=f=>NOTES.filter(f).length;
+  const fRow=(id,label,count,own)=>`<div class="nf ${noteFolder===id&&!q?'on':''}" data-f="${esc(id)}" ${own?'data-drop="1"':id==='unfiled'?'data-drop="1"':''}>
+      <span class="ic">${id==='all'?'▤':id==='pinned'?'📌':id==='unfiled'?'◌':'▸'}</span><span class="nm">${esc(label)}</span><span class="c">${count||''}</span>
+      ${own?`<button class="fx" data-fr="${esc(id)}" title="Rename folder">✎</button><button class="fx" data-fd="${esc(id)}" title="Delete folder (its notes are kept)">✕</button>`:''}</div>`;
+  if(TWN){TWN.destroy();TWN=null;}
+  el.innerHTML=`<div class="nlist"><div class="nhead">${tabHead('Notes','Ideas, questions and plans, sorted into folders. Markdown and $\\LaTeX$ work.',`<span class="meta">${NOTES.length}</span>`)}
+      <div class="tab-bar"><input type="text" class="inp" id="nq" placeholder="Search all notes" value="${esc(noteQ)}" aria-label="Search all notes"><button class="btn primary" id="nNew" title="New note in this folder (Alt+N)">+ New</button></div></div>
+    <div class="nfolders">${fRow('all','All notes',NOTES.length)}${NOTES.some(x=>x.pinned)?fRow('pinned','Pinned',cnt(x=>x.pinned)):''}
+      ${FOLDERS.map(f=>fRow(f.id,f.name,cnt(x=>x.folder===f.id),true)).join('')}
+      ${fRow('unfiled','Unfiled',cnt(x=>!x.folder))}
+      <button class="nfadd" id="nfAdd">+ New folder</button></div>
+    <div class="nitems">${q?`<div class="nres">${shown.length} match${shown.length===1?'':'es'} in all folders</div>`:''}${shown.map(x=>`<div class="nit ${x.id===noteSel?'on':''}" data-n="${esc(x.id)}" draggable="true"><div class="t">${x.pinned?'📌 ':''}${esc(x.title||'Untitled idea')}</div>
+      <div class="s">${esc(noteSnippet(x))||'&nbsp;'}</div><div class="d">${noteWhen(x.updated||x.created)}${x.folder&&(q||noteFolder==='all'||noteFolder==='pinned')?' · ▸ '+esc(folderName(x.folder)):''}${x.tags?' · '+esc(x.tags):''}</div></div>`).join('')
+      ||`<p class="empty" style="padding:8px">${q?'No note matches.':NOTES.length?'No notes in this folder yet.':'No notes yet.'}</p>`}</div></div>
+   <div class="ned">${n?`<div class="bar"><input type="text" id="nTitle" placeholder="Untitled idea" value="${esc(n.title)}">
+      <span class="meta" id="nSaved"></span>
+      <select id="nFolder" class="nsel" title="Move to folder"><option value="">Unfiled</option>${FOLDERS.map(f=>`<option value="${esc(f.id)}" ${n.folder===f.id?'selected':''}>▸ ${esc(f.name)}</option>`).join('')}<option value="__new">+ New folder…</option></select>
+      <span class="seg nmode" id="nMode" title="Write, write with a live preview, or read"><button data-m="edit" class="${noteView==='edit'?'on':''}">Edit</button><button data-m="split" class="${noteView==='split'?'on':''}">Split</button><button data-m="view" class="${noteView==='view'?'on':''}">Preview</button></span>
+      <span class="nexp"><button class="btn" id="nExp" title="Save this note as a PDF, a Word document or Markdown">Export ▾</button></span>
+      <button class="btn" id="nPin">${n.pinned?'Unpin':'Pin'}</button>
+      ${S&&S.feynman?`<button class="btn" id="nAsk" title="Open a Feynman chat about this idea">Ask Feynman</button>`:''}
+      <button class="btn" id="nDel">Delete</button></div>
+      ${noteView!=='view'?`<div class="ntools" id="nTools">
+        <button data-t="b" title="Bold (⌘B)"><b>B</b></button><button data-t="i" title="Italic (⌘I)"><i>I</i></button><button data-t="h" title="Heading">H</button>
+        <button data-t="ul" title="Bulleted list">•</button><button data-t="ol" title="Numbered list">1.</button><button data-t="q" title="Quote">❝</button>
+        <button data-t="link" title="Link">🔗</button><button data-t="table" title="Table">▦</button><button data-t="code" title="Code">{ }</button>
+        <span class="sep"></span>
+        <button data-t="m" title="Inline equation: $…$ (⌘E)"><i>x</i>²</button><button data-t="dm" title="Display equation on its own line: $$…$$ (⌘⇧E)">∑</button>
+        <button data-t="eq" title="Insert an equation from your Equations library">From library</button>
+        <span class="sep"></span>
+        <button data-t="img" title="Insert an image (or paste or drop one)">🖼 Image</button><input type="file" id="nImg" accept="image/*" multiple hidden>
+        <span class="sep"></span>${typewriter.BTN}
+        <span class="grow"></span><span class="meta nhint">Paste images, or text from a web page or Word: it becomes Markdown. ⇧ while pasting keeps plain text.</span></div>`:''}
+      <div class="nwrap ${noteView}">${noteView!=='view'?`<div class="twwrap"><div class="twpage"><textarea id="nBody" placeholder="Write the idea down: what you noticed, why it might work, what to try first…&#10;&#10;Equations: $E=mc^2$ inline, or $$ … $$ on their own lines. Paste or drop images.">${esc(n.body)}</textarea></div></div>`:''}
+        ${noteView!=='edit'?`<div id="nView" class="md">${md(n.body||'*Nothing written yet.*')}</div>`:''}</div>
+      <input type="text" id="nTags" placeholder="Tags, comma separated" value="${esc(n.tags)}">`
+    :`<div class="nempty"><h2 style="justify-content:center">Write it down</h2><p>Had an idea? Capture it here before it slips away. Sort notes into folders, and drag a note onto a folder to move it. Notes stay on this computer with the rest of your desk.</p><button class="btn primary" id="nNew2">+ New note</button></div>`}</div>`;
+  el.querySelectorAll('[data-n]').forEach(x=>{x.onclick=()=>{flushNote();noteSel=x.dataset.n;rNotes();};
+    x.ondragstart=e=>{e.dataTransfer.setData('text/x-note',x.dataset.n);e.dataTransfer.effectAllowed='move';};});
+  el.querySelectorAll('.nf').forEach(f=>{f.onclick=e=>{if(e.target.closest('.fx'))return;noteQ='';setFolder(f.dataset.f);};
+    if(!f.dataset.drop)return;
+    f.ondragover=e=>{if([...e.dataTransfer.types].includes('text/x-note')){e.preventDefault();f.classList.add('drop');}};
+    f.ondragleave=()=>f.classList.remove('drop');
+    f.ondrop=async e=>{e.preventDefault();f.classList.remove('drop');const id=e.dataTransfer.getData('text/x-note');const m=NOTES.find(x=>x.id===id);
+      if(m)await moveNote(m,f.dataset.f==='unfiled'?'':f.dataset.f);};});
+  el.querySelectorAll('[data-fr]').forEach(b=>b.onclick=async()=>{const name=prompt('Rename folder',folderName(b.dataset.fr));if(!name||!name.trim())return;
+    const r=await post('/api/notes/folder',{id:b.dataset.fr,name});if(r.error)return toast(r.error);loadNotes(true);});
+  el.querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{const k=cnt(x=>x.folder===b.dataset.fd);
+    if(!confirm(`Delete the folder "${folderName(b.dataset.fd)}"?${k?` Its ${k} note${k>1?'s are':' is'} kept, unfiled.`:''}`))return;
+    await post('/api/notes/folder-delete/'+encodeURIComponent(b.dataset.fd));if(noteFolder===b.dataset.fd)noteFolder='all';loadNotes(true);});
+  $('#nfAdd').onclick=async()=>{const f=await newFolder();if(f)setFolder(f.id);};
+  $('#nq').oninput=e=>{noteQ=e.target.value;const pos=e.target.selectionStart;rNotes();const i=$('#nq');i.focus();i.setSelectionRange(pos,pos);};
+  $('#nNew').onclick=newNote;if($('#nNew2'))$('#nNew2').onclick=newNote;
+  renderMath(el.querySelector('.nhead .sub'));
+  if(!n)return;
+  if($('#nView'))renderMath($('#nView'));
+  let pvT=null;
+  const edit=()=>{n.title=$('#nTitle').value;n.tags=$('#nTags').value;if($('#nBody'))n.body=$('#nBody').value;
+    $('#nSaved').textContent='Editing…';clearTimeout(noteTimer);noteTimer=setTimeout(()=>saveNote(n),600);
+    if($('#nView')){clearTimeout(pvT);pvT=setTimeout(()=>{const v=$('#nView'),top=v.scrollTop;v.innerHTML=md(n.body||'*Nothing written yet.*');renderMath(v);v.scrollTop=top;},250);}};
+  $('#nTitle').oninput=edit;$('#nTags').oninput=edit;if($('#nBody'))$('#nBody').oninput=edit;
+  $('#nFolder').onchange=async e=>{let v=e.target.value;
+    if(v==='__new'){const f=await newFolder();if(!f){e.target.value=n.folder||'';return;}v=f.id;}
+    await moveNote(n,v);};
+  $('#nMode').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{flushNote();noteView=b.dataset.m;try{localStorage.setItem('rd.noteMode',noteView)}catch(e){}rNotes();});
+  if($('#nBody')){noteEditor(n,$('#nBody'),edit);
+    TWN=typewriter.text($('#nBody'),{host:$('#nBody').parentNode,root:el.querySelector('.ned'),btn:$('#twBtn'),tools:$('#twTools'),key:'tw.notes'});}
+  $('#nExp').onclick=e=>noteExportMenu(n,e.currentTarget);
+  $('#nPin').onclick=async()=>{n.pinned=n.pinned?0:1;await saveNote(n,{pinned:n.pinned});loadNotes(true);};
+  $('#nDel').onclick=async()=>{if(!confirm('Delete this note?'))return;clearTimeout(noteTimer);
+    await post('/api/notes/delete/'+encodeURIComponent(n.id));noteSel=null;loadNotes();};
+  if($('#nAsk'))$('#nAsk').onclick=()=>{flushNote();location.href='/feynman?q='+encodeURIComponent(`I have a research idea and would like your help developing it: what is already known, what is new, and how I could test it.\n\n${n.title?'# '+n.title+'\n\n':''}${n.body||''}`);};
+}
+async function newFolder(){const name=prompt('New folder name');if(!name||!name.trim())return null;
+  const r=await post('/api/notes/folder',{name});if(r.error){toast(r.error);return null;}FOLDERS.push(r.folder);return r.folder;}
+async function moveNote(n,folder){flushNote();
+  const r=await post('/api/notes/save',{id:n.id,folder}).catch(()=>({error:'Server not reachable.'}));
+  if(r.error)return toast(r.error);Object.assign(n,r.note);toast(folder?'Moved to '+folderName(folder)+'.':'Moved to Unfiled.');await loadNotes(true);}
+let notePending=null;
+async function saveNote(n,extra){
+  clearTimeout(noteTimer);notePending=null;
+  const r=await post('/api/notes/save',Object.assign({id:n.id,title:n.title,body:n.body,tags:n.tags},extra||{})).catch(()=>({error:'Server not reachable.'}));
+  const s=$('#nSaved');if(s)s.textContent=r.error?r.error:'Saved';
+  if(r.note){Object.assign(n,r.note);const it=document.querySelector(`.nit[data-n="${CSS.escape(n.id)}"]`);
+    if(it){it.querySelector('.t').textContent=(n.pinned?'📌 ':'')+(n.title||'Untitled idea');it.querySelector('.s').textContent=noteSnippet(n)||'\u00a0';
+      it.querySelector('.d').textContent=noteWhen(n.updated)+(n.tags?' · '+n.tags:'');}}
+}
+/* ---- the note editor: toolbar, shortcuts, images (paste, drop, pick), pasting from web pages and Word, equations */
+function taInsert(ta,text,selFrom,selTo){const a=ta.selectionStart,b=ta.selectionEnd;ta.setRangeText(text,a,b,'end');
+  if(selFrom!=null)ta.setSelectionRange(a+selFrom,a+(selTo??selFrom));ta.focus();ta.dispatchEvent(new Event('input'));}
+function taWrap(ta,l,r,placeholder){const a=ta.selectionStart,b=ta.selectionEnd,sel=ta.value.slice(a,b)||placeholder;
+  taInsert(ta,l+sel+r,l.length,l.length+sel.length);}
+function taLinePrefix(ta,prefix){const v=ta.value,a=v.lastIndexOf('\n',ta.selectionStart-1)+1;let b=v.indexOf('\n',ta.selectionEnd);if(b<0)b=v.length;
+  let k=0;const lines=v.slice(a,b).split('\n').map(l=>prefix==='1. '?`${++k}. `+l.replace(/^\d+\.\s+/,''):(l.startsWith(prefix)?l.slice(prefix.length):prefix+l));
+  ta.setSelectionRange(a,b);taInsert(ta,lines.join('\n'));}
+function onOwnLine(ta,text){const v=ta.value,a=ta.selectionStart;const before=a&&v[a-1]!=='\n'?'\n':'',after=v[ta.selectionEnd]&&v[ta.selectionEnd]!=='\n'?'\n':'';
+  return before+text+after;}
+async function noteUpload(n,payload){const r=await post('/api/notes/image',Object.assign({note:n.id},payload)).catch(()=>({error:'Server not reachable.'}));
+  if(r.error)throw new Error(r.error);return r.url;}
+function fileB64(f){return new Promise((ok,bad)=>{const rd=new FileReader();rd.onload=()=>ok(String(rd.result).split(',')[1]);rd.onerror=bad;rd.readAsDataURL(f);});}
+async function noteAddImages(n,ta,files){
+  for(const f of [...files].filter(f=>f.type.startsWith('image/'))){
+    const tag=`uploading-${Math.random().toString(36).slice(2,8)}`;taInsert(ta,onOwnLine(ta,`![${f.name&&f.name!=='image.png'?f.name.replace(/\.\w+$/,''):''}](${tag})`));
+    try{const url=await noteUpload(n,{data:await fileB64(f),mime:f.type});ta.value=ta.value.replace(`(${tag})`,`(${url})`);}
+    catch(e){ta.value=ta.value.replace(new RegExp(`!\\[[^\\]]*\\]\\(${tag}\\)\\n?`),'');toast(e.message);}
+    ta.dispatchEvent(new Event('input'));}}
+/* HTML from a web page, Word or Google Docs as Markdown; equations come back as LaTeX where the page kept it
+   (KaTeX and MathJax annotations, MathML, Wikipedia's formula images) */
+function htmlToMd(html,images){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const texOf=el=>{const a=el.querySelector('annotation[encoding="application/x-tex"]');return a?a.textContent.trim():'';};
+  const inline=(nodes)=>[...nodes].map(walk).join('');
+  const block=t=>'\n\n'+t.trim()+'\n\n';
+  function walk(node){
+    if(node.nodeType===3)return node.textContent.replace(/\s+/g,' ');
+    if(node.nodeType!==1)return '';
+    const el=node,tag=el.tagName.toLowerCase(),cls=el.className&&el.className.baseVal===undefined?String(el.className):'';
+    if(/^(script|style|head|meta|link|noscript|button|svg)$/.test(tag)){
+      if(tag==='script'&&/math\/tex/.test(el.type))return /mode=display/.test(el.type)?block('$$'+el.textContent.trim()+'$$'):'$'+el.textContent.trim()+'$';
+      return '';}
+    if(/\bkatex-display\b/.test(cls)){const t=texOf(el);if(t)return block('$$'+t+'$$');}
+    if(/\bkatex\b/.test(cls)){const t=texOf(el);if(t)return '$'+t+'$';}
+    if(tag==='math'){const t=texOf(el)||el.getAttribute('alttext')||'';const disp=el.getAttribute('display')==='block';
+      return t?(disp?block('$$'+t+'$$'):'$'+t+'$'):el.textContent;}
+    if(tag==='mjx-container'){const t=el.getAttribute('aria-label')||'';const mm=el.querySelector('math');const tt=mm?(texOf(mm)||mm.getAttribute('alttext')):'';
+      return tt?(el.getAttribute('display')==='true'?block('$$'+tt+'$$'):'$'+tt+'$'):t;}
+    if(tag==='img'){const alt=el.getAttribute('alt')||'',src=el.getAttribute('src')||'';
+      if(/mwe-math-fallback|tex/.test(cls)||/^\{\\displaystyle/.test(alt)){const t=alt.replace(/^\{\\displaystyle\s*/,'').replace(/\}$/,'').trim();return '$'+t+'$';}
+      if(!src)return '';const k=images.push(src)-1;return `![${alt.replace(/[\[\]]/g,'')}](pasted-image-${k})`;}
+    const kids=()=>inline(el.childNodes);
+    switch(tag){
+      case 'h1':return block('# '+kids());case 'h2':return block('## '+kids());case 'h3':return block('### '+kids());
+      case 'h4':case 'h5':case 'h6':return block('#### '+kids());
+      case 'p':case 'div':case 'section':case 'article':case 'header':case 'footer':case 'figure':return block(kids());
+      case 'figcaption':return block('*'+kids().trim()+'*');
+      case 'br':return '\n';case 'hr':return block('---');
+      case 'strong':case 'b':case 'em':case 'i':{const t=kids(),mk=/^(strong|b)$/.test(tag)?'**':'*';  // spaces stay outside the markers
+        return t.trim()?(/^\s/.test(t)?' ':'')+mk+t.trim()+mk+(/\s$/.test(t)?' ':''):t;}
+      case 'sup':return '^'+kids();case 'sub':return '_'+kids();
+      case 'code':return el.closest('pre')?el.textContent:'`'+el.textContent+'`';
+      case 'pre':return block('```\n'+el.textContent.replace(/\n$/,'')+'\n```');
+      case 'blockquote':return block(kids().trim().split('\n').map(l=>'> '+l).join('\n'));
+      case 'a':{const t=kids().trim(),h=el.getAttribute('href')||'';return /^https?:/.test(h)&&t&&t!==h?`[${t}](${h})`:t||h;}
+      case 'ul':case 'ol':{let i=0;return block([...el.children].filter(c=>c.tagName==='LI').map(li=>(tag==='ol'?`${++i}. `:'- ')+inline(li.childNodes).trim().replace(/\n+/g,' ')).join('\n'));}
+      case 'li':return '- '+kids().trim()+'\n';
+      case 'table':{const rows=[...el.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>inline(td.childNodes).trim().replace(/\|/g,'\\|').replace(/\n+/g,' ')));
+        if(!rows.length)return '';const w=Math.max(...rows.map(r=>r.length));const line=r=>'| '+[...r,...Array(w-r.length).fill('')].join(' | ')+' |';
+        return block([line(rows[0]),'|'+' --- |'.repeat(w),...rows.slice(1).map(line)].join('\n'));}
+      default:return kids();}}
+  return inline(doc.body.childNodes).replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();}
+function noteEditor(n,ta,edit){
+  const act={b:()=>taWrap(ta,'**','**','bold'),i:()=>taWrap(ta,'*','*','italic'),h:()=>taLinePrefix(ta,'## '),ul:()=>taLinePrefix(ta,'- '),
+    ol:()=>taLinePrefix(ta,'1. '),q:()=>taLinePrefix(ta,'> '),code:()=>taWrap(ta,'`','`','code'),
+    link:()=>{const sel=ta.value.slice(ta.selectionStart,ta.selectionEnd)||'text';taInsert(ta,`[${sel}](https://)`,sel.length+3,sel.length+11);},
+    table:()=>taInsert(ta,onOwnLine(ta,'| Quantity | Symbol | Value |\n| --- | --- | --- |\n|  |  |  |'),onOwnLine(ta,'').length+2),
+    m:()=>taWrap(ta,'$','$','x^2'),
+    dm:()=>{const sel=ta.value.slice(ta.selectionStart,ta.selectionEnd)||'\\frac{\\partial \\rho}{\\partial t} = -\\nabla\\cdot J';const t=onOwnLine(ta,'$$\n'+sel+'\n$$');
+      const at=t.indexOf(sel);taInsert(ta,t,at,at+sel.length);},
+    eq:()=>noteEqPicker(ta),img:()=>$('#nImg').click()};
+  $('#nTools').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>act[b.dataset.t]());
+  $('#nImg').onchange=e=>{noteAddImages(n,ta,e.target.files);e.target.value='';};
+  ta.addEventListener('keydown',e=>{const k=e.key.toLowerCase(),mod=e.metaKey||e.ctrlKey;if(!mod)return;
+    if(k==='b'){e.preventDefault();act.b();}else if(k==='i'){e.preventDefault();act.i();}else if(k==='e'){e.preventDefault();e.shiftKey?act.dm():act.m();}
+    else if(k==='k'&&!e.shiftKey){e.preventDefault();act.link();}});
+  let plain=false;ta.addEventListener('keydown',e=>{plain=e.shiftKey;});ta.addEventListener('keyup',()=>{plain=false;});
+  ta.addEventListener('paste',async e=>{const cd=e.clipboardData;if(!cd)return;
+    const files=[...cd.files||[]].filter(f=>f.type.startsWith('image/'));
+    const html=cd.getData('text/html');
+    if(files.length&&!html){e.preventDefault();noteAddImages(n,ta,files);return;}
+    if(!html||plain)return;  // plain text pastes as it is
+    const images=[],mdText=htmlToMd(html,images);
+    if(!mdText&&files.length){e.preventDefault();noteAddImages(n,ta,files);return;}
+    if(!mdText)return;
+    e.preventDefault();
+    const prev=ta.value.slice(0,ta.selectionStart),blocky=/\n\n|^(#|\||- |\d+\. |>|```)/.test(mdText);
+    taInsert(ta,(blocky&&prev&&!/\n\n$/.test(prev)?(prev.endsWith('\n')?'\n':'\n\n'):'')+mdText);
+    for(const [k,src] of images.entries()){  // keep a copy of each picture so the note works offline and exports with it
+      try{const url=await noteUpload(n,{url:src});ta.value=ta.value.replace(`(pasted-image-${k})`,`(${url})`);}
+      catch(err){ta.value=ta.value.replace(`(pasted-image-${k})`,/^https?:/.test(src)?`(${src})`:'(image-not-kept)');}}
+    if(images.length)ta.dispatchEvent(new Event('input'));});
+  ta.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();ta.classList.add('drop');}});
+  ta.addEventListener('dragleave',()=>ta.classList.remove('drop'));
+  ta.addEventListener('drop',e=>{ta.classList.remove('drop');const f=[...e.dataTransfer.files].filter(x=>x.type.startsWith('image/'));
+    if(f.length){e.preventDefault();ta.focus();noteAddImages(n,ta,f);}});
+}
+async function noteEqPicker(ta){
+  let E=[];try{E=(await (await fetch('/api/equations')).json()).equations||[];}catch(_){}
+  document.querySelectorAll('.eqpick').forEach(x=>x.remove());
+  const box=document.createElement('div');box.className='eqpick glass';
+  box.innerHTML=`<div class="row"><input type="text" placeholder="Search your equations" autofocus><button class="btn" data-x>✕</button></div><div class="list"></div>`;
+  document.body.appendChild(box);const r=$('#nTools').getBoundingClientRect();box.style.top=(r.bottom+6)+'px';box.style.left=Math.max(8,Math.min(r.left+260,innerWidth-440))+'px';
+  const list=box.querySelector('.list'),q=box.querySelector('input');
+  const draw=()=>{const t=q.value.toLowerCase();const hits=E.filter(e=>!t||[e.title,e.latex,e.tags].join(' ').toLowerCase().includes(t)).slice(0,40);
+    list.innerHTML=hits.length?hits.map(e=>`<div class="eqit" data-id="${esc(e.id)}"><div class="eqr">$$${esc(e.latex.replace(/^\$+|\$+$/g,''))}$$</div><div class="meta">${esc(e.title||'')}</div></div>`).join('')
+      :`<p class="meta" style="padding:10px">${E.length?'No equation matches.':'Your Equations library is empty. Save equations from chats or papers, or add them on the Equations page.'}</p>`;
+    renderMath(list);
+    list.querySelectorAll('.eqit').forEach(it=>it.onclick=()=>{const e=E.find(x=>x.id===it.dataset.id);const tex=e.latex.trim().replace(/^\$\$?|\$\$?$/g,'').trim();
+      box.remove();taInsert(ta,onOwnLine(ta,'$$\n'+tex+'\n$$'));});};
+  q.oninput=draw;draw();q.focus();
+  box.querySelector('[data-x]').onclick=()=>box.remove();
+  setTimeout(()=>document.addEventListener('mousedown',function out(e){if(!box.contains(e.target)){box.remove();document.removeEventListener('mousedown',out);}}),0);
+  box.addEventListener('keydown',e=>{if(e.key==='Escape')box.remove();});}
+function noteExportMenu(n,btn){
+  document.querySelectorAll('.expmenu').forEach(x=>x.remove());
+  const m=document.createElement('div');m.className='expmenu glass';
+  m.innerHTML=`<button data-f="pdf"><b>PDF</b><span class="meta">Typeset with LaTeX, as in Write</span></button>
+    <button data-f="docx"><b>Word (.docx)</b><span class="meta">Editable equations when Pandoc is installed</span></button>
+    <button data-f="md"><b>Markdown (.md)</b><span class="meta">With its images, as a .zip when it has any</span></button>`;
+  document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-300))+'px';
+  setTimeout(()=>document.addEventListener('mousedown',function out(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('mousedown',out);}}),0);
+  m.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{const f=b.dataset.f;m.remove();flushNote();
+    toast(f==='pdf'?'Typesetting the note… (the first PDF can take a minute while LaTeX fetches packages)':'Preparing the file…',8000);
+    const r=await post('/api/notes/export',{id:n.id,format:f}).catch(()=>({error:'Server not reachable.'}));
+    if(r.error){toast(r.error+(r.errors&&r.errors.length?': '+(r.errors[0].message||''):''),9000);return;}
+    const mime={pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',md:'text/markdown',zip:'application/zip'}[r.ext];
+    try{await saveAs(r.url,r.name,mime);if(f==='pdf'&&r.how)toast('Saved. '+r.how,8000);if(f==='docx'&&r.how==='built-in')toast('Saved. Equations are written as LaTeX; install Pandoc (pandoc.org) for editable Word equations.',8000);}
+    catch(e){toast(e.message);}});}
+function flushNote(){if(noteTimer){clearTimeout(noteTimer);const n=NOTES&&NOTES.find(x=>x.id===noteSel);if(n)saveNote(n);}}
+async function newNote(){flushNote();const r=await post('/api/notes/save',{title:'',body:'',folder:/^(all|pinned|unfiled)$/.test(noteFolder)?'':noteFolder});
+  if(r.note){NOTES.unshift(r.note);noteSel=r.note.id;noteQ='';if(noteFolder==='pinned')noteFolder='all';rNotes();counts();$('#nTitle').focus();}else toast(r.error||'Could not add a note.');}
+addEventListener('pagehide',flushNote);
+document.addEventListener('keydown',e=>{if(e.altKey&&!e.metaKey&&!e.ctrlKey&&e.code==='KeyN'){e.preventDefault();if(!NOTES_PAGE)return location.href='/notes?new=1';(NOTES_P||loadNotes()).then(newNote);}});
+
+/* ---------- My research: the user's own papers and metrics, like a Google Scholar profile (myresearch.py, OpenAlex) ---------- */
+let ME=null, MESUG=[], meSort='year';
+async function loadMe(fresh){const el=$('#me');if(!ME)el.innerHTML='<p class="empty"><span class="spin"></span> Loading your papers from OpenAlex...</p>';
+  const r=await fetch('/api/me'+(fresh?'?fresh=1':'')).then(x=>x.json()).catch(()=>({error:'Server not reachable.'}));
+  if(r.error){el.innerHTML=`<p class="empty">${esc(r.error)}</p>`;return;}
+  ME=r;if(ME.setup)MESUG=(await fetch('/api/me/suggestions'+(fresh?'?fresh=1':'')).then(x=>x.json()).catch(()=>({works:[]}))).works||[];rMe();}
+function rMe(){const el=$('#me');if(!ME)return;
+  if(!ME.setup)return meSetup(el,(ME.settings&&ME.settings.name)||'');
+  const m=ME.metrics,lib=new Set(((S&&S.papers)||[]).filter(p=>p.in_lib&&p.doi).map(p=>p.doi.toLowerCase()));  // S may still be loading
+  const yrs=ME.per_year.filter(([y])=>y>=new Date().getFullYear()-9),mx=Math.max(1,...yrs.map(x=>x[1]));
+  const bars=yrs.length?`<div class="me-bars">${yrs.map(([y,n])=>`<div class="b" title="${n} citation${n===1?'':'s'} in ${y}"><span style="height:${Math.round(100*n/mx)}%"></span><i>${String(y).slice(2)}</i></div>`).join('')}</div>`:'<p class="meta">No citations counted yet.</p>';
+  const ps=[...ME.papers].sort((a,b)=>meSort==='cited'?b.cited-a.cited||(b.year||0)-(a.year||0):(b.year||0)-(a.year||0)||b.cited-a.cited);
+  const TYPE={preprint:'Preprint','book-chapter':'Book chapter',book:'Book',review:'Review',dissertation:'Thesis','proceedings-article':'Conference'};
+  const me=ME.name.toLowerCase().replace(/\W/g,'');
+  const auth=p=>p.authors.map((a,i)=>i===p.me_pos||a.toLowerCase().replace(/\W/g,'')===me?`<b>${esc(a)}</b>`:esc(a)).join(', ');
+  const item=p=>`<div class="me-p"><div class="tx"><div class="t">${p.doi?`<a href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener">${esc(p.title)}</a>`:esc(p.title)}${TYPE[p.type]?`<span class="badge">${TYPE[p.type]}</span>`:''}</div>
+      <div class="a">${auth(p)}</div><div class="v">${esc(p.venue||'')}${p.year?' · '+p.year:''}${p.versions.length?` · <span title="${esc(p.versions.map(v=>v.type+(v.venue?' in '+v.venue:'')).join('; '))}">${p.versions.length+1} versions</span>`:''}</div></div>
+    <div class="c"><b>${p.cited}</b><span>cited by</span></div>
+    <div class="act">${p.doi&&!lib.has(p.doi.toLowerCase())?`<button class="pt" data-melib="${esc(p.doi)}" title="Add to your library">+ Library</button>`:p.doi?'<span class="meta">In library</span>':''}
+      <button class="pt" data-meno="${esc(p.id)}" title="Not my paper: hide it">&#10005;</button></div></div>`;
+  el.innerHTML=`${tabHead('My research','Your papers, citations and co-authors, from OpenAlex.',
+     `<button class="btn" id="meRef" title="Ask OpenAlex again">Refresh</button><a class="btn" href="/api/me/export?fmt=bib">BibTeX</a><a class="btn" href="/api/me/export?fmt=md" title="A publication list for a CV">Publication list</a><button class="btn" id="meEdit" title="Choose your OpenAlex record again">Change records</button>`)}
+   <div class="tab-bar"><input class="inp" id="meAdd" aria-label="Add a paper of yours" placeholder="Add a paper of yours: DOI, arXiv id or OpenAlex link"><button class="btn primary" id="meAddBtn">Add</button></div>
+   <div class="me-head card"><div class="me-id"><div class="me-n">${esc(ME.name)}</div><div class="meta">${esc(ME.institution||'')}</div>
+      <div class="me-links">${ME.orcid?`<a href="https://orcid.org/${esc(ME.orcid)}" target="_blank" rel="noopener">ORCID ${esc(ME.orcid)}</a>`:''}${ME.settings.author_ids.map(a=>`<a href="https://openalex.org/${esc(a)}" target="_blank" rel="noopener">OpenAlex ${esc(a)}</a>`).join('')}</div>
+      <div class="me-int">${(ME.settings.interests.length?ME.settings.interests:ME.topics).map(t=>`<span class="tag ${ME.settings.interests.length?'own':''}">${esc(t)}</span>`).join('')}
+        <button class="pt" id="meInt" title="Set your research areas, as on Google Scholar">${ME.settings.interests.length?'Edit':'Set your research areas'}</button></div>
+      ${ME.settings.interests.length?'':'<div class="meta" style="font-size:11.5px">Topics OpenAlex assigns. Set your own to show instead.</div>'}</div>
+    <table class="me-m"><tr><th></th><th>All</th><th>Since ${m.since}</th></tr><tr><td>Citations</td><td>${m.citations}</td><td>${m.citations_5y}</td></tr>
+      <tr><td>h-index</td><td>${m.h}</td><td>${m.h_5y}</td></tr><tr><td>i10-index</td><td>${m.i10}</td><td>${m.i10_5y}</td></tr></table>
+    <div class="me-chart"><div class="meta">Citations per year</div>${bars}</div></div>
+   ${MESUG.length?`<div class="me-sug card"><b>${MESUG.length} work${MESUG.length===1?'':'s'} may be yours.</b> <span class="meta">They carry your name, but OpenAlex has not linked them to your record.</span>
+     ${MESUG.map(p=>`<div class="me-p sm"><div class="tx"><div class="t">${esc(p.title)}</div><div class="v">${esc(p.authors.slice(0,6).join(', '))}${p.authors.length>6?' et al.':''} · ${esc(p.venue||p.type)} ${p.year||''}</div></div>
+       <div class="act"><button class="btn primary" data-meyes="${esc(p.id)}">Mine</button><button class="btn" data-meno="${esc(p.id)}">Not mine</button></div></div>`).join('')}</div>`:''}
+   <div class="me-lh"><h2>Papers <span class="meta">${ME.papers.length}</span></h2><span class="grow"></span>
+     <div class="seg sm"><button data-mes="year" class="${meSort==='year'?'on':''}">Year</button><button data-mes="cited" class="${meSort==='cited'?'on':''}">Cited by</button></div></div>
+   ${ps.map(item).join('')||'<p class="empty">No papers yet.</p>'}
+   ${ME.data.length?`<details class="me-data"><summary>Data, code and other items (${ME.data.length})</summary>${ME.data.map(item).join('')}</details>`:''}
+   ${ME.coauthors.length?`<h3 class="tab-sec">Co-authors</h3><div class="me-co">${ME.coauthors.map(([n,k])=>`<span class="tag" title="${k} paper${k>1?'s':''} together">${esc(n)} <i>${k}</i></span>`).join('')}</div>`:''}
+   <p class="meta" style="margin-top:20px">From <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a>, an open index of research. Counts can differ from Google Scholar, which also counts theses, slides and web pages, and which other apps cannot read. Versions of one paper are merged and their citations added.</p>`;
+  const meCall=async(path,body,msg)=>{const r=await post('/api/me/'+path,body);if(r.error){toast(r.error);return;}if(msg)toast(msg);ME=null;loadMe();};
+  el.querySelectorAll('[data-meyes]').forEach(b=>b.onclick=()=>meCall('work',{id:b.dataset.meyes,action:'include'},'Added to your papers.'));
+  el.querySelectorAll('[data-meno]').forEach(b=>b.onclick=()=>meCall('work',{id:b.dataset.meno,action:'exclude'},'Hidden. It will not count as yours.'));
+  el.querySelectorAll('[data-melib]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post('/api/library/add',{ref:b.dataset.melib});toast(r.error||'Added to your library.');await load();rMe();});
+  el.querySelectorAll('[data-mes]').forEach(b=>b.onclick=()=>{meSort=b.dataset.mes;rMe();});
+  $('#meAddBtn').onclick=()=>{const v=$('#meAdd').value.trim();if(v)meCall('add',{ref:v},'Added to your papers.');};
+  $('#meAdd').onkeydown=e=>{if(e.key==='Enter')$('#meAddBtn').click();};
+  $('#meRef').onclick=()=>{toast('Asking OpenAlex again...');loadMe(true);};
+  $('#meEdit').onclick=()=>meSetup(el,ME.name,ME.settings.author_ids);
+  $('#meInt').onclick=()=>{const box=el.querySelector('.me-int');
+    box.innerHTML=`<input class="inp" id="meIntIn" style="width:100%" placeholder="Comma separated, e.g. Radioactivity, Nuclear chemistry, Medical physics" value="${esc(ME.settings.interests.join(', '))}">
+      <div style="margin-top:6px"><button class="btn primary" id="meIntOk">Save</button> <button class="btn" id="meIntNo">Cancel</button></div>`;
+    const i=$('#meIntIn');i.focus();
+    const save=()=>meCall('save',{interests:i.value.split(',').map(x=>x.trim()).filter(Boolean)},'Research areas saved.');
+    $('#meIntOk').onclick=save;i.onkeydown=e=>{if(e.key==='Enter')save();if(e.key==='Escape')rMe();};$('#meIntNo').onclick=rMe;};}
+function meSetup(el,name,chosen){
+  el.innerHTML=`${tabHead('My research','Your papers, citations and co-authors, from OpenAlex.')}<div class="card me-setup"><h3 class="tab-sec" style="margin-top:0">Set up your research profile</h3>
+    <p>Your papers, citations, h-index and co-authors in one place, like a Google Scholar profile. Search for your name to find your record on <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a>, an open index of research (Google Scholar cannot be read by other apps).</p>
+    <div class="me-tools"><input class="inp" id="meQ" placeholder="Your name, e.g. Marie Curie" value="${esc(name||'')}"><button class="btn primary" id="meGo">Find me</button></div>
+    <div id="meCands"></div></div>`;
+  const go=async()=>{const q=$('#meQ').value.trim();if(!q)return;const box=$('#meCands');box.innerHTML='<p class="meta"><span class="spin"></span> Searching OpenAlex...</p>';
+    const r=await fetch('/api/me/find?q='+encodeURIComponent(q)).then(x=>x.json()).catch(()=>({error:'Server not reachable.'}));
+    if(r.error){box.innerHTML=`<p class="meta">${esc(r.error)}</p>`;return;}
+    box.innerHTML=r.authors.length?`<p class="meta">Tick every record that is you (OpenAlex sometimes splits one person into several), then save. Works that carry your name but sit on no record are offered to you afterwards.</p>
+      ${r.authors.map(a=>`<label class="me-cand"><input type="checkbox" value="${esc(a.id)}" ${(chosen||[]).includes(a.id)||r.authors.length===1?'checked':''}>
+        <div><b>${esc(a.name)}</b> <span class="meta">${esc(a.institution||'Institution unknown')}</span><div class="meta">${a.works} works · ${a.citations} citations${a.h!=null?' · h-index '+a.h:''}${a.orcid?' · ORCID '+esc(a.orcid):''}</div>
+        <div>${a.topics.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div></label>`).join('')}
+      <button class="btn primary" id="meSave">This is me</button>`:`<p class="meta">No record found for that name. Try another spelling, or save just the name and add your papers by DOI.</p><button class="btn" id="meSave">Save the name</button>`;
+    $('#meSave').onclick=async()=>{const ids=[...box.querySelectorAll('input:checked')].map(c=>c.value);
+      const r2=await post('/api/me/save',{name:q,author_ids:ids});if(r2.error)return toast(r2.error);ME=null;loadMe();};};
+  $('#meGo').onclick=go;$('#meQ').onkeydown=e=>{if(e.key==='Enter')go();};if(name)go();}
+
+/* ---------- papers ---------- */
+const PI={read:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+  up:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/></svg>',
+  down:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 13V4h3v9zM17 13l-4 7c-1.5 0-2.5-1-2.2-2.6l.6-3.4H5a2 2 0 0 1-2-2.3l1.2-6A2 2 0 0 1 6.2 4H17"/></svg>',
+  more:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>'};
+// the More menu on a paper: a plain button and panel (Safari's engine does not open a styled <details> reliably)
+document.addEventListener('click',e=>{const b=e.target.closest('[data-more]');
+  document.querySelectorAll('.pmenu').forEach(m=>{if(!b||m!==b.nextElementSibling)m.hidden=true;});
+  if(b){const m=b.nextElementSibling;m.hidden=!m.hidden;}
+  else if(e.target.closest('.pmenu>*'))e.target.closest('.pmenu').hidden=true;});
+function isNew(p){return p.kind!=='core'&&p.status==='unread'&&(Date.now()-new Date(p.added))<3*864e5}
+function paperHTML(p){
+  const sc=p.kind==='core'?'':`<span class="score" title="Closeness ${p.closeness}/3, method transfer ${p.transfer}/3">${[0,1,2].map(i=>`<span class="dot ${i<p.closeness?'c':''}"></span>`).join('')}&nbsp;${[0,1,2].map(i=>`<span class="dot ${i<p.transfer?'tr':''}"></span>`).join('')}</span>`;
+  const exp=p.kind==='topic'&&p.expires?`<span class="exp"> ${daysLeft(p.expires)} days left</span>`:'';
+  return `<div class="paper ${p.status==='read'?'read':''} ${p.vote===-1?'down':''}">
+   <div class="t"><a href="${esc(p.url)}" target="_blank" rel="noopener" data-cite="${esc(p.id)}">${esc(p.title)}</a>${isNew(p)?'<span class="new">new</span>':''}</div>
+   <div class="m">${sc}${peerTag(p)}${watchTag(p)}${projTag(p)}${authorLinks(p.authors)}${p.year?', '+esc(p.year):''}${p.venue?', '+esc(p.venue):''}${exp} ${doiHTML(p.doi)}</div>
+   <p class="why">${esc(p.why)}</p>
+   <div class="row">
+    <button class="btn ${p.in_lib?'on':'primary'}" data-p="${esc(p.id)}" data-k="lib" title="${p.in_lib?'In your library. Click to remove.':'Save to your library'}">${p.in_lib?'&#10003; In library':'Save'}</button>
+    <button class="pt ${p.status==='read'?'on':''}" data-p="${esc(p.id)}" data-k="status" data-v="read" title="Mark as read">${PI.read}Read</button>
+    <button class="pt ${p.vote===1?'on':''}" data-p="${esc(p.id)}" data-k="vote" data-v="1" title="Useful: more like this">${PI.up}</button>
+    <button class="pt ${p.vote===-1?'on':''}" data-p="${esc(p.id)}" data-k="vote" data-v="-1" title="Not for me: fewer like this">${PI.down}</button>
+    <span class="pmore"><button type="button" class="pt" data-more title="More">${PI.more}</button><div class="pmenu glass" hidden>
+     <button class="${p.status==='reading'?'on':''}" data-p="${esc(p.id)}" data-k="status" data-v="reading">${p.status==='reading'?'&#10003; ':''}Reading now</button>
+     ${p.kind==='topic'?`<button data-p="${esc(p.id)}" data-k="keep">Keep in the feed</button>`:''}
+     <button data-toproj="${esc(p.id)}">Add to a Research project…</button>
+     ${fyBtn('summarize',p.url,'Summary: '+p.title,'paper:'+p.id,'Feynman summary')}
+     ${S.feynman?`<a href="/feynman?q=${encodeURIComponent(`About this paper: "${p.title}" (${p.authors}, ${p.year}) ${p.url}\n\n`)}">Ask Feynman</a>`:''}
+     ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">Open the paper</a>`:''}</div></span>
+   </div>${jobSlot('paper:'+p.id)}</div>`;
+}
+function undoToast(text,undo){const t=$('#toast');t.innerHTML=esc(text)+' <button class="btn" style="margin-left:8px;padding:2px 10px">Undo</button>';
+  t.style.display='block';t.querySelector('button').onclick=()=>{t.style.display='none';undo();};clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',6000);}
+function bindPapers(root){
+  root.querySelectorAll('[data-toproj]').forEach(b=>b.onclick=e=>{e.stopPropagation();toProject(b.dataset.toproj,b.closest('.pmore')||b);});
+  root.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{
+    const p=S.papers.find(x=>x.id===b.dataset.p);const k=b.dataset.k;let body={};
+    if(k==='status') body.status=p.status===b.dataset.v?'unread':b.dataset.v;
+    if(k==='vote'){const v=+b.dataset.v;body.vote=p.vote===v?0:v;}
+    if(k==='keep') body={kind:'core',expires:null};
+    if(k==='lib') body={in_library:p.in_lib?-1:1};
+    const before={status:p.status,vote:p.vote};
+    await post('/api/paper/'+encodeURIComponent(p.id),body);await load();
+    // a paper that leaves the current list says where it went, with a way back
+    const gone=feedFilter==='new'&&((k==='status'&&body.status==='read')||(k==='vote'&&body.vote===-1));
+    if(gone)undoToast(body.status==='read'?'Marked as read. It is under Everything.':'Noted: fewer papers like this. It is under Everything.',
+      ()=>post('/api/paper/'+encodeURIComponent(p.id),k==='status'?{status:before.status}:{vote:before.vote}).then(load));
+    else if(k==='lib')toast(body.in_library===1?'Saved to your library.':'Removed from your library.');});
+}
+function rFeed(){
+  const el=$('#feed');const ps=S.papers.filter(p=>p.kind!=='topic'&&p.kind!=='library');
+  const recent=p=>+p.year>=new Date().getFullYear()-1;  // a newly followed peer's back catalogue stays in Peers
+  const filt={new:p=>(p.kind==='feed'||(p.kind==='peer'&&p.peer_id&&recent(p)))&&p.status==='unread'&&p.vote!==-1,all:()=>true,...Object.fromEntries(Object.keys(LISTS).map(k=>[k,p=>p.list===k]))};
+  const shown=ps.filter(filt[feedFilter]).sort((a,b)=>(b.closeness+b.transfer)-(a.closeness+a.transfer));
+  const lr=S.lastRun||{},noAI=/Ranked by your search terms only/.test(lr.error||''),noSetup=/Set up your interests first/.test(lr.error||'');
+  const note=noSetup?`<div class="card" style="border-color:var(--accent)"><b>Tell the desk what to look for.</b> <span class="meta">Open <b>Profile</b>, describe your field and pick arXiv categories and search terms, then <b>Refresh now</b>.</span></div>`
+    :noAI?`<div class="card" style="border-color:#c9933a"><b>Papers are ranked by your search terms only</b> <span class="meta">because ${/could not be reached/.test(lr.error||'')?'the AI model could not be reached: Feynman may be signed out or out of quota (run <code>feynman</code> in Terminal to sign in again)':'no AI model is set up on this computer'}, so there is no "why it matters" and no project tags. ${/could not be reached/.test(lr.error||'')?'':'Install <a href="https://github.com/companion-inc/feynman" target="_blank" rel="noopener">Feynman</a> and sign in (or use a free local model through Ollama), then refresh.'} The Guide's "Which AI does Research Desk use?" explains the choices.</span></div>`:'';
+  el.innerHTML=`${tabHead('Feed','New papers ranked against your profile. First dots: closeness to your current questions. Second dots: a method you could reuse.',`<span class="meta">${shown.length} shown</span>`)}${note}
+   <div class="tab-bar"><div class="chips">${[['new','Unread new'],['all','Everything'],...Object.entries(LISTS)].map(([k,n])=>`<button class="chip ${feedFilter===k?'on':''}" data-f="${k}">${n}</button>`).join('')}</div></div>
+   ${shown.map(paperHTML).join('')||`<p class="empty">${feedFilter==='new'?'Nothing new yet. Refresh now, or wait for the next scheduled run.':'No papers here yet.'}</p>`}`;
+  el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{feedFilter=b.dataset.f;rFeed();});
+  bindPapers(el);
+}
+
+
+/* ---------- topics ---------- */
+function rTopics(){
+  const el=$('#topics');
+  el.innerHTML=`${tabHead('Topics','Anything you ask about. Each topic is searched on every refresh for 4 weeks, then expires. Keep a paper to move it into your feed.',`<span class="meta">${S.topics.length} topic${S.topics.length===1?'':'s'}</span>`)}
+   <div class="tab-bar"><input id="tn" type="text" aria-label="New topic" placeholder="New topic, e.g. how bacteria become resistant"><button class="btn primary" id="tadd">Add topic</button></div>
+   ${S.topics.length?'':'<p class="empty">No topics yet. Add one above: it is searched on the next refresh.</p>'}
+   ${S.topics.map(t=>{const ps=S.papers.filter(p=>p.topic_id===t.id&&p.kind==='topic');
+     return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(t.name)}</h3><span class="exp">${daysLeft(t.expires)} days left</span></div>
+      <p class="meta">arXiv query: ${esc(t.query)}</p>
+      <div class="row">${fyBtn('lit',t.name,'Literature review: '+t.name,'topic:'+t.id,'Feynman literature review')}${fyBtn('deepresearch',t.name,'Deep research: '+t.name,'topic:'+t.id,'Feynman deep research')}</div>
+      ${jobSlot('topic:'+t.id)}
+      ${ps.map(paperHTML).join('')||'<p class="empty">No matches yet. Refresh to search.</p>'}
+      <button class="btn" data-del="${t.id}">Remove topic</button></div>`}).join('')}`;
+  $('#tn').onkeydown=e=>{if(e.key==='Enter')$('#tadd').click();};
+  $('#tadd').onclick=async()=>{const n=$('#tn').value.trim();if(!n)return;await post('/api/topic',{name:n});toast('Topic added. It is searched on the next refresh.');load();};
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await post('/api/topic-delete/'+b.dataset.del);load();});
+  bindPapers(el);
+}
+
+/* ---------- peers ---------- */
+let PEERWORKS={},PEERCHECKED=new Set(),PEERCANDS=null,PEERPICK=null,PEERALL=false;
+let suggesting=false,PEERMORE=false,PEEROLD=false,PEERSEL='',PEERSORT='surname',PEERSHARED=null;try{PEERSEL=localStorage.getItem('rd.peers.sel')||'';PEERSORT=localStorage.getItem('rd.peers.sort')||'surname'}catch(_){}
+const PEERSORTS={surname:'Surname, A–Z',first:'First name, A–Z',recent:'Newest paper first',papers:'Most papers',new:'Most unread papers',withyou:'Written with you first'};
+/* how new a paper is, as finely as its id tells: arXiv ids carry year and month (2609.30520), bioRxiv/medRxiv DOIs the
+   day (10.1101/2025.11.13…), others only the year */
+function paperDate(p){const id=String(p.id||''),doi=String(p.doi||'');
+  if(/^arxiv:/i.test(id)&&doi&&!/^10\.(48550|1101)\//.test(doi)&&p.year)return String(p.year);  // published since: the journal's year
+  let m=id.match(/arxiv:(\d{2})(\d{2})\./i);if(m)return '20'+m[1]+'-'+m[2];
+  m=(doi+' '+id).match(/10\.1101\/(\d{4})\.(\d{2})\.(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];return p.year?String(p.year):'';}
+const monthLabel=d=>{if(!d)return '';const [y,m]=d.split('-');return m?new Date(+y,+m-1,1).toLocaleDateString(undefined,{month:'short',year:'numeric'}):y;};
+/* ---------- Radar: briefings, trends, watched institutions / journals / topics (radar.py) ---------- */
+let RADAR=null,RJOB=null,RBRIEF=0;
+async function loadRadar(){const r=await fetch('/api/radar').then(x=>x.json()).catch(()=>null);
+  RADAR=r&&!r.error?r:{projects:[],briefings:[],watching:[],kinds:{},briefing:'off',openalex:true};rRadar();}
+const projName=id=>((RADAR&&RADAR.projects)||[]).find(p=>p.id===id)?.title||'';
+function projTag(p){return p.project&&projName(p.project)?`<a class="tag proj" href="/research?p=${encodeURIComponent(p.project)}" title="Bears on this Research project">◆ ${esc(projName(p.project).slice(0,40))}</a> `:'';}
+function watchTag(p){return p.watch?`<span class="tag watch" title="From something you watch on the Radar">◉ ${esc(p.watch.slice(0,40))}</span> `:'';}
+async function toProject(pid,btn){
+  if(!RADAR)await loadRadar();const ps=(RADAR&&RADAR.projects)||[];
+  if(!ps.length){toast('Create a Research project first (Research in the sidebar).');return;}
+  document.querySelectorAll('.projmenu').forEach(x=>x.remove());
+  const m=document.createElement('div');m.className='projmenu glass';
+  m.innerHTML=`<div class="meta" style="padding:4px 8px">Add to a Research project</div>${ps.map(p=>`<button data-pj="${esc(p.id)}">${esc(p.title.slice(0,60))}</button>`).join('')}`;
+  document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.top=Math.min(r.bottom+4,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.min(r.left,innerWidth-260)+'px';
+  setTimeout(()=>document.addEventListener('mousedown',function out(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('mousedown',out);}}),0);
+  m.querySelectorAll('[data-pj]').forEach(b=>b.onclick=async()=>{m.remove();const r2=await post('/api/radar/to-project',{paper:pid,project:b.dataset.pj});
+    toast(r2.error||'Added to “'+projName(b.dataset.pj)+'”.');});}
+function sparkBars(c){const mx=Math.max(1,...c);return `<span class="spark">${c.map(n=>`<i style="height:${Math.max(2,Math.round(22*n/mx))}px" title="${n}"></i>`).join('')}</span>`;}
+function rRadar(){
+  const el=$('#radar');if(!el)return;
+  if(!RADAR){el.innerHTML='<p class="empty"><span class="spin"></span> Loading…</p>';return;}
+  const B=RADAR.briefings||[],b=B[RBRIEF],d=b&&b.data,P={};(d&&d.papers||[]).forEach(p=>P[p.id]=p);
+  const pl=id=>{const p=P[id];return p?`<a href="${esc(p.url)}" target="_blank" rel="noopener" data-cite="${esc(id)}">${esc(p.title.slice(0,90))}</a>`:'';};
+  const group=(k,label,hint)=>d&&d[k]&&d[k].length?`<h3 class="rh">${label} <span class="meta">${hint}</span></h3>${d[k].map(g=>`<div class="rg"><b>${esc(g.title||'')}</b>${g.title?' ':''}${esc(g.note)}<div class="rp">${g.papers.map(pl).join(' · ')}</div></div>`).join('')}`:'';
+  const brief=d?`<div class="card brief" data-disclose="ai" data-disclose-what="this briefing" data-disclose-model="${esc(b.model||'')}"><div class="row" style="justify-content:space-between;align-items:baseline"><div><span class="meta">${b.period==='weekly'?'Week of '+esc(b.start):esc(b.start)} · Written by <b>${esc(b.model||'an unrecorded model')}</b> · from ${d.papers.length} papers your feed kept</span>
+        <h3 style="margin:4px 0 0;font:600 19px/1.35 var(--serif)">${esc(d.headline||'Briefing')}</h3></div>
+        ${B.length>1?`<select class="inp" id="rbSel">${B.map((x,i)=>`<option value="${i}" ${i===RBRIEF?'selected':''}>${x.period==='weekly'?'Week of ':''}${esc(x.start)}</option>`).join('')}</select>`:''}</div>
+      ${d.highlights.map(h=>{const p=P[h.paper]||{};return `<div class="hl"><div class="t">${pl(h.paper)}</div><div class="meta">${esc(p.authors||'')}${p.venue?' · '+esc(p.venue):''}${p.watch?' · ◉ '+esc(p.watch):''}</div>
+        <p><span class="lbl2 est">Reported</span> ${esc(h.finding)}</p>
+        ${h.verdict==='verbatim'?`<blockquote>${esc(h.evidence).replace(/\x01/g,'<mark>').replace(/\x02/g,'</mark>')}<span class="meta"> · abstract</span></blockquote>`:`<p class="meta">⚠ The model's evidence sentence was not found word for word in the abstract: read the paper before relying on this.</p>`}
+        <p><span class="lbl2 ai">Why it matters · AI</span> ${esc(h.why)}</p>
+        <div class="row">${h.project&&projName(h.project)?`<a class="tag proj" href="/research?p=${encodeURIComponent(h.project)}">◆ ${esc(projName(h.project))}</a>`:''}<button class="pt" data-tp="${esc(h.paper)}">+ Project</button></div></div>`;}).join('')}
+      ${group('themes','Themes','several papers share them')}${group('methods','Methods','new or spreading tools')}${group('connections','Connections','across fields')}
+      <p class="meta" style="margin-top:10px"><b>Reported</b> is what the abstract says (its sentence is checked word for word). <b>AI</b> marks the model's reading: why it matters, themes, methods and connections. ${d.dropped?d.dropped+' highlight(s) naming papers outside the period were dropped.':''}</p></div>`
+    :`<div class="card"><p class="meta">No briefing yet. A briefing reads the papers your feed kept today (or this week) and says what is new and why it matters to you and your projects.</p></div>`;
+  const tr=(d&&d.trends)||null;
+  el.innerHTML=`${tabHead('Radar','Briefings on what your feed found, how your fields are growing, and the institutions, journals and topics you watch.',
+     `<button class="btn primary" id="rbDay" ${RJOB?'disabled':''}>Today's briefing</button><button class="btn" id="rbWeek" ${RJOB?'disabled':''}>This week's</button>`)}
+   <div class="tab-bar"><span class="meta">Write a briefing automatically:</span><select class="inp" id="rbAuto">${['off','daily','weekly'].map(x=>`<option value="${x}" ${RADAR.briefing===x?'selected':''}>${{off:'Off',daily:'Daily, after a refresh',weekly:'Weekly, after a refresh'}[x]}</option>`).join('')}</select></div>
+   ${RJOB?`<div class="card"><span class="spin"></span> ${esc(RJOB.progress||'Writing the briefing')}…</div>`:''}
+   ${brief}
+   <h3 class="rh">Trends <span class="meta">works per year in OpenAlex, no AI</span><button class="pt" id="trLoad" style="margin-left:auto">${tr?'Count again':'Count'}</button></h3>
+   <div id="trBox">${tr?trendsHTML(tr):'<p class="meta">How fast the literature on each of your search terms and watched topics is growing.</p>'}</div>
+   <h3 class="rh">Watching <span class="meta">new works join every refresh, ranked like the rest</span></h3>
+   <div><div class="tab-bar"><select class="inp" id="wKind">${Object.entries(RADAR.kinds).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select>
+     <div class="pnw" style="flex:1;min-width:180px"><input class="inp" id="wQ" style="width:100%" placeholder="e.g. Institut Pasteur, Nature Physics, Machine learning"><div class="pnl" id="wQl" hidden></div></div><button class="btn" id="wGo">Find</button></div>
+     <div id="wRes"></div>
+     <div style="margin-top:8px">${(RADAR.watching||[]).map(w=>`<span class="tag wchip">${esc(RADAR.kinds[w.kind]||w.kind)}: <b>${esc(w.name)}</b> <button class="x" data-uw="${esc(w.id)}" title="Stop watching">✕</button></span>`).join('')||'<span class="meta">Nothing watched yet. People you follow are under Peers.</span>'}</div>
+     <label class="meta" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="wOA" ${RADAR.openalex?'checked':''}> Also search journals beyond arXiv for your search terms (OpenAlex)</label></div>`;
+  const job=async period=>{try{const r=await post('/api/radar/briefing',{period});if(r.error)throw new Error(r.error);RJOB=r;rRadar();pollRadar();}catch(e){toast(e.message);}};
+  $('#rbDay').onclick=()=>job('daily');$('#rbWeek').onclick=()=>job('weekly');
+  $('#rbAuto').onchange=async e=>{await post('/api/radar/settings',{briefing:e.target.value});RADAR.briefing=e.target.value;toast(e.target.value==='off'?'Automatic briefings off.':'A '+e.target.value+' briefing will be written after a refresh.');};
+  if($('#rbSel'))$('#rbSel').onchange=e=>{RBRIEF=+e.target.value;rRadar();};
+  $('#trLoad').onclick=async()=>{$('#trBox').innerHTML='<p class="meta"><span class="spin"></span> Counting in OpenAlex…</p>';
+    const r=await fetch('/api/radar/trends').then(x=>x.json()).catch(()=>({error:'Server not reachable.'}));
+    $('#trBox').innerHTML=r.error?`<p class="meta">${esc(r.error)}</p>`:trendsHTML(r.trends);};
+  $('#wGo').onclick=async()=>{const q=$('#wQ').value.trim();if(!q)return;const k=$('#wKind').value;$('#wRes').innerHTML='<p class="meta"><span class="spin"></span></p>';
+    const r=await fetch(`/api/radar/find?kind=${k}&q=${encodeURIComponent(q)}`).then(x=>x.json()).catch(()=>({error:'Server not reachable.'}));
+    $('#wRes').innerHTML=r.error?`<p class="meta">${esc(r.error)}</p>`:(r.results.map(x=>`<div class="wres"><div><b>${esc(x.name)}</b> <span class="meta">${esc(x.hint||'')}${x.works?' · '+x.works.toLocaleString()+' works':''}</span></div><button class="btn" data-w='${esc(JSON.stringify({kind:k,id:x.id,name:x.name,hint:x.hint}))}'>Watch</button></div>`).join('')||'<p class="meta">Nothing found.</p>');
+    $('#wRes').querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{await post('/api/radar/watch',JSON.parse(b.dataset.w));toast('Watching. New works join the next refresh.');loadRadar();});};
+  const watched=new Set((RADAR.watching||[]).map(w=>w.kind+':'+w.oa_id));
+  typeahead($('#wQ'),$('#wQl'),async q=>{const k=$('#wKind').value,r=await (await fetch(`/api/radar/suggest?kind=${k}&q=${encodeURIComponent(q)}`)).json();
+      if(r.error)return {groups:[],note:esc(r.error)};
+      const os=r.results.filter(x=>!watched.has(k+':'+x.id)).map(x=>Object.assign({kind:k},x,{side:esc(x.hint||'')+(x.hint&&x.works?' · ':'')+(x.works?kfmt(x.works)+' works':'')}));
+      return {groups:[[RADAR.kinds[k]||k,os]],note:os.length?'Choose one to watch it.':k==='institution'?'No institution by that name. A lab is usually listed under its institute; to follow a group leader, add them under Peers.':''};},
+    async o=>{await post('/api/radar/watch',{kind:o.kind,id:o.id,name:o.name,hint:o.hint});toast('Watching '+o.name+'. New works join the next refresh.');loadRadar();},
+    ()=>$('#wGo').click(),3);
+  $('#wKind').onchange=()=>{$('#wQ').dispatchEvent(new Event('input'));};
+  el.querySelectorAll('[data-uw]').forEach(b=>b.onclick=async()=>{await post('/api/radar/unwatch',{id:b.dataset.uw});loadRadar();});
+  $('#wOA').onchange=async e=>{await post('/api/radar/settings',{openalex:e.target.checked});RADAR.openalex=e.target.checked;};
+  el.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>toProject(b.dataset.tp,b));
+}
+function trendsHTML(T){
+  if(!T||!T.length)return '<p class="meta">Add search terms in Profile, or watch a topic, to see their growth.</p>';
+  return `<table class="trt"><tr><th></th><th>${T[0].years[0]}–${T[0].years[T[0].years.length-1]}</th><th>Last year</th><th>vs 3 years before</th></tr>
+    ${T.map(t=>`<tr><td>${t.kind==='topic'?'◉ ':''}${esc(t.label)}</td><td>${sparkBars(t.counts)}</td><td>${t.counts[t.counts.length-1].toLocaleString()}</td>
+      <td class="${t.change>0?'up':t.change<0?'down':''}">${t.change==null?'–':(t.change>0?'+':'')+t.change+'%'}</td></tr>`).join('')}</table>
+    <p class="meta">Counts of works matching each term (or tagged with the topic) per publication year. Growth in counts also reflects wording and indexing, not only interest.</p>`;}
+async function pollRadar(){if(!RJOB)return;const r=await fetch('/api/check/'+RJOB.id).then(x=>x.json()).catch(()=>({status:'failed',error:'Server not reachable.'}));
+  if(r.status==='running'){RJOB.progress=r.progress;rRadar();setTimeout(pollRadar,2000);return;}
+  RJOB=null;RBRIEF=0;if(r.status==='done')toast('Briefing ready.');else toast(r.error||'The briefing failed.');loadRadar();}
+
+/* Suggestions as you type: a list under the field, by groups, with ↑ ↓ Enter and Esc. look(q) returns
+   {groups:[[title,[option]]], note}; each option has a name and a side text. Used for Peers and the Radar. */
+function typeahead(inp,box,look,pick,enter,min=2){let T=null,opts=[],cur=-1,seq=0;
+  inp.setAttribute('role','combobox');inp.setAttribute('aria-autocomplete','list');inp.setAttribute('aria-expanded','false');inp.setAttribute('aria-controls',box.id);inp.autocomplete='off';
+  box.setAttribute('role','listbox');
+  const close=()=>{box.hidden=true;inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant');cur=-1;};
+  const mark=()=>box.querySelectorAll('.op').forEach((el,i)=>{el.classList.toggle('on',i===cur);el.setAttribute('aria-selected',i===cur);if(i===cur){el.scrollIntoView({block:'nearest'});inp.setAttribute('aria-activedescendant',el.id);}});
+  async function run(q){const my=++seq;let d;try{d=await look(q);}catch(e){d={groups:[],note:e.message};}
+    if(my!==seq||inp.value.trim()!==q)return;
+    opts=[];let h='';
+    for(const [title,os] of d.groups){if(!os.length)continue;h+=`<div class="gh">${esc(title)}</div>`;
+      for(const o of os){const i=opts.push(o)-1;h+=`<div class="op" role="option" id="${box.id}-o${i}" data-i="${i}"><span>${esc(o.name)}</span><small>${o.side||''}</small></div>`;}}
+    if(d.note)h+=`<div class="nt">${d.note}</div>`;
+    box.innerHTML=h||'<div class="nt">Nothing found.</div>';box.hidden=false;inp.setAttribute('aria-expanded','true');cur=-1;
+    box.querySelectorAll('.op').forEach(el=>el.onmousedown=e=>{e.preventDefault();close();pick(opts[+el.dataset.i]);});}
+  inp.oninput=()=>{clearTimeout(T);const q=inp.value.trim();if(q.length<min){close();return;}T=setTimeout(()=>run(q),280);};
+  inp.onkeydown=e=>{if(box.hidden){if(e.key==='Enter'){e.preventDefault();enter();}return;}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!opts.length)return;cur=(cur+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;mark();}
+    else if(e.key==='Enter'){e.preventDefault();const o=cur>=0?opts[cur]:null;close();o?pick(o):enter();}
+    else if(e.key==='Escape')close();};
+  inp.onblur=()=>setTimeout(close,120);}
+const kfmt=n=>n==null?'':n>=1000?(n/1000).toFixed(n>=10000?0:1)+'k':String(n);
+function peerSuggest(){
+  typeahead($('#pn'),$('#pnl'),async q=>{const d=await (await fetch('/api/peer-names?q='+encodeURIComponent(q))).json();
+    const who=x=>esc(x.hint||'')+(x.works!=null?(x.hint?' · ':'')+kfmt(x.works)+' works':'')+(x.topics&&x.topics.length?'<br>'+esc(x.topics.slice(0,2).join(' · ')):'')+(x.near?' <b class="yf">your field</b>':'');
+    const ai=q.split(/\s+/).length>=2?[{name:`✨ Ask AI which ${d.name||q} you mean`,ai:q,side:d.place?'uses the place, your field and their records':'reads places, abbreviations and fields in what you typed'}]:[];
+    return {groups:[['On your desk',d.local.map(x=>({name:x.name,side:`${x.papers} paper${x.papers===1?'':'s'} here${x.also&&x.also.length?' · also written '+x.also.map(esc).join(', '):''}`}))],
+                    [d.place?`Researchers at ${d.place.name} (OpenAlex)`:'Researchers (OpenAlex), closest to your field first',d.openalex.map(x=>({name:x.name,hint:x.hint,oa:x.id,side:who(x)}))],
+                    ['Not sure which one?',d.openalex.length>1||d.place||!d.openalex.length?ai:[]]],
+            note:q.length<3&&!d.local.length?'Keep typing…':d.error?(/budget/i.test(d.error)?esc(d.error)+(d.local.length?' Only names on your desk are shown.':''):d.local.length?'OpenAlex is not reachable right now; only names on your desk are shown.':'OpenAlex is not reachable: '+esc(d.error)):
+              !d.local.length&&!d.openalex.length?`No match${d.place?' at '+esc(d.place.name):''}. You can still follow this name as typed.`:''};},
+    o=>{if(o.ai){peerAI(o.ai);return;}$('#pn').value=o.name;PEERPICK=o.oa?{name:o.name,id:o.oa}:null;if(o.hint&&!$('#pnote').value)$('#pnote').value=o.hint;$('#pn').focus();},
+    ()=>$('#padd').click());}
+async function peerAI(q){const el=$('#pai');if(!el)return;
+  el.innerHTML=`<p class="meta"><span class="spin"></span> Asking your AI which researcher “${esc(q)}” means…</p>`;
+  const r=await post('/api/peer-names-ai',{q}).catch(()=>({error:'Server not reachable.'}));
+  if(r.error){el.innerHTML=`<p class="meta">${esc(r.error)}</p>`;return;}
+  el.innerHTML=`<div class="card" data-disclose="ai" data-disclose-what="this match" data-disclose-model="${esc(r.model||'')}" data-disclose-src="OpenAlex">
+    <div class="row" style="justify-content:space-between"><b>Who “${esc(q)}” is</b><button class="pt" id="paix">Close</button></div>
+    ${r.reading?`<p class="meta" style="margin:2px 0 6px">Read as: ${esc(r.reading)}</p>`:''}
+    ${r.matches.map((m,i)=>`<div class="pcand"><span style="flex:1"><b>${esc(m.name)}</b>${m.hint?' · '+esc(m.hint):''}${m.orcid?' · ORCID '+esc(m.orcid):''}
+      <span class="meta"><br>${esc((m.topics||[]).join(', '))} · ${m.works} works</span><br><span>${esc(m.why)}</span></span>
+      <button class="btn ${i?'':'primary'}" data-aif="${i}">Follow</button></div>`).join('')||'<p class="meta">None of the researchers OpenAlex lists with that name fits. You can still follow the name as typed.</p>'}
+    <p class="meta" style="margin:6px 0 0">The AI only chose among researchers OpenAlex lists; following one ties the peer to that person, so only their papers come in.</p></div>`;
+  $('#paix').onclick=()=>{el.innerHTML='';};
+  el.querySelectorAll('[data-aif]').forEach(b=>b.onclick=async()=>{const m=r.matches[+b.dataset.aif];
+    const x=await post('/api/peer',{name:m.name,note:m.hint||'',openalex:m.id});if(x.error){toast(x.error);return;}
+    el.innerHTML='';$('#pn').value='';toast(`Following ${m.name}${m.hint?' ('+m.hint+')':''}. Their papers arrive with the next refresh.`);load();});}
+addEventListener('rd-peers',()=>load());  // followed or unfollowed from an author's name
+function peerTag(p){const pr=p.peer_id&&(S.peers||[]).find(x=>x.id===p.peer_id);return pr?`<span class="tag peer">peer: ${esc(pr.name)}</span> `:''}
+function rPeers(){
+  const el=$('#peers');let sugs=[];try{sugs=JSON.parse(S.profile.peer_suggestions||'[]')}catch(e){}
+  const followed=new Set(S.peers.map(p=>p.name.toLowerCase()));sugs=sugs.filter(x=>!followed.has(x.name.toLowerCase()));
+  const yr=p=>(paperDate(p)||'0')+'|'+String(p.id);
+  el.innerHTML=`${tabHead('Peers','People whose work runs parallel to yours. Every refresh pulls their new arXiv papers (matched by name, limited to your fields) and tags their papers in your feed.',
+     `<button class="btn" id="psug" ${suggesting?'disabled':''}>${suggesting?'Looking through your library…':'Suggest from my library'}</button>`)}
+   <div class="tab-bar"><div class="pnw"><input id="pn" type="text" aria-label="Follow someone" placeholder="Follow someone: full name, e.g. Jennifer A. Doudna"><div class="pnl" id="pnl" hidden></div></div>
+    <input id="pnote" type="text" aria-label="Why (optional)" placeholder="Why (optional)" style="flex:0 1 220px"><button class="btn primary" id="padd">Follow</button>
+    <span class="meta" style="margin-left:6px">Recent means</span><select class="inp" id="precent" aria-label="Recent means" title="Which papers count as recent: they are shown and counted, older ones are one click away; the next refresh fetches papers back to that year">${[[1,'the last year'],[2,'the last 2 years'],[3,'the last 3 years'],[5,'the last 5 years'],[10,'the last 10 years'],[0,'any time']].map(([n,l])=>`<option value="${n}" ${n===S.peer_since_years?'selected':''}>${l}${n?' (since '+(new Date().getFullYear()-n)+')':''}</option>`).join('')}</select></div>
+   <div id="pai"></div><div>
+    ${sugs.length?`<details ${S.peers.length?'':'open'} style="margin:-6px 0 12px"><summary>Suggestions (${sugs.length})</summary>${sugs.map((x,i)=>`<div class="sug">
+      <div class="row" style="justify-content:space-between"><b>${esc(x.name)}</b><button class="btn" data-sug="${i}">Follow</button></div>
+      <p style="margin:2px 0">${esc(x.why)}</p>${x.papers.length?`<p class="meta">In your library: ${x.papers.map(t=>`<i>${esc(t)}</i>`).join('')}</p>`:''}</div>`).join('')}</details>`:''}</div>
+   ${S.peers.length?`<div class="pgrid"><nav class="plist" aria-label="Peers by name">
+      <select class="inp" id="psort" aria-label="Sort peers" style="width:100%;margin-bottom:6px">${Object.entries(PEERSORTS).map(([k,n])=>`<option value="${k}" ${k===PEERSORT?'selected':''}>${n}</option>`).join('')}</select>
+      ${S.peers.length>8?'<input class="inp" id="pf" type="search" placeholder="Filter names" style="margin-bottom:6px;width:100%">':''}<div id="pnames"></div></nav>
+      <div class="pone" id="pone"></div></div>`:'<p class="empty">You follow no one yet. Type a name above, or let the desk suggest people from your library.</p>'}`;
+  const allOf=id=>{const ids=new Set((S.peer_papers||{})[id]||[]);return S.papers.filter(p=>p.peer_id===id||ids.has(p.id)).sort((a,b)=>yr(b)<yr(a)?-1:1);};
+  const since=S.peer_since_years?new Date().getFullYear()-S.peer_since_years:0;  // "recent", as you defined it
+  const isRecent=p=>!since||+(paperDate(p).slice(0,4)||p.year||0)>=since;
+  const papersOf=id=>allOf(id).filter(isRecent);
+  const unread=id=>papersOf(id).filter(p=>p.status==='unread').length;
+  const latest=id=>papersOf(id).reduce((m,p)=>{const d=paperDate(p);return d>m?d:m;},'');
+  const by={surname:(a,b)=>sortName(a.name).localeCompare(sortName(b.name)),first:(a,b)=>a.name.localeCompare(b.name),
+            papers:(a,b)=>papersOf(b.id).length-papersOf(a.id).length||sortName(a.name).localeCompare(sortName(b.name)),
+            new:(a,b)=>unread(b.id)-unread(a.id)||sortName(a.name).localeCompare(sortName(b.name)),
+            recent:(a,b)=>(latest(b.id)||'').localeCompare(latest(a.id)||'')||sortName(a.name).localeCompare(sortName(b.name)),
+            withyou:(a,b)=>{const n=x=>(((PEERSHARED||{}).by_peer||{})[x.id]||[]).length;return n(b)-n(a)||sortName(a.name).localeCompare(sortName(b.name));}};
+  const peers=[...S.peers].sort(by[PEERSORT]||by.surname);
+  if(!peers.some(x=>x.id===PEERSEL))PEERSEL=(peers[0]||{}).id;
+  const drawNames=()=>{const q=($('#pf')?.value||'').trim().toLowerCase();
+    $('#pnames').innerHTML=peers.filter(pr=>!q||pr.name.toLowerCase().includes(q)).map(pr=>{const ps=papersOf(pr.id),un=ps.filter(p=>p.status==='unread').length;
+      const sh=((PEERSHARED||{}).by_peer||{})[pr.id];
+      return `<button class="pn ${pr.id===PEERSEL?'on':''}" data-pick="${esc(pr.id)}" aria-pressed="${pr.id===PEERSEL}"><span>${esc(pr.name)}${sh?` <i class="wy" title="You have written ${sh.length} paper${sh.length===1?'':'s'} together">with you</i>`:''}</span><small>${PEERSORT==='recent'&&ps.length?esc(monthLabel(latest(pr.id)))+' · ':''}${ps.length}${un?` · <b>${un} new</b>`:''}</small></button>`;}).join('')||'<p class="meta">No name matches.</p>';
+    $('#pnames').querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{PEERSEL=x.dataset.pick;try{localStorage.setItem('rd.peers.sel',PEERSEL)}catch(_){}PEERMORE=false;PEERALL=false;drawNames();drawOne();});};
+  const drawOne=()=>{const pr=S.peers.find(x=>x.id===PEERSEL),box=$('#pone');if(!pr||!box)return;
+    const rec=papersOf(pr.id),all=allOf(pr.id),older=all.length-rec.length,ps=PEEROLD?all:rec,shown=PEERMORE?ps:ps.slice(0,15);let lastY=null;
+    box.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">${esc(pr.name)}</h3><span class="meta">${since?`${rec.length} recent (since ${since})`:`${all.length} paper${all.length===1?'':'s'}`}${older&&since?` · ${older} older <button class="pt" id="pold">${PEEROLD?'Hide older':'Show older'}</button>`:''}</span></div>
+      ${pr.note?`<p>${esc(pr.note)}</p>`:''}${(S.peer_spellings||{})[pr.id]?(x=>x.duplicate_of?`<p class="meta" style="color:var(--accent-ink)">You also follow this person as “${esc(x.duplicate_of)}”, where their ${x.papers} papers are. You can unfollow this one.</p>`:`<p class="meta" style="color:var(--accent-ink)">Most papers on your desk write this name “${esc(x.name)}” (${x.papers}). <button class="btn" data-respell="${esc(pr.id)}" data-name="${esc(x.name)}">Use that spelling</button> <span class="meta">(arXiv searches find more with it)</span></p>`)(S.peer_spellings[pr.id]):''}${idHTML(pr)}<div id="pcands"></div><p class="meta">arXiv: ${esc(pr.query)}, exact name and your fields only; each paper is checked against the person above</p>
+      <div class="row">${fyBtn('lit',pr.name,'Peer: '+pr.name,'peer:'+pr.id,'Feynman: their recent work')}<span class="grow"></span><button class="btn" data-unf="${pr.id}">Unfollow</button></div>${jobSlot('peer:'+pr.id)}</div>
+      ${(sh=>sh&&sh.length?`<div class="card wyc"><h4 class="py" style="margin:0 0 6px">Written with you · ${sh.length}</h4>${sh.map(w=>`<div class="wyr">${w.desk_id?`<a href="/library?paper=${encodeURIComponent(w.desk_id)}">${esc(w.title)}</a>`:esc(w.title)}<span class="meta"> · ${esc(w.year||'')}${w.venue?' · '+esc(w.venue):''}${w.doi?' · '+doiHTML(w.doi):''}${w.desk_id?'':' · not on your desk'}</span></div>`).join('')}<p class="meta" style="margin:6px 0 0">From My research (OpenAlex).</p></div>`:'')(((PEERSHARED||{}).by_peer||{})[pr.id])}
+      ${shown.map(p=>{const y=String(p.year||'Undated');const h=y!==lastY?`<h4 class="py">${esc(y)}</h4>`:'';lastY=y;return h+paperHTML(p)+pvHTML(pr,p);}).join('')||(older?`<p class="empty">No papers since ${since}. ${older} older one${older===1?' is':'s are'} on your desk: <a href="#" id="pold2">show ${older===1?'it':'them'}</a>.</p>`:'<p class="empty">No papers yet. The next refresh fetches their recent work.</p>')}
+      ${!PEERMORE&&ps.length>15?`<button class="btn" id="pmore">Show all ${ps.length}</button>`:''}
+      ${notThemHTML(pr)}<div id="pall"></div>`;
+    const m=$('#pmore');if(m)m.onclick=()=>{PEERMORE=true;drawOne();};
+    [$('#pold'),$('#pold2')].forEach(b=>{if(b)b.onclick=e=>{e.preventDefault();PEEROLD=!PEEROLD;PEERMORE=false;drawOne();};});
+    bindPeerCard(box);bindPapers(box);bindVerify(pr,box);drawAll(pr,since);
+    if(!PEERCHECKED.has(pr.id)){PEERCHECKED.add(pr.id);  // once per visit: new papers checked, published versions found (OpenAlex answers are cached)
+      post('/api/peer-verify/'+pr.id).then(r=>{if(!r.error)load();});}};
+  if(S.peers.length&&PEERSHARED===null){PEERSHARED={};fetch('/api/peer-shared').then(r=>r.json()).then(d=>{PEERSHARED=d||{};if(d&&d.filled)load();else{drawNames();drawOne();}}).catch(()=>{});}
+  if(S.peers.length){drawNames();drawOne();if($('#pf'))$('#pf').oninput=drawNames;
+    $('#precent').onchange=async e=>{const n=+e.target.value;const r=await post('/api/peers/settings',{since_years:n});if(r.error){toast(r.error);return;}
+      S.peer_since_years=n;PEEROLD=false;toast(n?`Recent now means since ${new Date().getFullYear()-n}. The next refresh fetches papers back to then.`:'Every paper now counts. The next refresh fetches papers from any year.');rPeers();};
+    $('#psort').onchange=e=>{PEERSORT=e.target.value;try{localStorage.setItem('rd.peers.sort',PEERSORT)}catch(_){}rPeers();};}
+  const follow=async(name,note)=>{const r=await post('/api/peer',{name,note,openalex:PEERPICK&&PEERPICK.name===name?PEERPICK.id:''});PEERPICK=null;if(r.error){toast(r.error);return;}
+    toast(`Following ${name}. Their recent papers arrive with the next refresh.`);load();};
+  $('#padd').onclick=()=>{const n=$('#pn').value.trim();if(n)follow(n,$('#pnote').value.trim());};
+  peerSuggest();
+  $('#psug').onclick=async()=>{suggesting=true;rPeers();const r=await post('/api/peer-suggest').catch(()=>({error:'Server not reachable.'}));
+    suggesting=false;if(r.error)toast(r.error);else if(!r.suggestions.length)toast('No new suggestions. Mark more papers Useful and try again.');load();};
+  el.querySelectorAll('[data-sug]').forEach(b=>b.onclick=()=>{const x=sugs[+b.dataset.sug];follow(x.name,x.why);});
+}
+/* ---------- is it them? (peerid.py) ---------- */
+function idHTML(pr){const ids=(S.peer_identity||{})[pr.id]||[];
+  if(!ids.length)return `<p class="pid warn">⚠ Not tied to one person yet: anyone named ${esc(pr.name)} can appear here. <button class="btn sm" data-pcands="${esc(pr.id)}">Choose which ${esc(pr.name)}</button></p>`;
+  const a=ids[0];return `<p class="pid">✓ ${esc(a.name||pr.name)}${a.inst?' · '+esc(a.inst):''}${a.orcid?` · <a href="https://orcid.org/${esc(a.orcid)}" target="_blank" rel="noopener">ORCID ${esc(a.orcid)}</a>`:''}${ids.length>1?` · ${ids.length} OpenAlex records`:''}
+    <span class="meta">(${a.how==='you'?'chosen by you':'matched from your papers'})</span> <button class="pt" data-pcands="${esc(pr.id)}">Change</button></p>`;}
+function pvHTML(pr,p){const c=((S.peer_checks||{})[pr.id]||{})[p.id];
+  if(!c)return '<div class="pv">Not checked yet…</div>';
+  if(c.status==='yes')return `<div class="pv ok" title="${esc(c.reason)}">✓ ${c.how==='you'?'You confirmed it is them':esc(c.reason)}${c.how==='you'?` <button class="pt" data-pv="clear" data-p="${esc(p.id)}">Undo</button>`:''}</div>`;
+  return `<div class="pv unsure">? Is this ${esc(pr.name)}? <span class="meta">${esc(c.reason)}</span> <button class="btn sm" data-pv="yes" data-p="${esc(p.id)}">Yes</button><button class="btn sm" data-pv="no" data-p="${esc(p.id)}">No, someone else</button></div>`;}
+function notThemHTML(pr){const chk=(S.peer_checks||{})[pr.id]||{};const no=Object.entries(chk).filter(([,c])=>c.status==='no');if(!no.length)return '';
+  return `<details class="card" style="margin-top:10px"><summary>Not them · ${no.length} paper${no.length===1?'':'s'} by someone else with the name, left out</summary>
+    ${no.map(([id,c])=>{const p=S.papers.find(x=>x.id===id);return `<div class="wyr" style="padding:6px 0;border-top:1px solid var(--line)"><b>${esc(p?p.title:id)}</b>${p?`<div class="meta">${esc(p.authors||'')} · ${esc(p.year||'')}</div>`:''}
+      <div class="meta">${esc(c.reason)}</div><button class="btn sm" data-pv="yes" data-p="${esc(id)}">It is them</button>${c.how==='you'?` <button class="pt" data-pv="clear" data-p="${esc(id)}">Undo my answer</button>`:''}</div>`;}).join('')}</details>`;}
+function bindVerify(pr,box){
+  box.querySelectorAll('[data-pv]').forEach(b=>b.onclick=async()=>{const r=await post('/api/peer-check/'+pr.id,{paper:b.dataset.p,verdict:b.dataset.pv});
+    if(r.error){toast(r.error);return;}toast(b.dataset.pv==='no'?'Left out of '+pr.name+'’s papers.':b.dataset.pv==='yes'?'Kept as '+pr.name+'’s.':'Back to the automatic check.');
+    if(b.dataset.pv==='clear')PEERCHECKED.delete(pr.id);load();});
+  box.querySelectorAll('[data-pcands]').forEach(b=>b.onclick=()=>drawCands(pr));}
+async function drawCands(pr){const el=$('#pcands');if(!el)return;el.innerHTML='<p class="meta"><span class="spin"></span> Looking up researchers named '+esc(pr.name)+' (OpenAlex)…</p>';
+  const d=await (await fetch('/api/peer-candidates/'+pr.id)).json().catch(()=>({error:'Server not reachable.'}));
+  if(d.error){el.innerHTML=`<p class="meta">${esc(d.error)}</p>`;return;}
+  el.innerHTML=`<div class="card" style="margin-top:8px"><b>Which ${esc(pr.name)} do you follow?</b> <span class="meta">Tick one, or several if OpenAlex lists one person twice.</span>
+    ${d.candidates.map(c=>`<label class="pcand"><input type="checkbox" value="${esc(c.openalex)}" data-orcid="${esc(c.orcid||'')}" ${c.chosen?'checked':''}><span><b>${esc(c.name)}</b>${c.inst?' · '+esc(c.inst):''}${c.orcid?' · ORCID '+esc(c.orcid):''}
+      <span class="meta"><br>${esc((c.topics||[]).join(', '))} · ${c.works} works${c.on_desk?` · <b>${c.on_desk} of the papers on your desk</b>`:''}</span></span></label>`).join('')||'<p class="meta">OpenAlex has no researcher with this name.</p>'}
+    <div class="row" style="margin-top:8px"><button class="btn primary" id="pcok">Use ${d.candidates.length?'the ticked':'none'}</button><button class="btn" id="pcx">Cancel</button></div></div>`;
+  el.querySelectorAll('input[data-orcid]').forEach(x=>x.onchange=()=>{if(x.dataset.orcid)  // one person, several records: same ORCID
+    el.querySelectorAll(`input[data-orcid="${x.dataset.orcid}"]`).forEach(y=>y.checked=x.checked);});
+  $('#pcx').onclick=()=>{el.innerHTML='';};
+  $('#pcok').onclick=async()=>{const ids=[...el.querySelectorAll('input:checked')].map(x=>x.value);$('#pcok').disabled=true;$('#pcok').textContent='Checking their papers…';
+    const r=await post('/api/peer-identity/'+pr.id,{ids});if(r.error){toast(r.error);$('#pcok').disabled=false;return;}
+    toast(ids.length?`Checked: ${r.yes||0} theirs, ${r.no||0} someone else’s, ${r.unsure||0} for you to decide.`:'Not tied to a person.');delete PEERWORKS[pr.id+':'+0];PEERWORKS={};load();};}
+async function drawAll(pr,since){const el=$('#pall');if(!el)return;const ids=(S.peer_identity||{})[pr.id]||[];
+  if(!ids.length){el.innerHTML='';return;}
+  const key=pr.id+':'+since;if(!PEERWORKS[key]){el.innerHTML='<p class="meta"><span class="spin"></span> Their papers from OpenAlex…</p>';
+    PEERWORKS[key]=await (await fetch('/api/peer-works/'+pr.id+'?since='+since)).json().catch(()=>({error:'Server not reachable.'}));
+    if(PEERSEL!==pr.id)return;}
+  const d=PEERWORKS[key];if(d.error){el.innerHTML=`<p class="meta">${esc(d.error)}</p>`;return;}
+  const rest=d.works.filter(w=>!w.desk_id);let lastY=null;const shown=PEERALL?rest:rest.slice(0,25);
+  el.innerHTML=`<div class="card pall" style="margin-top:10px"><h4 class="py" style="margin:0 0 4px">All their papers${since?' since '+since:''} · ${d.works.length}</h4>
+    <p class="meta" style="margin:0 0 6px">From their OpenAlex record${ids.length>1?'s':''} (journals and preprints, every field). ${d.works.length-rest.length} are on your desk and shown above; ${rest.length} more below.${d.capped?' Showing the newest 1000.':''}</p>
+    ${shown.map(w=>{const y=String(w.year||'Undated');const h=y!==lastY?`<div class="meta" style="margin-top:8px"><b>${esc(y)}</b></div>`:'';lastY=y;
+      return h+`<div class="wyr">${w.doi?`<a href="https://doi.org/${esc(w.doi)}" target="_blank" rel="noopener">${esc(w.title)}</a>`:esc(w.title)}
+        <div class="meta">${esc(w.authors)}${w.venue?' · <i>'+esc(w.venue)+'</i>':''}${w.cited?' · '+w.cited+' citations':''}
+        ${w.doi?` · <button class="pt" data-addlib="${esc(w.doi)}">+ Library</button>`:''}</div></div>`;}).join('')||'<p class="meta">Nothing beyond the papers above.</p>'}
+    ${!PEERALL&&rest.length>25?`<button class="btn" id="pallmore">Show all ${rest.length}</button>`:''}</div>`;
+  const m=$('#pallmore');if(m)m.onclick=()=>{PEERALL=true;drawAll(pr,since);};
+  el.querySelectorAll('[data-addlib]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await post('/api/library/add',{ref:b.dataset.addlib});
+    if(r.error){toast(r.error);b.disabled=false;return;}b.textContent='✓ In library';toast('Added to your library.');});}
+function bindPeerCard(el){
+  el.querySelectorAll('[data-respell]').forEach(b=>b.onclick=async()=>{const r=await post('/api/peer-rename/'+b.dataset.respell,{name:b.dataset.name});
+    if(r.error){toast(r.error);return;}toast('Now following “'+b.dataset.name+'”. The next refresh searches arXiv with it.');load();});
+  el.querySelectorAll('[data-unf]').forEach(b=>b.onclick=async()=>{const pr=S.peers.find(x=>x.id===b.dataset.unf);
+    if(!confirm(`Unfollow ${pr.name}? Their unread papers that you have not marked Useful are removed.`))return;
+    await post('/api/peer-delete/'+pr.id);load();});
+}
+// "M. Cristina Bellandi" sorts under B for Bellandi: by surname, then the rest
+const sortName=n=>{const w=String(n||'').trim().split(/\s+/);return (w.pop()||'')+' '+w.join(' ');};
+
+/* ---------- Feynman ---------- */
+const FY={summarize:'Summary',review:'Review',lit:'Literature review',deepresearch:'Deep research',compare:'Comparison'};
+let jobPoll=null;
+const hm=iso=>iso?new Date(iso).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}):'';
+function fyBtn(kind,target,label,ref,text){
+  if(!S.feynman||!target) return '';
+  return `<button class="btn" data-fy="${kind}" data-target="${esc(target)}" data-label="${esc(label)}" data-ref="${esc(ref)}">${text}</button>`;
+}
+function jobSlot(ref){return `<div data-jobref="${esc(ref)}">${jobsHTML(ref)}</div>`}
+function jobHTML(j,showLabel){
+  const st={queued:'queued',running:'working since '+hm(j.started),failed:'failed',done:'ready '+hm(j.finished)}[j.status]||j.status;
+  return `<div class="job ${j.status}"><span class="fy">Feynman</span><span class="st">${showLabel?esc(j.label):FY[j.kind]||j.kind}: ${esc(st)}</span>
+    ${j.has_report?`<button class="btn" data-job="${j.id}">Open</button>`:''}
+    ${j.status==='failed'&&j.error?`<span title="${esc(j.error)}">${esc(j.error.slice(0,90))}</span>`:''}</div>`;
+}
+function jobsHTML(ref){return (S.jobs||[]).filter(j=>j.ref===ref).slice(0,4).map(j=>jobHTML(j)).join('')}
+function updJobs(){
+  document.querySelectorAll('[data-jobref]').forEach(el=>{el.innerHTML=jobsHTML(el.dataset.jobref)});
+  const n=(S.jobs||[]).filter(j=>j.status==='running'||j.status==='queued').length;
+  $('#repBtn').textContent=n?`Feynman reports (${n} running)`:'Feynman reports';
+  if(n&&!jobPoll) jobPoll=setInterval(async()=>{try{const s=await (await fetch('/api/state?only=jobs,feynman')).json();S.jobs=s.jobs;S.feynman=s.feynman;updJobs();}catch(e){}},6000);
+  if(!n&&jobPoll){clearInterval(jobPoll);jobPoll=null;}
+}
+async function startFy(kind,target,label,ref){
+  const r=await post('/api/feynman',{kind,target,label,ref});
+  if(r.error){toast(r.error);return;}
+  toast('Feynman started. This usually takes 2 to 20 minutes; you will get a notification.');
+  const s=await (await fetch('/api/state?only=jobs,feynman')).json();S.jobs=s.jobs;updJobs();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-fy],[data-job],[data-jdel]');if(!b)return;
+  if(b.dataset.fy) startFy(b.dataset.fy,b.dataset.target,b.dataset.label,b.dataset.ref);
+  else if(b.dataset.job) openReport(b.dataset.job);
+  else post('/api/job-delete/'+b.dataset.jdel).then(load).then(()=>$('#repBtn').click());
+});
+async function openReport(id){
+  const d=$('#report');d.innerHTML='<p class="meta">Loading…</p>';if(!d.open)d.showModal();
+  const j=await (await fetch('/api/job/'+encodeURIComponent(id))).json();
+  d.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><h2 style="font:600 18px var(--serif);margin:0">${esc(j.label)}</h2><button class="btn" id="rClose">Close</button></div>
+   <p class="meta">Feynman ${esc(FY[j.kind]||j.kind)} · ${esc(hm(j.finished))}${j.report_path?' · saved to '+esc(j.report_path.replace(/^\/Users\/[^/]+/,'~')):''}</p>
+   <div class="md">${md(j.report)}</div>
+   ${j.message&&j.message!==j.report?`<details><summary class="meta">Feynman's closing note</summary><div class="md">${md(j.message)}</div></details>`:''}
+   ${j.error?`<p class="meta">Errors: ${esc(j.error)}</p>`:''}
+   ${j.session_path?`<div class="row" style="justify-content:flex-end"><a class="btn primary" style="text-decoration:none" href="/feynman?session=${encodeURIComponent(j.session_path)}">Continue in chat</a></div>`:''}`;
+  $('#rClose').onclick=()=>d.close();
+  d.querySelectorAll('.md').forEach(renderMath);
+}
+$('#repBtn').onclick=()=>{const d=$('#report');
+  d.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="font:600 18px var(--serif);margin:0">Feynman reports</h2><button class="btn" id="rClose">Close</button></div>
+   <p class="meta">${S.feynman?'Start one from a paper (Feynman summary), or a topic (literature review, deep research). Reports are also saved in ~/.research-desk/feynman/outputs. Feynman uses its own model sign-in, not the desk\'s daily Claude limit.':'Feynman was not found. Install it, or set feynman_bin in ~/.research-desk/config.json.'}</p>
+   ${(S.jobs||[]).map(j=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0">${jobHTML(j,true)}
+     ${j.status==='running'||j.status==='queued'?'':`<button class="btn" data-jdel="${j.id}" title="Remove from this list (the file stays on disk)">Remove</button>`}</div>`).join('')||'<p class="empty">No reports yet.</p>'}`;
+  if(!d.open)d.showModal();$('#rClose').onclick=()=>d.close();
+};
+
+/* ---------- profile ---------- */
+$('#profBtn').onclick=()=>{const p=S.profile;const d=$('#prof');
+  d.innerHTML=`<h2 style="font:600 18px var(--serif);margin:0 0 4px">What the desk knows about you</h2>
+   <p class="meta">The feed's ranking reads this. Keep "Current questions" fresh.</p>
+   <label for="pf">Field</label><input type="text" id="pf" value="${esc(p.field||'')}" placeholder="e.g. soft matter physics, cell biology, NLP">
+   <label for="pc">Current questions</label><textarea id="pc">${esc(p.current)}</textarea>
+   <label for="pm">Methods and tools</label><textarea id="pm">${esc(p.methods)}</textarea>
+   <label for="pp">Published work</label><textarea id="pp">${esc(p.paper)}</textarea>
+   <label for="lg">Learning log</label><div class="row"><input id="lg" type="text" placeholder="One line when something clicks" style="flex:1"><button class="btn" id="lgAdd">Add</button></div>
+   ${(p.log||[]).map(x=>`<p class="meta" style="margin:6px 0 0">${esc(x)}</p>`).join('')}
+   <p class="meta" style="margin-top:12px">Scheduled refreshes: ${esc((S.config.refresh_times||[]).join(', '))}. Change them in ~/.research-desk/config.json, then run install.sh again.</p>
+   <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" id="pSetup" style="margin-right:auto">Feed set-up…</button><button class="btn" id="pClose">Close</button><button class="btn primary" id="pSave">Save profile</button></div>`;
+  d.showModal();
+  $('#pClose').onclick=()=>d.close();
+  $('#pSave').onclick=async()=>{await post('/api/profile',{field:$('#pf').value,current:$('#pc').value,methods:$('#pm').value,paper:$('#pp').value});toast('Profile saved.');d.close();load();};
+  $('#pSetup').onclick=()=>{d.close();openSetup(false);};
+  $('#lgAdd').onclick=async()=>{const t=$('#lg').value.trim();if(!t)return;await post('/api/log',{text:t});await load();d.close();$('#profBtn').click();};
+};
+
+/* ---------- first-run set-up: who you are and what the feed should watch ---------- */
+const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,20)||'c';
+function openSetup(welcome){
+  const p=S.profile,c=S.config,d=$('#prof');
+  d.innerHTML=`<h2 style="font:600 20px var(--serif);margin:0 0 4px">${welcome?'Welcome to Research Desk':'Feed set-up'}</h2>
+   <p class="meta">${welcome?'Tell the desk about your research. It uses this to pick, rank and explain papers.':'What the feed watches. The desk ranks everything it finds against your profile.'}</p>
+   ${welcome?'<p class="meta" style="border-left:3px solid var(--accent);padding:6px 10px;background:var(--glass-3);border-radius:0 8px 8px 0">Research Desk has no AI of its own. Ranking and chats use <b>Feynman</b>, on the model you set up in Feynman (Claude, ChatGPT models, Gemini… with <b>your own API key</b>), or a free local model through Ollama. Run <code>feynman setup</code> once. Fetching papers works without any.</p>':''}
+   <label for="sfp">Start from a field <span class="meta" style="font-weight:400">optional: fills the categories, keywords, and the lecture channels for Talks</span></label>
+   <select id="sfp" class="inp" style="width:100%"><option value="">Choose a field…</option></select>
+   <label for="sf">Your field</label><input type="text" id="sf" value="${esc(p.field||'')}" placeholder="e.g. soft matter physics, cancer biology, machine learning for chemistry">
+   <label for="sc">Current questions</label><textarea id="sc" placeholder="What are you working on right now? The more concrete, the better the ranking.">${esc(p.current||'')}</textarea>
+   <label for="sm">Methods and tools</label><textarea id="sm" style="min-height:60px" placeholder="e.g. molecular dynamics in LAMMPS, confocal imaging, PyTorch">${esc(p.methods||'')}</textarea>
+   <label for="sp">Background or published work</label><textarea id="sp" style="min-height:60px" placeholder="Optional: your papers or thesis topic, in a few lines">${esc(p.paper||'')}</textarea>
+   <div class="row" style="margin-top:10px"><button class="btn" id="sSug">Suggest feed settings from this</button><span class="meta" id="sSugMsg"></span></div>
+   <label for="sa">arXiv categories</label><input type="text" id="sa" value="${esc((c.arxiv_categories||[]).join(', '))}" placeholder="e.g. cond-mat.soft, physics.bio-ph (leave empty if you do not use arXiv)">
+   <label for="sk">Keywords to look for in abstracts</label><textarea id="sk" style="min-height:60px" placeholder="comma separated, specific phrases">${esc((c.search_terms||[]).join(', '))}</textarea>
+   <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="sb" ${c.use_biorxiv?'checked':''} style="width:auto">Also watch bioRxiv</label>
+   <input type="text" id="sbc" value="${esc((c.biorxiv_categories||[]).join(', '))}" placeholder="bioRxiv subjects, e.g. biophysics, cell biology">
+   <label for="sl">Feed categories</label><input type="text" id="sl" value="${esc(Object.values(c.lists||{}).join(', '))}" placeholder="4 labels, comma separated">
+   <div class="row" style="margin-top:14px;justify-content:flex-end">
+     ${welcome?'<button class="btn" id="sEx" style="margin-right:auto" title="A fictional cell-mechanics researcher: 10 classic papers and a feed">Load the example profile</button>':''}
+     ${welcome?'':'<button class="btn" id="sClose">Cancel</button>'}<button class="btn primary" id="sSave">${welcome?'Save and fetch my first papers':'Save'}</button></div>`;
+  d.showModal();
+  const list=v=>v.split(',').map(x=>x.trim()).filter(Boolean);
+  let FIELDS=[];fetch('/api/fields').then(r=>r.json()).then(r=>{FIELDS=r.fields||[];
+    $('#sfp').innerHTML='<option value="">Choose a field…</option>'+FIELDS.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');}).catch(()=>{});
+  $('#sfp').onchange=e=>{const f=FIELDS.find(x=>x.id===e.target.value);if(!f)return;
+    if(!$('#sf').value.trim())$('#sf').value=f.name;
+    $('#sa').value=f.arxiv.join(', ');$('#sk').value=f.terms.join(', ');$('#sb').checked=f.biorxiv.length>0;$('#sbc').value=f.biorxiv.join(', ');
+    $('#sSugMsg').textContent=`Filled from “${f.name}”. Make the keywords your own: the more specific, the better the feed. Talks will add ${f.sources.length} channels for this field.`;};
+  $('#sSug').onclick=async()=>{$('#sSug').disabled=true;$('#sSugMsg').textContent='Thinking about your field…';
+    const r=await post('/api/setup/suggest',{field:$('#sf').value,current:$('#sc').value,methods:$('#sm').value,paper:$('#sp').value});
+    $('#sSug').disabled=false;if(r.error){$('#sSugMsg').textContent=r.error;return;}
+    const g=r.suggestion;$('#sSugMsg').textContent='Suggested. Edit anything, then save.';
+    if(g.arxiv_categories)$('#sa').value=g.arxiv_categories.join(', ');if(g.search_terms)$('#sk').value=g.search_terms.join(', ');
+    if('use_biorxiv' in g)$('#sb').checked=g.use_biorxiv;if(g.biorxiv_categories)$('#sbc').value=g.biorxiv_categories.join(', ');
+    if(g.lists){$('#sl').value=Object.values(g.lists).join(', ');$('#sl').dataset.keys=JSON.stringify(Object.keys(g.lists));}};
+  if($('#sClose'))$('#sClose').onclick=()=>d.close();
+  if($('#sEx'))$('#sEx').onclick=async()=>{await post('/api/setup/example',{name:'cell-mechanics'});d.close();await load();
+    toast('Example loaded. Fetching papers…');await post('/api/refresh');startPoll();};
+  $('#sSave').onclick=async()=>{
+    const labels=list($('#sl').value).slice(0,6),old=Object.entries(c.lists||{}),sug=JSON.parse($('#sl').dataset.keys||'null');
+    const lists=Object.fromEntries(labels.map((l,i)=>{const same=old.find(([k,v])=>v===l);return [same?same[0]:sug&&sug[i]?sug[i]:slug(l),l];}));
+    const r=await post('/api/setup',{profile:{field:$('#sf').value,current:$('#sc').value,methods:$('#sm').value,paper:$('#sp').value},
+      config:{arxiv_categories:list($('#sa').value),search_terms:list($('#sk').value),use_biorxiv:$('#sb').checked,biorxiv_categories:list($('#sbc').value),lists},first:!!welcome,field:$('#sfp').value});
+    if(r.error){toast(r.error);return;}d.close();await load();
+    if(welcome){toast('Saved. Fetching your first papers…');await post('/api/refresh');startPoll();}else toast('Feed set-up saved. It applies from the next refresh.');};
+}
+
+load().then(()=>{if(S&&!(S.profile.current||'').trim()&&!(S.profile.field||'').trim())openSetup(true);});
+setInterval(load,5*60*1000);
+</script>
+</body>
+</html>

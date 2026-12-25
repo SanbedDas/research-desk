@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Research Desk</title>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+/* Settings → Appearance: theme, accent colour for each theme (palette, picker or HEX), accent usage, sidebar.
+   Every change applies at once, everywhere; the two previews show the result in both themes. */
+body{padding:12px 24px 60px 12px;overflow-y:auto}
+header{display:flex;align-items:center;gap:10px;padding:10px 0 12px}
+header h1{margin:0}
+.wrap{max-width:980px;margin:0 auto}
+.lede{color:var(--muted);margin:14px 0 6px;max-width:640px}
+section.set{display:grid;grid-template-columns:220px 1fr;gap:10px 40px;padding:26px 0;border-bottom:1px solid var(--line)}
+section.set:last-of-type{border-bottom:0}
+section.set h2{font:var(--t-sec);margin:0}
+section.set .why{color:var(--muted);font-size:12.5px;margin:6px 0 0}
+@media (max-width:820px){section.set{grid-template-columns:1fr}}
+.ao{border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--glass-3)}
+.ao .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ao .top b{font-size:14.5px}
+.ao .st{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--chip-2)}.ao .st.ok{color:var(--ok,#2e7d32)}.ao .st.bad{color:var(--danger,#c62828)}
+.ao .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ao pre{max-height:220px;overflow:auto;font:11px var(--mono);white-space:pre-wrap;background:var(--glass-2);padding:8px;border-radius:8px}
+.ao-add{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+
+.opts{display:flex;gap:10px;flex-wrap:wrap}
+.opt{display:flex;flex-direction:column;gap:8px;align-items:flex-start;cursor:pointer;border:1px solid var(--line-2);border-radius:var(--r-lg);padding:10px;
+  background:var(--surface);min-width:150px;font-size:13px;color:var(--ink);text-align:left}
+.opt:hover{border-color:var(--accent-line)}
+.opt.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.opt .mini{width:130px;height:62px;border-radius:var(--r);border:1px solid var(--line);display:flex;overflow:hidden}
+.opt .mini i{display:block}
+.opt small{color:var(--muted);font-size:11.5px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:620px){.modes{grid-template-columns:1fr}}
+.mode h3{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:0 0 10px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.swatch{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:5px 7px;cursor:pointer;
+  font-size:12px;color:var(--ink);text-align:left}
+.swatch:hover{border-color:var(--line-2)}
+.swatch.on{border-color:var(--ink)}
+.swatch i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.08) inset}
+.custom{display:flex;gap:8px;align-items:center;margin-top:10px}
+.custom input[type=color]{width:34px;height:30px;border:1px solid var(--line-2);border-radius:var(--r);padding:2px;background:var(--surface);cursor:pointer}
+.custom .inp{width:110px;font:13px var(--mono);border:1px solid var(--line-2);border-radius:var(--r);padding:5px 8px;outline:none;background:var(--surface)}
+.custom .inp.bad{border-color:var(--red)}
+.ratio{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
+.ratio b{color:var(--ink);font-weight:600}
+/* previews: a slice of the app in each theme, with that theme's accent */
+.previews{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+@media (max-width:760px){.previews{grid-template-columns:1fr}}
+.pv{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;font-size:13px}
+.pv .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg-2);font-size:12px;color:var(--muted)}
+.pv .bar b{font:600 13px var(--serif);color:var(--ink)}
+.pv .nav{display:flex;gap:14px;padding:0 12px;border-bottom:1px solid var(--line);font-size:12px}
+.pv .nav span{padding:7px 0;color:var(--muted);border-bottom:2px solid transparent}.pv .nav span.on{color:var(--ink);border-bottom-color:var(--accent)}
+.pv .body{padding:12px 14px 14px;background:var(--surface)}
+.pv .paper{padding:6px 0 10px;border-bottom:1px solid var(--line)}
+.pv .pt{font:600 15px/1.3 var(--serif);color:var(--ink)}
+.pv .pm{font-size:11.5px;color:var(--muted);margin:3px 0}
+.pv .why{font-size:12px;color:var(--muted)}
+.pv .tags{display:flex;gap:5px;margin:6px 0}
+.pv .tag{font-size:10.5px;padding:0 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink)}
+.pv .row{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.pv .sel{margin-top:8px;padding:6px 8px;border-radius:var(--r);background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent);font-size:12px}
+.pv .chart{display:flex;align-items:flex-end;gap:4px;height:42px;margin-top:10px}
+.pv .chart i{flex:1;background:var(--accent);opacity:.85;border-radius:2px 2px 0 0}
+.pv .chart i:nth-child(odd){opacity:.45}
+.pv a{color:var(--accent-ink);font-size:12px}
+.foot{display:flex;gap:10px;align-items:center;margin-top:8px}
+.agset{display:flex;flex-direction:column;gap:12px;font-size:13px}
+.agset label{display:flex;flex-direction:column;gap:4px}.agset label.ck{display:block}
+.agset small{color:var(--muted);font-size:11.5px;display:block;margin-top:2px}
+.agset .inp{max-width:360px}
+.files{font-size:13px}
+.files .root{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.files .root code,.files .kind code{font:12px var(--mono,ui-monospace,Menlo,monospace);color:var(--muted);word-break:break-all}
+.files .kind{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+.files .kind b{font-weight:600}.files .kind small{color:var(--muted);font-size:11.5px}
+.files .kind .acts{grid-row:1/span 3;grid-column:2;display:flex;gap:6px}
+.files .tag{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-weight:400}
+.files .btn{font-size:12px;padding:3px 9px}
+.files .foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}
+.other a{display:block;padding:7px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.other a span{color:var(--muted);font-size:12.5px;margin-left:8px}
+.other a:hover{color:var(--accent-ink)}
+.about{display:flex;gap:16px;align-items:flex-start;max-width:560px}
+.about img{width:52px;height:52px;border-radius:12px;flex:none}
+.about .name{font:var(--t-sec);margin:0}
+.about .ver{color:var(--muted);font-size:12.5px;margin-left:8px;font-family:inherit}
+.about .tag{font-family:var(--serif);font-size:19px;line-height:1.35;margin:10px 0 4px;color:var(--ink)}
+.about .love{margin:0;color:var(--muted)}
+.about .love b{color:var(--ink);font-weight:600}
+.about .heart{color:#E0566B}
+.about .what{color:var(--muted);font-size:12.5px;margin:12px 0 0}
+.about .links{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.about .links a{color:var(--accent-ink);text-decoration:none}
+.about .links a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="glass"><h1>Settings</h1><span class="grow"></span><span class="meta" id="saved"></span></header>
+<p class="lede">How Research Desk looks. Changes apply at once to every open page, and are kept on this desk, so they hold after a restart, in the app and in any browser.</p>
+
+<section class="set" aria-labelledby="hTheme">
+  <div><h2 id="hTheme">Theme</h2><p class="why">System follows your computer’s light or dark setting, and changes with it.</p></div>
+  <div class="opts" id="themes"></div>
+</section>
+
+<section class="set" aria-labelledby="hDark">
+  <div><h2 id="hDark">Dark background</h2><p class="why">How dark the dark theme is: a soft charcoal for long reading, or pitch black for OLED screens and dark rooms. Applies whenever the dark theme is in use, including System at night.</p></div>
+  <div class="opts" id="blacks"></div>
+</section>
+
+<section class="set" aria-labelledby="hAccent">
+  <div><h2 id="hAccent">Accent colour</h2><p class="why">One colour for each theme. Choosing from the palette sets both; the picker and HEX set one. Research Desk adjusts the shades it uses so text and controls stay readable on every background.</p></div>
+  <div class="modes">
+    <div class="mode" data-m="light"><h3>Light theme</h3><div class="swatches"></div>
+      <div class="custom"><input type="color" aria-label="Pick the light theme's accent"><input class="inp" maxlength="7" spellcheck="false" aria-label="Light theme accent, HEX"></div>
+      <div class="ratio"></div></div>
+    <div class="mode" data-m="dark"><h3>Dark theme</h3><div class="swatches"></div>
+      <div class="custom"><input type="color" aria-label="Pick the dark theme's accent"><input class="inp" maxlength="7" spellcheck="false" aria-label="Dark theme accent, HEX"></div>
+      <div class="ratio"></div></div>
+  </div>
+</section>
+
+<section class="set" aria-labelledby="hPrev">
+  <div><h2 id="hPrev">Preview</h2><p class="why">Both themes, with their accents, as the pages will show them.</p></div>
+  <div class="previews"><div class="pv theme-light" id="pvL"></div><div class="pv theme-dark" id="pvD"></div></div>
+</section>
+
+<section class="set" aria-labelledby="hUse">
+  <div><h2 id="hUse">Accent usage</h2><p class="why">Subtle keeps the accent for actions, links and focus. Prominent also tints the selected page, tabs and rows.</p></div>
+  <div class="opts" id="strength"></div>
+</section>
+
+<section class="set" aria-labelledby="hMotion">
+  <div><h2 id="hMotion">Motion</h2><p class="why">Tabs and the sidebar’s mark glide, pages fade into each other, a new theme opens in a circle, dialogs and messages spring in. Off keeps everything still; so does your computer’s “reduce motion” setting.</p></div>
+  <div class="opts" id="motions"></div>
+</section>
+
+<section class="set" aria-labelledby="hBack">
+  <div><h2 id="hBack">Home background</h2><p class="why">What lies behind the cards on Home. It answers to the pointer, and shows here too while you choose. Still when Motion is off.</p></div>
+  <div class="opts" id="backs"></div>
+</section>
+
+<section class="set" aria-labelledby="hSide">
+  <div><h2 id="hSide">Sidebar</h2><p class="why">Folded, it shows icons only. ⌘\ or Ctrl+\ folds and unfolds it on any page.</p></div>
+  <div class="opts" id="rails"></div>
+</section>
+
+<section class="set" aria-labelledby="hReset">
+  <div><h2 id="hReset">Defaults</h2></div>
+  <div><div class="foot"><button class="btn" id="reset">Restore the Research Desk palette</button><span class="meta">Sage accents, system theme, subtle accent, motion on, plain Home, open sidebar.</span></div></div>
+</section>
+
+<section class="set" id="models" aria-labelledby="hModels">
+  <div><h2 id="hModels">AI models</h2><p class="why">Research Desk has no AI of its own: it asks the models you set up in Feynman (Claude, ChatGPT, Gemini…) or on this computer (Ollama). Choose which does what. To add a provider or a model, see <a href="/help#models">Models: set up and change</a>.</p></div>
+  <div class="agset" id="mdlBox"><p class="meta">Asking Feynman which models it can use…</p></div>
+</section>
+
+<section class="set" id="private" aria-labelledby="hPrivate">
+  <div><h2 id="hPrivate">Private files</h2><p class="why">Text from your own PDFs, the ones a folder import reads to work out which paper each is, is private. Open papers can go to any model you set up.</p></div>
+  <div class="agset">
+    <label class="ck"><input type="checkbox" id="agPriv"> Let online models read text from your own files <small>Off: only a model on this computer (Ollama) reads it, or the import goes on without AI and lists the files it could not identify. Nothing is sent online.</small></label>
+  </div>
+</section>
+
+<section class="set" id="files" aria-labelledby="hFiles">
+  <div><h2 id="hFiles">Your files</h2><p class="why">Where Research Desk keeps what you make: one main folder, with a folder for each kind inside it. Each one can be moved on its own. Moving a folder takes its files with it.</p><p class="why">Equations, notes, the Logbook, summaries and chats are readable copies, rewritten when they change in the desk. Edits made to a copy are not read back, and a copy you edited is left as it is. The database stays in the desk’s hidden folder, with a daily backup in Backups.</p></div>
+  <div class="files" id="stBox"><p class="meta">Looking at your folders…</p></div>
+</section>
+
+<section class="set" id="addons" aria-labelledby="hAddons">
+  <div><h2 id="hAddons">Add-ons</h2><p class="why">Separate apps that join the desk: they get a page in the sidebar and, if they have one, a card on Home. The desk starts them, keeps them running and runs their scheduled jobs.</p><p class="why">An add-on is a program that runs on this computer with your permissions, so install only add-ons you trust. Its data is kept in the Add-ons folder of Your files, so updating or removing it never deletes your data.</p></div>
+  <div class="files" id="aoBox"><p class="meta">Looking for add-ons…</p></div>
+</section>
+
+<section class="set" aria-labelledby="hOther">
+  <div><h2 id="hOther">Other settings</h2></div>
+  <div class="other">
+    <a href="/desk">Research profile and feed<span>Desk → Profile: your questions, arXiv categories, search terms, refresh times</span></a>
+    <a href="/feynman?view=settings">Chat<span>Instructions, models, Feynman and local models</span></a>
+    <a href="/write">Write<span>Menu → LaTeX engines, editor and compile settings</span></a>
+    <a href="/talks?view=sources">Talks<span>Channels, podcasts and topics</span></a>
+  </div>
+</section>
+
+<section class="set" aria-labelledby="hAbout">
+  <div><h2 id="hAbout">About</h2></div>
+  <div class="about">
+    <img src="/logo.png" alt="">
+    <div>
+      <p class="name">Research Desk<span class="ver" id="aboutVer"></span></p>
+      <p class="tag">Made by a researcher, for researchers.</p>
+      <p class="love">Made with <span class="heart" aria-label="love">&#9829;</span> by <b>Sanbed</b>.</p>
+      <p class="what">One desk for the research day: new papers, a library, reading, notes, projects and writing, in one place. Your papers, notes and drafts stay with you.</p>
+      <div class="links"><a href="/help#about">About Research Desk in the Guide</a><a href="/help">Guide</a><span class="meta">MIT licence</span></div>
+    </div>
+  </div>
+</section>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>
+const $=s=>document.querySelector(s),A=RDAppearance;
+let savedT=null;
+function flash(){const s=$('#saved');s.textContent='Saved';clearTimeout(savedT);savedT=setTimeout(()=>s.textContent='',1400);}
+function set(p){A.save(p);flash();}
+fetch('/api/version').then(r=>r.json()).then(d=>{const v=String(d.v||'').split('-')[0];if(v)$('#aboutVer').textContent='Version '+v;}).catch(()=>{});
+
+/* Your files: where each kind of file goes (storage.py) */
+async function stCall(url,body){const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(body)}:{});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;}
+const stToast=t=>toast(t);
+function stWhen(t){if(!t)return 'not yet';const d=new Date(t.length===10?t+'T00:00':t);return isNaN(d)?t:d.toLocaleString([], t.length===10?{dateStyle:'medium'}:{dateStyle:'medium',timeStyle:'short'});}
+async function stPick(path,title){const p=await chooseFolder(path,title);if(p===null){const t=prompt(title+'\n\nType the full path of the folder:',path||'');return t&&t.trim()?t.trim():'';}return p;}
+async function stChange(body,what){const box=$('#stBox');box.style.opacity=.6;
+  try{const j=await stCall('/api/storage',body);const n=Object.values(j.moved||{}).reduce((a,b)=>a+b,0);
+    stToast(n?`${what} moved, with ${n} item${n===1?'':'s'} in it.`:`${what} changed.`);stDraw(j);}
+  catch(e){stToast(e.message);}finally{box.style.opacity='';}}
+function stDraw(d){const box=$('#stBox');
+  if(d.web){box.innerHTML='<p class="meta">In the web version your files stay in this browser. Settings → Web version can download a backup of the whole desk.</p>';return;}
+  const label={real:'files',copy:'copies',backup:'backups'};
+  box.innerHTML=`<div class="root"><div style="flex:1;min-width:220px"><b>Main folder</b><br><code>${esc(d.root)}</code>${d.note?`<br><small class="meta">${esc(d.note)}</small>`:''}</div>
+      <button class="btn" data-root="change">Change…</button>${d.custom_root?'<button class="btn" data-root="reset">Use the default</button>':''}<button class="btn" data-show="${esc(d.root)}">Show</button></div>
+    ${d.kinds.map(k=>`<div class="kind"><span><b>${esc(k.sub)}</b><span class="tag">${label[k.what]}</span>${k.custom?'<span class="tag">own place</span>':''}</span>
+      <small>${esc(k.label)}</small><code>${esc(k.path)}</code>
+      <span class="acts"><button class="btn" data-kind="${k.key}">Change…</button>${k.custom?`<button class="btn" data-reset="${k.key}">Reset</button>`:''}<button class="btn" data-show="${esc(k.path)}">Show</button></span></div>`).join('')}
+    <div class="foot"><span>Copies written ${esc(stWhen(d.copied))} · last backup ${esc(stWhen(d.backup))}${d.skipped?` · ${d.skipped} cop${d.skipped===1?'y':'ies'} you edited left as ${d.skipped===1?'it is':'they are'}`:''}${d.error?` · <span style="color:var(--danger,#b33)">${esc(d.error)}</span>`:''}</span>
+      <button class="btn" id="stNow">Copy and back up now</button></div>`;
+  box.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>stCall('/api/reveal',{path:b.dataset.show}).catch(e=>stToast(e.message)));
+  box.querySelector('[data-root="change"]').onclick=async()=>{const p=await stPick(d.root,'Choose the main folder for Research Desk');if(p)stChange({root:p},'The main folder');};
+  const rr=box.querySelector('[data-root="reset"]');if(rr)rr.onclick=()=>stChange({root:''},'The main folder');
+  box.querySelectorAll('[data-kind]').forEach(b=>b.onclick=async()=>{const k=d.kinds.find(x=>x.key===b.dataset.kind);
+    const p=await stPick(k.path,'Choose the folder for '+k.sub);if(p)stChange({kinds:{[k.key]:p}},k.sub);});
+  box.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{const k=d.kinds.find(x=>x.key===b.dataset.reset);stChange({kinds:{[k.key]:''}},k.sub);});
+  $('#stNow').onclick=async()=>{const b=$('#stNow');b.disabled=true;b.textContent='Copying…';
+    try{stDraw(await stCall('/api/storage/copy',{}));stToast('Copies written and the database backed up.');}catch(e){stToast(e.message);b.disabled=false;b.textContent='Copy and back up now';}};}
+/* Settings -> Add-ons (addons.py) */
+const AO_ST={running:['Running','ok'],outside:['Running (started outside the desk)','ok'],starting:['Starting…',''],stopped:['Not running','bad'],off:['Turned off','']};
+async function aoDraw(){const box=$('#aoBox');let d;try{d=await stCall('/api/addons');}catch(e){box.innerHTML=`<p class="meta">${esc(e.message)}</p>`;return;}
+  if(d.web){box.innerHTML='<p class="meta">Add-ons run only in the installed app, not in the browser version.</p>';return;}
+  const A=d.addons||[];
+  box.innerHTML=(A.length?A.map(a=>{const [t,c]=AO_ST[a.status]||[a.status,''];
+    return `<div class="ao" data-id="${esc(a.id)}"><div class="top"><b>${esc(a.name)}</b><span class="meta">${esc(a.version)}</span><span class="st ${c}">${esc(t)}</span><span class="grow"></span>
+      <a class="btn" href="${esc(a.nav.path)}">Open</a></div>
+      <div class="meta" style="margin-top:4px">${esc(a.description)}</div>
+      <div class="meta" style="margin-top:4px">Data: <code>${esc(a.data)}</code> · port ${a.port}</div>
+      ${a.jobs.map(j=>`<div class="meta">${esc(j.name)}: last run ${j.last?stWhen(new Date(j.last*1000).toISOString()):'not yet'} <button class="btn" data-job="${esc(j.name)}">Run now</button></div>`).join('')}
+      <div class="row"><button class="btn" data-on="${a.status==='off'?1:0}">${a.status==='off'?'Turn on':'Turn off'}</button>
+        <button class="btn" data-x="restart">Restart</button><button class="btn" data-x="log">Log</button><button class="btn" data-x="remove">Remove…</button></div><pre hidden></pre></div>`;}).join('')
+    :'<p class="meta">No add-ons yet.</p>')+
+    `<div class="ao-add"><button class="btn primary" id="aoZip">Install from a .zip…</button><button class="btn" id="aoFolder">Install from a folder…</button>
+      <button class="btn" id="aoList">${d.index?'Check for add-ons and updates':'Add-on list…'}</button><input type="file" id="aoFile" accept=".zip" hidden></div>
+    <div id="aoAvail"></div><p class="meta">Add-on data folder: <code>${esc(d.folder)}</code></p>`;
+  box.querySelectorAll('.ao').forEach(el=>{const id=el.dataset.id,name=el.querySelector('b').textContent,pre=el.querySelector('pre');
+    el.querySelector('[data-on]').onclick=async e=>{try{await stCall('/api/addons/enable',{id,on:e.target.dataset.on==='1'});aoDraw();}catch(err){stToast(err.message);}};
+    el.querySelector('[data-x=restart]').onclick=async()=>{try{await stCall('/api/addons/restart',{id});stToast(name+' restarted.');setTimeout(aoDraw,1500);}catch(err){stToast(err.message);}};
+    el.querySelector('[data-x=log]').onclick=async()=>{if(!pre.hidden){pre.hidden=true;return;}const j=await stCall('/api/addons/log?id='+encodeURIComponent(id));pre.textContent=j.log||'(empty)';pre.hidden=false;pre.scrollTop=pre.scrollHeight;};
+    el.querySelector('[data-x=remove]').onclick=async()=>{if(!confirm('Remove '+name+'?\n\nIts program is deleted. Your data stays in the Add-ons folder, and installing it again picks it up.'))return;
+      try{const j=await stCall('/api/addons/remove',{id});stToast(name+' removed. Its data is still in '+j.data);aoDraw();}catch(err){stToast(err.message);}};
+    el.querySelectorAll('[data-job]').forEach(b=>b.onclick=async()=>{try{await stCall('/api/addons/run',{id,job:b.dataset.job});stToast(b.dataset.job+' started.');setTimeout(aoDraw,1500);}catch(err){stToast(err.message);}});});
+  const done=j=>{stToast(`${j.name} ${j.version} ${j.updated?'updated':'installed'}.`);localStorage.removeItem('rd.addons');setTimeout(()=>location.reload(),1200);};
+  $('#aoZip').onclick=()=>$('#aoFile').click();
+  $('#aoFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    if(!confirm('Install '+f.name+'?\n\nAn add-on runs on this computer with your permissions. Install it only if you trust where it came from.'))return;
+    const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(f);});
+    try{done(await stCall('/api/addons/install',{zip:b64}));}catch(err){stToast(err.message);}};
+  $('#aoFolder').onclick=async()=>{const p=prompt('The add-on’s folder on this computer (it must contain addon.json):');if(!p)return;
+    try{done(await stCall('/api/addons/install',{folder:p}));}catch(err){stToast(err.message);}};
+  $('#aoList').onclick=async()=>{let idx=d.index;
+    if(!idx){idx=prompt('The address of an add-on list (https://…/addons.json), or its file on this computer:');if(!idx)return;
+      }
+    try{const j=await stCall('/api/addons/check',{index:idx});d.index=idx;const L=j.available||[];
+      $('#aoAvail').innerHTML=L.length?L.map(a=>`<div class="ao"><div class="top"><b>${esc(a.name)}</b><span class="meta">${esc(a.version)}</span>
+        ${a.installed?`<span class="st">${a.newer?'Update from '+esc(a.installed):'Installed'}</span>`:''}<span class="grow"></span>
+        ${a.too_new?'<span class="meta">Needs a newer desk</span>':(!a.installed||a.newer)?`<button class="btn primary" data-url="${esc(a.url)}" data-sha="${esc(a.sha256)}">${a.newer?'Update':'Install'}</button>`:''}</div>
+        <div class="meta">${esc(a.description)}</div></div>`).join(''):'<p class="meta">The list has no add-ons.</p>';
+      $('#aoAvail').querySelectorAll('[data-url]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Downloading…';
+        try{done(await stCall('/api/addons/install',{url:b.dataset.url,sha256:b.dataset.sha}));}catch(err){stToast(err.message);b.disabled=false;b.textContent='Install';}});
+    }catch(err){stToast(err.message);}};}
+aoDraw();
+stCall('/api/storage').then(stDraw).catch(e=>{$('#stBox').innerHTML=`<p class="meta">${esc(e.message)}</p>`;});
+
+function draw(){const p=A.read();
+  const mini=(bg,side,acc,line)=>`<span class="mini" style="background:${bg};border-color:${line}"><i style="width:26px;background:${side};border-right:1px solid ${line}"></i><i style="flex:1;padding:10px 8px"><i style="height:6px;width:70%;background:${line};border-radius:2px;margin-bottom:6px"></i><i style="height:6px;width:45%;background:${acc};border-radius:2px"></i></i></span>`;
+  $('#themes').innerHTML=[['light','Light','Warm paper'],['dark','Dark','For long reading'],['system','System','Follows your computer']].map(([k,n,s])=>{
+    const lt=mini('#FFFFFF','#F0EFE9',A.derive(p.light,'light')['--accent'],'#E5E3DC'),dk=mini('#222723','#1E221F',A.derive(p.dark,'dark')['--accent'],'#343A35');
+    const pic=k==='light'?lt:k==='dark'?dk:`<span style="display:flex;gap:4px">${lt.replace('width:130px','width:63px')}${dk.replace('width:130px','width:63px')}</span>`;
+    return `<button class="opt ${p.theme===k?'on':''}" data-theme="${k}" aria-pressed="${p.theme===k}">${pic}<span>${n}<br><small>${s}</small></span></button>`;}).join('');
+  $('#themes').querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>set({theme:b.dataset.theme}));
+  document.querySelectorAll('.mode').forEach(el=>{const m=el.dataset.m,cur=p[m];
+    el.querySelector('.swatches').innerHTML=A.PALETTE.map(([n,l,d])=>{const c=m==='light'?l:d;
+      return `<button class="swatch ${cur===c?'on':''}" data-l="${l}" data-d="${d}" aria-pressed="${cur===c}"><i style="background:${c}"></i>${n}</button>`;}).join('');
+    el.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>set({light:b.dataset.l,dark:b.dataset.d}));
+    const col=el.querySelector('input[type=color]'),hx=el.querySelector('.inp');if(document.activeElement!==col)col.value=cur.toLowerCase();if(document.activeElement!==hx)hx.value=cur;hx.classList.remove('bad');
+    col.oninput=()=>set({[m]:col.value.toUpperCase()});
+    hx.oninput=()=>{const v=A.hex(hx.value);hx.classList.toggle('bad',!v);if(v&&hx.value.replace('#','').length===6)set({[m]:v});};
+    hx.onblur=()=>{if(!A.hex(hx.value)){hx.value=cur;hx.classList.remove('bad');}};
+    const d=A.derive(cur,m,p.strength);
+    el.querySelector('.ratio').innerHTML=`Links and accent text: <b>${d.contrast.toFixed(1)}:1</b> contrast${d.adjusted?` · adjusted from ${cur} so it stays readable`:' · used as chosen'}`;});
+  $('#blacks').innerHTML=[[false,'Charcoal','Soft, for long reading','#171A18','#222723','#2F3530'],[true,'Pitch black','Pure black, for OLED screens','#000000','#0C0C0C','#1C1C1C']].map(([k,n,s,bg,side,line])=>
+    `<button class="opt ${p.black===k?'on':''}" data-black="${k}" aria-pressed="${p.black===k}">${mini(bg,side,A.derive(p.dark,'dark',p.strength,k)['--accent'],line)}<span>${n}<br><small>${s}</small></span></button>`).join('');
+  $('#blacks').querySelectorAll('[data-black]').forEach(b=>b.onclick=()=>set({black:b.dataset.black==='true'}));
+  $('#strength').innerHTML=[['subtle','Subtle','Actions, links and focus'],['prominent','Prominent','Also tints what is selected']].map(([k,n,s])=>
+    `<button class="opt ${p.strength===k?'on':''}" data-s="${k}" aria-pressed="${p.strength===k}"><span>${n}<br><small>${s}</small></span></button>`).join('');
+  $('#strength').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>set({strength:b.dataset.s}));
+  $('#motions').innerHTML=[['on','On','Soft and quick'],['off','Off','Everything stays still']].map(([k,n,s])=>
+    `<button class="opt ${p.motion===k?'on':''}" data-m="${k}" aria-pressed="${p.motion===k}"><span>${n}<br><small>${s}</small></span></button>`).join('');
+  $('#motions').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>set({motion:b.dataset.m}));
+  $('#backs').innerHTML=[['none','Paper','Nothing, as before'],['contours','Contours','Lines of a slow landscape'],['stars','Stars','A quiet night sky'],['dots','Dots','Swell near the pointer']].map(([k,n,s])=>
+    `<button class="opt ${p.backdrop===k?'on':''}" data-b="${k}" aria-pressed="${p.backdrop===k}"><canvas class="mini" style="background:var(--bg)"></canvas><span>${n}<br><small>${s}</small></span></button>`).join('');
+  $('#backs').querySelectorAll('[data-b]').forEach(b=>{b.onclick=()=>set({backdrop:b.dataset.b});if(window.rdBackdropStill)rdBackdropStill(b.querySelector('canvas'),b.dataset.b);});
+  $('#rails').innerHTML=[['open','Open','Icons and names'],['closed','Folded','Icons only']].map(([k,n,s])=>
+    `<button class="opt ${p.rail===k?'on':''}" data-r="${k}" aria-pressed="${p.rail===k}"><span>${n}<br><small>${s}</small></span></button>`).join('');
+  $('#rails').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>set({rail:b.dataset.r}));
+  preview($('#pvL'),'light',p);preview($('#pvD'),'dark',p);}
+
+function preview(el,m,p){const d=A.derive(p[m],m,p.strength);
+  for(const k in d)if(k[0]==='-')el.style.setProperty(k,d[k]);
+  el.innerHTML=`<div class="bar"><b>Desk</b><span class="grow"></span>${m==='light'?'Light':'Dark'} theme</div>
+    <div class="nav"><span class="on">Feed</span><span>Radar</span><span>Peers</span><span>Topics</span></div>
+    <div class="body"><div class="paper"><div class="pt">A two-variable model of the nerve impulse with slow recovery</div>
+      <div class="pm">A. Tester, B. Example · J. Neurophysiol. · 12 Nov 2026</div>
+      <div class="tags"><span class="tag">neurons</span><span class="tag">excitability</span></div>
+      <div class="why">Close to your question on firing thresholds: it measures the ramps you predict.</div>
+      <div class="row"><button class="btn primary" tabindex="-1">Save</button><button class="btn" tabindex="-1">Not for me</button><a href="#" tabindex="-1" onclick="return false">doi:10.1103/example</a></div></div>
+      <div class="sel">Selected row: Threshold notes</div>
+      <div class="chart" aria-hidden="true">${[30,45,38,60,52,75,68,90].map(h=>`<i style="height:${h}%"></i>`).join('')}</div></div>`;}
+
+$('#reset').onclick=()=>{set(Object.assign({},A.DEFAULTS));toast('Restored the Research Desk palette.');};
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2500)}
+addEventListener('rd-appearance',draw);
+draw();
+(async()=>{try{const d=await (await fetch('/api/agent')).json(),s=d.settings;
+  $('#agPriv').checked=!!s.private_external;
+  $('#agPriv').onchange=async()=>{try{const r=await fetch('/api/agent/settings',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},
+      body:JSON.stringify({private_external:$('#agPriv').checked})});if(!r.ok)throw new Error((await r.json()).error);flash();}catch(e){toast(e.message);}};
+  if(location.hash==='#private'||location.hash==='#agent')$('#private').scrollIntoView();}catch(e){}})();
+/* AI models: what Feynman can use (`feynman model list`), and which the desk uses for what */
+const ROLES=[['ai_model','Your AI model','Write’s AI panel, Radar briefings and Research suggestions.'],
+  ['model_fast','Quick jobs','Ranking the feed and other short tasks: a fast, cheap model is enough.'],
+  ['model_teacher','Longer writing','Setup suggestions and longer explanations.']];
+async function drawModels(fresh){const box=$('#mdlBox');
+  let d;try{d=await (await fetch('/api/models'+(fresh?'?fresh=1':''))).json();}catch(e){box.innerHTML='<p class="meta">Could not ask: '+esc(e.message)+'</p>';return;}
+  const M=d.models||[],ids=new Set(M.map(m=>m.id)),byP={};M.forEach(m=>(byP[m.provider]=byP[m.provider]||[]).push(m));
+  const opts=cur=>{const c=cur&&!cur.includes('/')?'anthropic/'+cur:cur;
+    return Object.entries(byP).map(([p,ms])=>`<optgroup label="${esc(p==='ollama'?'On this computer (Ollama)':p)}">${ms.map(m=>`<option value="${esc(m.id)}" ${m.id===c?'selected':''}>${esc(m.id.split('/').slice(1).join('/'))}${m.note?' · '+esc(m.note):''}</option>`).join('')}</optgroup>`).join('')
+      +(c&&!ids.has(c)?`<option value="${esc(c)}" selected>${esc(c)} (not available now)</option>`:'');};
+  box.innerHTML=(d.error?`<p class="meta" style="color:var(--red)">${esc(d.error)}</p>`:'')+
+    ROLES.map(([k,n,w])=>`<label>${n} <select class="inp" data-role="${k}">${opts(d.current[k])}</select><small>${w}</small></label>`).join('')+
+    `<label>Fallbacks, in order <input class="inp" id="mFb" value="${esc((d.fallbacks||[]).join(', '))}" placeholder="e.g. anthropic/claude-haiku-5-5, ollama/gemma4:26b-mlx"><small>Tried when your AI model is out of quota or signed out, then the models on this computer.${(d.fallbacks||[]).filter(x=>!ids.has(x)).length?' <b>Not available now: '+esc((d.fallbacks||[]).filter(x=>!ids.has(x)).join(', '))+'</b> (sign in to that provider, or remove it).':''}</small></label>
+    <p class="meta">${M.length} models available: ${Object.entries(byP).map(([p,ms])=>esc(p)+' '+ms.length).join(', ')}. Add a provider in a terminal with <code>feynman model login</code>; download a local one with <code>ollama pull &lt;model&gt;</code>. <button class="btn" id="mFresh">Check again</button></p>`;
+  box.querySelectorAll('[data-role]').forEach(sel=>sel.onchange=async()=>{try{await post('/api/models',{[sel.dataset.role]:sel.value});flash();}catch(e){toast(e.message);}});
+  $('#mFb').onchange=async e=>{try{await post('/api/models',{ai_fallbacks:e.target.value.split(',').map(x=>x.trim()).filter(Boolean)});flash();drawModels();}catch(err){toast(err.message);}};
+  $('#mFresh').onclick=()=>{box.innerHTML='<p class="meta">Asking Feynman again…</p>';drawModels(true);};}
+drawModels();
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(b||{})});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||'HTTP '+r.status);return j;}
+</script>
+</body>
+</html>

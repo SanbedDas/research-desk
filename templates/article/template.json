@@ -1,0 +1,7 @@
+{
+  "name": "Article",
+  "category": "General",
+  "description": "A general article with natbib references and hyperlinks.",
+  "main": "main.tex",
+  "order": 0
+}

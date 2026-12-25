@@ -1,0 +1,7 @@
+{
+  "name": "Typst article",
+  "category": "Typst",
+  "description": "A general article in Typst: title, abstract, numbered sections and equations, a figure and references from a .bib file.",
+  "main": "main.typ",
+  "order": 0
+}

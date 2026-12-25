@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox · Research Desk</title>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+/* Inbox: what is new and not dealt with yet, one decision each (queue, save, dismiss), from the keyboard if you
+   like; the reading queue beside it, in the order you will read. */
+body{display:flex;flex-direction:column;gap:12px;padding:12px;overflow-y:auto}
+header{width:100%;max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:9px 12px 9px 4px}
+header h1{margin:0}
+.count{font-size:12.5px;color:var(--muted)}
+main{width:100%;max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media (max-width:1060px){main{grid-template-columns:1fr}}
+.col{border-radius:var(--r-lg);padding:6px 18px 16px;min-width:0}
+.side{position:sticky;top:12px}
+h2{font:var(--t-sec);margin:16px 0 4px;display:flex;align-items:baseline;gap:8px}
+h2 .n{font:500 12px var(--sans);color:var(--faint)}
+.sub{font-size:12px;color:var(--faint);margin:0 0 6px}
+.day{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:14px 0 2px}
+.it{display:flex;gap:12px;padding:12px 8px;border-bottom:1px solid var(--line);border-radius:var(--r-sm);outline:none;transition:opacity .15s}
+.it.sel{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+.it.gone{opacity:0}
+.it .bd{flex:1;min-width:0}
+.it .t{font:600 16px/1.33 var(--serif);color:var(--ink);text-decoration:none;text-wrap:pretty}
+.it a.t:hover{color:var(--accent-ink)}
+.it .m{font-size:12px;color:var(--muted);margin-top:3px}
+.it .why{font-size:13.5px;line-height:1.55;color:var(--ink);margin-top:5px;max-width:72ch}
+.it .acts{display:flex;gap:4px;flex:none;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end;max-width:240px}
+@media (max-width:700px){.it{flex-direction:column;gap:8px}.it .acts{justify-content:flex-start;max-width:none}.k{display:none}}
+.k{font:10px var(--mono);color:var(--faint);border:1px solid var(--line-2);border-radius:3px;padding:0 3px;margin-left:4px}
+.dots{letter-spacing:1px;color:var(--accent);font-size:10px;margin-right:4px}
+.src{font-size:10.5px;padding:0 6px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);margin-right:4px}
+.wait a{display:block;padding:9px 8px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);border-radius:var(--r-sm)}
+.wait a:hover{background:var(--chip)}
+.wait .meta{display:block}
+.empty{color:var(--muted);font-size:13px;padding:10px 4px}
+/* the queue */
+.q{display:flex;gap:10px;align-items:flex-start;padding:10px 6px;border-bottom:1px solid var(--line);border-radius:var(--r-sm);cursor:grab;background:var(--surface)}
+.q.drag{opacity:.4}.q.over{box-shadow:inset 0 2px 0 var(--accent)}
+.q .num{font:600 13px var(--serif);color:var(--faint);min-width:18px;padding-top:1px}
+.q .bd{flex:1;min-width:0}
+.q .t{font:600 14px/1.35 var(--serif);color:var(--ink);text-decoration:none}
+.q a.t:hover{color:var(--accent-ink)}
+.q .m{font-size:11.5px;color:var(--muted);margin-top:2px}
+.q .acts{display:flex;gap:2px;flex:none}
+.q .acts button,.q .acts a{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:2px 5px;border-radius:var(--r-sm);text-decoration:none}
+.q .acts button:hover,.q .acts a:hover{background:var(--chip-2);color:var(--ink)}
+.hint{font-size:11.5px;color:var(--faint);margin-top:10px;line-height:1.7}
+#toast button{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;margin-left:8px}
+#toast{display:none}
+</style>
+</head>
+<body>
+<header class="glass"><h1>Inbox</h1><span class="count" id="cnt"></span><span class="grow"></span>
+  <a class="btn" href="/desk" data-keep="1" title="The feed, with everything it found">Feed</a></header>
+<main>
+  <section data-disclose="ai search" data-disclose-what="the ranking and the reasons" data-disclose-src="arXiv, bioRxiv, OpenAlex, YouTube and podcast feeds" class="col glass" id="inb" aria-label="New, not dealt with yet"></section>
+  <aside class="col glass side" id="que" aria-label="Reading queue"></aside>
+</main>
+<div id="toast" role="status"></div>
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(b||{})});
+  const j=await r.json().catch(()=>({error:'Bad response'}));if(!r.ok||j.error)throw new Error(j.error||'HTTP '+r.status);return j;};
+let D=null,SEL=0,LAST=null;
+function toast(html,ms,undo){const el=$('#toast');el.innerHTML=html+(undo?'<button id="undo">Undo</button>':'');el.style.display='block';
+  if(undo)$('#undo').onclick=()=>{undo();el.style.display='none';};clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms||3500);}
+const KIND={feed:'Feed',peer:'Peer',topic:'Topic',radar:'Radar'};
+function dayOf(s){const d=new Date(s),t=new Date();t.setHours(0,0,0,0);const diff=(t-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5;
+  return diff<=0?'Today':diff===1?'Yesterday':diff<7?'This week':'Earlier';}
+
+async function load(){D=await (await fetch('/api/inbox')).json();draw();}
+function items(){return $$('#inb .it');}
+function draw(){const c=D.counts,n=c.papers+c.talks;
+  $('#cnt').textContent=n?`${n} new · ${c.queue} in your queue`:`Nothing new · ${c.queue} in your queue`;
+  let html=tabHead('New for you','What came in and is not dealt with yet. Queue it to read, save it, or dismiss it.',`<span class="meta">${n} new</span>`),last='';
+  html+=`<h3 class="tab-sec">Papers <span class="meta">${D.papers.length||''}</span></h3><p class="sub">New in the last two weeks from the feed, peers, topics and Radar, closest to your questions first.</p>`;
+  if(!D.papers.length)html+='<p class="empty">No new papers waiting. The feed fills this at each refresh.</p>';
+  const groups={};D.papers.forEach(p=>{(groups[dayOf(p.added)]=groups[dayOf(p.added)]||[]).push(p);});
+  for(const g of ['Today','Yesterday','This week','Earlier'])if(groups[g]){html+=`<div class="day">${g}</div>`;
+    html+=groups[g].map(p=>`<div class="it" tabindex="-1" data-kind="paper" data-id="${esc(p.id)}"><div class="bd">
+      <a class="t" href="${esc(p.url||'#')}" target="_blank" rel="noopener" data-cite="${esc(p.id)}">${esc(p.title)}</a>
+      <div class="m"><span class="dots" title="Closeness ${p.closeness}/3">${'●'.repeat(p.closeness||0)}${'○'.repeat(Math.max(0,3-(p.closeness||0)))}</span><span class="src">${KIND[p.kind]||p.kind}</span>${authorLinks(p.authors,2)}${p.year?', '+esc(p.year):''}${p.venue?' · '+esc(p.venue):''}${p.transfer>=2?' · method to reuse':''}</div>
+      ${p.why?`<div class="why">${esc(p.why)}</div>`:''}</div>
+      <div class="acts"><button class="btn primary" data-a="queue" title="Read it: into the reading queue (q)">Queue<span class="k">q</span></button><button class="btn" data-a="save" title="Keep it in the library, not queued (s)">Save<span class="k">s</span></button><button class="btn" data-a="dismiss" title="Not for me: the ranking learns from it (x)">Dismiss<span class="k">x</span></button><a class="btn" href="/reader?paper=${encodeURIComponent(p.id)}" title="Read it now (Enter)">Read</a></div></div>`).join('');}
+  html+=`<h3 class="tab-sec">Talks <span class="meta">${D.talks.length||''}</span></h3><p class="sub">New talks and episodes on your topics.</p>`;
+  html+=D.talks.length?D.talks.map(t=>`<div class="it" tabindex="-1" data-kind="talk" data-id="${esc(t.id)}"><div class="bd">
+      <a class="t" href="/talks?talk=${encodeURIComponent(t.id)}">${esc(t.title)}</a>
+      <div class="m"><span class="src">${t.kind==='podcast'?'Podcast':'Video'}</span>${esc(t.source_name||'')}${t.speaker?' · '+esc(t.speaker):''}${t.duration?' · '+esc(t.duration):''}</div></div>
+      <div class="acts"><button class="btn primary" data-a="save" title="Save it to watch (s)">Save<span class="k">s</span></button><button class="btn" data-a="dismiss" title="Not for me (x)">Dismiss<span class="k">x</span></button></div></div>`).join('')
+    :'<p class="empty">No new talks. Talks checks your channels and podcasts once a week.</p>';
+  if(D.waiting.length)html+=`<h3 class="tab-sec">Waiting in your projects</h3><p class="sub">AI suggestions and discoveries to accept or reject, in Research.</p><div class="wait">${D.waiting.map(w=>
+    `<a href="/research?p=${encodeURIComponent(w.project)}&view=${w.suggestions?'suggest':'discover'}">${esc(w.title)}<span class="meta">${[w.suggestions?w.suggestions+' suggestion'+(w.suggestions>1?'s':''):'',w.discoveries?w.discoveries+' discover'+(w.discoveries>1?'ies':'y'):''].filter(Boolean).join(' · ')} to review</span></a>`).join('')}</div>`;
+  html+=`<p class="hint">Keys: <span class="k">j</span><span class="k">k</span> move · <span class="k">q</span> queue · <span class="k">s</span> save · <span class="k">x</span> dismiss · <span class="k">Enter</span> read · <span class="k">o</span> open the paper's page · <span class="k">u</span> undo</p>`;
+  $('#inb').innerHTML=html;
+  $('#inb').querySelectorAll('.it .t').forEach(renderMath);
+  $('#inb').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>decide(b.closest('.it'),b.dataset.a));
+  items().forEach((el,i)=>el.onclick=e=>{if(!e.target.closest('a,button')){SEL=i;mark();}});
+  SEL=Math.min(SEL,Math.max(0,items().length-1));mark(false);drawQueue();}
+function mark(scroll=true){items().forEach((el,i)=>el.classList.toggle('sel',i===SEL));const el=items()[SEL];if(el&&scroll)el.scrollIntoView({block:'nearest'});}
+
+async function decide(el,action){if(!el)return;const kind=el.dataset.kind,id=el.dataset.id,title=el.querySelector('.t').textContent;
+  el.classList.add('gone');
+  try{const r=await post('/api/inbox',{kind,id,action});D.counts=r.counts;D.queue=r.queue;
+    if(kind==='paper')D.papers=D.papers.filter(p=>p.id!==id);else D.talks=D.talks.filter(t=>t.id!==id);
+    LAST={kind,id};
+    setTimeout(draw,140);
+    const what={queue:'Queued',save:kind==='talk'?'Saved to Talks':'Saved to the library',dismiss:'Dismissed'}[action];
+    toast(`${what}: ${esc(title.slice(0,70))}`,4500,undo);}
+  catch(e){el.classList.remove('gone');toast(esc(e.message));}}
+async function undo(){if(!LAST)return;try{await post('/api/inbox',{kind:LAST.kind,id:LAST.id,action:'undo'});LAST=null;load();}catch(e){toast(esc(e.message));}}
+
+/* the reading queue: drag to reorder; Read opens the reader; ✓ marks it read */
+function drawQueue(){const Q=D.queue;
+  $('#que').innerHTML=tabHead('Reading queue','What you will read, in order. Drag to reorder.',`<span class="meta">${Q.length||''}</span>`)+
+    (Q.length?Q.map((p,i)=>`<div class="q" draggable="true" data-id="${esc(p.id)}"><span class="num">${i+1}</span><div class="bd">
+      <a class="t" href="/reader?paper=${encodeURIComponent(p.id)}">${esc(p.title)}</a>
+      <div class="m">${authorLinks(p.authors,2)}${p.year?', '+esc(p.year):''}${p.status==='reading'?' · reading':''}${p.highlights?' · '+p.highlights+' highlight'+(p.highlights>1?'s':''):''}</div></div>
+      <div class="acts">${i?`<button data-q="top" title="To the top">↑</button>`:''}<a href="/reader?paper=${encodeURIComponent(p.id)}" title="Read">Read</a><button data-q="read" title="Finished: mark it read">✓</button><button data-q="remove" title="Out of the queue (it stays in the library)">✕</button></div></div>`).join('')
+    :'<p class="empty">Nothing queued. <b>Queue</b> a paper here, or from a paper in the Library or the reader.</p>');
+  $('#que').querySelectorAll('.q .t').forEach(renderMath);
+  $('#que').querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{const id=b.closest('.q').dataset.id,a=b.dataset.q;
+    try{const r=a==='top'?await post('/api/inbox',{kind:'queue',id,action:'order',ids:[id,...D.queue.map(x=>x.id).filter(x=>x!==id)]}):await post('/api/inbox',{kind:'queue',id,action:a});
+      D.queue=r.queue;D.counts=r.counts;draw();if(a==='read')toast('Marked read.');}catch(e){toast(esc(e.message));}});
+  let dragId=null;
+  $('#que').querySelectorAll('.q').forEach(el=>{
+    el.ondragstart=e=>{dragId=el.dataset.id;el.classList.add('drag');e.dataTransfer.effectAllowed='move';};
+    el.ondragend=()=>{el.classList.remove('drag');$$('.q.over').forEach(x=>x.classList.remove('over'));};
+    el.ondragover=e=>{e.preventDefault();$$('.q.over').forEach(x=>x.classList.remove('over'));el.classList.add('over');};
+    el.ondrop=async e=>{e.preventDefault();if(!dragId||dragId===el.dataset.id)return;
+      const ids=D.queue.map(x=>x.id).filter(x=>x!==dragId);ids.splice(ids.indexOf(el.dataset.id),0,dragId);
+      try{const r=await post('/api/inbox',{kind:'queue',id:dragId,action:'order',ids});D.queue=r.queue;drawQueue();}catch(err){toast(esc(err.message));}};});}
+
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')||e.metaKey||e.ctrlKey||e.altKey)return;
+  const its=items(),el=its[SEL];
+  if(e.key==='j'||e.key==='ArrowDown'){e.preventDefault();SEL=Math.min(its.length-1,SEL+1);mark();}
+  else if(e.key==='k'||e.key==='ArrowUp'){e.preventDefault();SEL=Math.max(0,SEL-1);mark();}
+  else if(e.key==='q'&&el&&el.dataset.kind==='paper')decide(el,'queue');
+  else if(e.key==='s'&&el)decide(el,'save');
+  else if(e.key==='x'&&el)decide(el,'dismiss');
+  else if(e.key==='u')undo();
+  else if(e.key==='Enter'&&el){const a=el.dataset.kind==='paper'?el.querySelector('a[href^="/reader"]'):el.querySelector('a.t');if(a)location.href=a.href;}
+  else if(e.key==='o'&&el){const a=el.querySelector('a.t');if(a)window.open(a.href,'_blank');}});
+addEventListener('focus',()=>{if(D)load();});
+load();
+</script>
+</body>
+</html>

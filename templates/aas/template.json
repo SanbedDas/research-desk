@@ -1,0 +1,9 @@
+{
+  "name": "AAS journals (ApJ, AJ, ApJL, ApJS, PSJ)",
+  "category": "Astronomy",
+  "description": "AASTeX 7, the American Astronomical Society class.",
+  "main": "main.tex",
+  "order": 70,
+  "package": "aastex",
+  "engine": "pdflatex"
+}

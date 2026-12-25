@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logbook · Research Desk</title>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+/* Logbook (once Journal): a dated research log in your words, each day beside what the desk saw you do. */
+body{display:flex;flex-direction:column;gap:12px;padding:12px;overflow-y:auto}
+header{width:100%;max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:9px 12px 9px 4px}
+header h1{margin:0}
+.today{font-size:12.5px;color:var(--muted)}
+main{width:100%;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:980px){main{grid-template-columns:1fr}.side{order:-1}}
+.col{border-radius:var(--r-lg);padding:16px 22px 22px;min-width:0}
+.side{position:sticky;top:12px;padding:14px 16px}
+/* composer */
+.comp{padding:8px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg-2);margin:0 0 6px}
+.comp textarea{width:100%;min-height:96px;border:1px solid var(--line-2);border-radius:var(--r);padding:10px 12px;background:var(--surface);outline:none;
+  font:15px/1.6 var(--serif);color:var(--ink);resize:vertical}
+.comp textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft-2)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+select.inp,input.inp{border:1px solid var(--line-2);border-radius:var(--r);padding:4px 8px;background:var(--surface);font-size:12.5px;outline:none;color:var(--ink)}
+/* days */
+.day{margin-top:26px}
+.day h2{font:var(--t-sec);margin:0 0 2px;display:flex;gap:10px;align-items:baseline}
+.day h2 small{font:400 12px var(--sans);color:var(--faint)}
+.act{font-size:12px;color:var(--muted);margin:2px 0 8px;line-height:1.7}
+.act a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line-2)}.act a:hover{color:var(--accent-ink)}
+.act .sep{color:var(--faint);margin:0 6px}
+.ent{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--line)}
+.ent .when{font-size:11.5px;color:var(--faint);padding-top:3px}
+.ent .tx{font:15px/1.65 var(--serif);color:var(--ink);min-width:0}
+.ent .tx p{margin:0 0 6px}.ent .tx p:last-child{margin:0}
+.ent .pj{font-size:11.5px;margin-top:4px}.ent .pj a{color:var(--accent-ink);text-decoration:none}
+.ent .ea{display:none;gap:4px;margin-top:4px}.ent:hover .ea,.ent:focus-within .ea{display:flex}
+.ent .ea button{border:0;background:none;color:var(--faint);cursor:pointer;font-size:11.5px;padding:0 4px}.ent .ea button:hover{color:var(--ink)}
+.ent textarea{width:100%;min-height:90px;border:1px solid var(--accent);border-radius:var(--r);padding:8px 10px;font:14.5px/1.6 var(--serif);background:var(--surface);color:var(--ink);outline:none}
+.quiet{color:var(--faint);font-size:12.5px;padding:6px 0}
+/* side: calendar, search, filter, export */
+.cal h3,.side h3{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:14px 0 6px}
+.cal .mh{display:flex;align-items:center;justify-content:space-between;font:600 14px var(--serif)}
+.cal .mh button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:var(--r-sm)}.cal .mh button:hover{background:var(--chip-2)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px;text-align:center}
+.grid .wd{font-size:10px;color:var(--faint);padding:2px 0}
+.grid button{border:0;background:none;font-size:12px;color:var(--ink);padding:5px 0 7px;border-radius:var(--r-sm);cursor:pointer;position:relative}
+.grid button:hover{background:var(--chip-2)}
+.grid button.out{color:var(--faint)}
+.grid button.td{font-weight:700;color:var(--accent-ink)}
+.grid button.has::after{content:"";position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
+.side input.inp,.side select.inp{width:100%}
+.side .ex{display:flex;flex-direction:column;gap:4px}
+.side .ex a{font-size:12.5px;color:var(--accent-ink);text-decoration:none}.side .ex a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<header class="glass"><h1>Logbook</h1><span class="today" id="today"></span></header>
+<main>
+  <section class="col glass" id="log" aria-label="Your research logbook">
+    <div class="tab-head"><div class="th-t"><h2>Your research log</h2><p class="sub">What you did, day by day, beside what the desk saw you do. An entry with a project also goes on that project’s timeline.</p></div></div>
+    <div class="comp">
+      <textarea id="tx" placeholder="What did you do today? ⌘Enter adds it to the log."></textarea>
+      <div class="row"><input class="inp" type="date" id="dayIn" aria-label="Day">
+        <select class="inp" id="proj" aria-label="Research project (optional)" title="Optional: the entry also goes on this project’s timeline"><option value="">No project</option></select>
+        <span class="grow"></span><button class="btn primary" id="add">Add to log</button></div>
+    </div>
+    <div id="days"></div>
+  </section>
+  <aside class="col glass side" aria-label="Calendar, search and export">
+    <div class="cal" id="cal"></div>
+    <h3>Search</h3><input class="inp" id="q" type="search" placeholder="Search every entry">
+    <h3>Project</h3><select class="inp" id="pf"><option value="">All entries</option></select>
+    <h3>Export as Markdown</h3><div class="ex" id="ex"></div>
+  </aside>
+</main>
+<div id="toast" role="status"></div>
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(b||{})});
+  const j=await r.json().catch(()=>({error:'Bad response'}));if(!r.ok||j.error)throw new Error(j.error||'HTTP '+r.status);return j;};
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3000)}
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const TODAY=iso(new Date());
+const J={end:TODAY,data:null,month:new Date(),q:'',pf:''};
+try{J.lastProj=localStorage.getItem('rd.journal.proj')||'';}catch(_){}
+$('#today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('#dayIn').value=TODAY;$('#dayIn').max=TODAY;
+const long=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+const rel=d=>{const n=Math.round((new Date(TODAY+'T12:00')-new Date(d+'T12:00'))/864e5);return n===0?'Today':n===1?'Yesterday':n<7?n+' days ago':'';};
+
+async function load(){const start=iso(new Date(new Date(J.end+'T12:00')-29*864e5));
+  J.data=await (await fetch(J.q?'/api/journal?q='+encodeURIComponent(J.q):`/api/journal?start=${start}&end=${J.end}`)).json();J.start=start;draw();}
+function draw(){const d=J.data;
+  const opts=d.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.title)}</option>`).join('');
+  if($('#proj').options.length!==d.projects.length+1){$('#proj').innerHTML='<option value="">No project</option>'+opts;$('#proj').value=d.projects.some(p=>p.id===J.lastProj)?J.lastProj:'';}
+  if($('#pf').options.length!==d.projects.length+1){$('#pf').innerHTML='<option value="">All entries</option>'+opts;$('#pf').value=J.pf;}
+  const E=d.entries.filter(e=>!J.pf||e.project===J.pf);
+  const days=[...new Set([...E.map(e=>e.day),...(J.pf?[]:Object.keys(d.activity||{}))])].sort().reverse();
+  const box=$('#days');
+  if(J.q){box.innerHTML=`<div class="day"><h2>Entries with “${esc(J.q)}” <small>${E.length}</small></h2>${E.map(e=>entHTML(e,true)).join('')||'<p class="quiet">None.</p>'}</div>`;}
+  else box.innerHTML=days.length?days.map(day=>{const es=E.filter(e=>e.day===day),act=(d.activity||{})[day]||[];
+    return `<div class="day" id="d-${day}"><h2>${long(day)} <small>${rel(day)}</small></h2>
+      ${act.length&&!J.pf?`<div class="act">On the desk: ${act.map(a=>`<a href="${esc(a.url)}">${esc(a.text)}</a>`).join('<span class="sep">·</span>')}</div>`:''}
+      ${es.map(e=>entHTML(e)).join('')||'<p class="quiet">No entry. What came of it?</p>'}</div>`;}).join('')
+    +`<p class="quiet" style="margin-top:20px">Showing ${long(J.start)} to ${long(J.end)}. <a href="#" id="older">Earlier days</a>${J.end!==TODAY?' · <a href="#" id="newer">Back to today</a>':''}</p>`
+    :'<p class="quiet" style="margin-top:20px">Nothing yet. Write the first entry above: what you did today, an idea, a decision, a result.</p>';
+  box.querySelectorAll('.tx,.act').forEach(el=>{renderMath(el);});
+  box.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>edit(b.dataset.ed));
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this entry?'+(J.data.entries.find(e=>e.id===b.dataset.del)?.project?' It also leaves the project timeline.':'')))return;
+    try{await post('/api/journal/delete',{id:b.dataset.del});load();}catch(e){toast(e.message);}});
+  const o=$('#older');if(o)o.onclick=e=>{e.preventDefault();J.end=iso(new Date(new Date(J.start+'T12:00')-864e5));load();};
+  const n=$('#newer');if(n)n.onclick=e=>{e.preventDefault();J.end=TODAY;load();};
+  drawCal();drawExport();}
+function entHTML(e,withDay){return `<div class="ent" data-id="${esc(e.id)}"><div class="when">${withDay?esc(e.day)+'<br>':''}${esc((e.at||'').slice(11,16))}</div>
+  <div><div class="tx">${md(e.body)}</div>${e.project_title?`<div class="pj"><a href="/research?p=${encodeURIComponent(e.project)}&view=timeline">◆ ${esc(e.project_title)}</a></div>`:''}
+  <div class="ea"><button data-ed="${esc(e.id)}">Edit</button><button data-del="${esc(e.id)}">Delete</button></div></div></div>`;}
+function edit(id){const e=J.data.entries.find(x=>x.id===id),el=document.querySelector(`.ent[data-id="${id}"] > div:last-child`);if(!e||!el)return;
+  el.innerHTML=`<textarea>${esc(e.body)}</textarea><div class="row"><select class="inp" data-f="project"><option value="">No project</option>${J.data.projects.map(p=>`<option value="${esc(p.id)}" ${p.id===e.project?'selected':''}>${esc(p.title)}</option>`).join('')}</select>
+    <span class="grow"></span><button class="btn" data-x>Cancel</button><button class="btn primary" data-s>Save</button></div>`;
+  const ta=el.querySelector('textarea');ta.focus();
+  const save=async()=>{try{await post('/api/journal/save',{id,body:ta.value,project:el.querySelector('[data-f=project]').value});load();}catch(err){toast(err.message);}};
+  el.querySelector('[data-s]').onclick=save;el.querySelector('[data-x]').onclick=draw;
+  ta.onkeydown=ev=>{if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)){ev.preventDefault();save();}if(ev.key==='Escape')draw();};}
+async function add(){const body=$('#tx').value.trim();if(!body){$('#tx').focus();return;}
+  try{const proj=$('#proj').value;await post('/api/journal/save',{body,project:proj,day:$('#dayIn').value||TODAY});
+    try{localStorage.setItem('rd.journal.proj',proj);localStorage.removeItem('rd.journal.draft');}catch(_){}J.lastProj=proj;
+    $('#tx').value='';toast(proj?'Added, and on the project’s timeline.':'Added.');if($('#dayIn').value>J.end||$('#dayIn').value<J.start)J.end=$('#dayIn').value>TODAY?TODAY:$('#dayIn').value;load();}
+  catch(e){toast(e.message);}}
+$('#add').onclick=add;
+$('#tx').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();add();}};
+$('#tx').oninput=()=>{try{localStorage.setItem('rd.journal.draft',$('#tx').value)}catch(_){}};  // a half-written entry survives a reload
+try{$('#tx').value=localStorage.getItem('rd.journal.draft')||'';}catch(_){}
+let qT=null;$('#q').oninput=()=>{clearTimeout(qT);qT=setTimeout(()=>{J.q=$('#q').value.trim();load();},250);};
+$('#pf').onchange=()=>{J.pf=$('#pf').value;draw();};
+
+/* calendar: a dot on days with entries; a day opens the 30 days up to it */
+function drawCal(){const m=J.month,y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1),start=new Date(y,mo,1-((first.getDay()+6)%7)),marks=J.data.days||{};
+  let cells='';for(let i=0;i<42;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=iso(d);
+    cells+=`<button data-day="${k}" class="${d.getMonth()!==mo?'out':''} ${k===TODAY?'td':''} ${marks[k]?'has':''}" ${k>TODAY?'disabled':''} title="${marks[k]?marks[k]+' entr'+(marks[k]>1?'ies':'y'):''}">${d.getDate()}</button>`;}
+  $('#cal').innerHTML=`<div class="mh"><button id="pm" aria-label="Previous month">‹</button>${m.toLocaleDateString(undefined,{month:'long',year:'numeric'})}<button id="nm" aria-label="Next month">›</button></div>
+    <div class="grid">${['M','T','W','T','F','S','S'].map(w=>`<span class="wd">${w}</span>`).join('')}${cells}</div>`;
+  $('#pm').onclick=()=>{J.month=new Date(y,mo-1,1);drawCal();};$('#nm').onclick=()=>{J.month=new Date(y,mo+1,1);drawCal();};
+  $('#cal').querySelectorAll('[data-day]').forEach(b=>b.onclick=async()=>{const k=b.dataset.day;$('#dayIn').value=k;J.q='';$('#q').value='';
+    if(k<J.start||k>J.end){J.end=iso(new Date(Math.min(new Date(k+'T12:00').getTime()+7*864e5,new Date(TODAY+'T12:00').getTime())));await load();}
+    const el=document.getElementById('d-'+k);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else toast('Nothing on '+long(k)+'. The entry box is set to that day.');});}
+function drawExport(){const t=new Date(TODAY+'T12:00'),mon=new Date(t-((t.getDay()+6)%7)*864e5),m1=new Date(t.getFullYear(),t.getMonth(),1);
+  const link=(s,e,n)=>`<a href="/api/journal/export?start=${s}&end=${e}">${n}</a>`;
+  $('#ex').innerHTML=link(iso(mon),TODAY,'This week')+link(iso(m1),TODAY,'This month')+link(J.start,J.end,'The days shown')+link('2000-01-01',TODAY,'Everything');}
+addEventListener('focus',()=>{if(J.data&&!document.activeElement.matches('textarea'))load();});
+load();
+</script>
+</body>
+</html>

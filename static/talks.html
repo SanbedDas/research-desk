@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talks · Research Desk</title>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+/* Talks: the Library's frame (a glass header, shelves on the left, the list, a detail panel on the right) for talks,
+   lectures and podcast episodes. The server side is talks.py. */
+body{display:flex;flex-direction:column;gap:12px;padding:12px;font-size:14px;line-height:1.55;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 16px;border-radius:var(--r-lg);flex-wrap:wrap}
+header h1{font:600 20px/1 var(--serif);margin:0;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.count{font-size:12.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inp{border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r);padding:6px 10px;outline:none;font-size:13px;min-width:0}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+
+.seg{display:inline-flex;padding:3px;border-radius:var(--r-lg);background:var(--glass-3);border:1px solid var(--line);gap:2px}
+.seg button{border:0;background:none;color:var(--muted);font-size:12.5px;padding:4px 12px;border-radius:var(--r);cursor:pointer}
+.seg button.on{background:var(--chip-2);color:var(--ink);box-shadow:0 0 0 1px var(--line-2) inset}
+.navl{font-size:12.5px;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:var(--r)}.navl:hover{color:var(--ink);background:var(--chip-2)}
+
+main{flex:1;display:flex;gap:12px;min-height:0}
+.panel{border-radius:var(--r-lg);min-height:0;overflow-y:auto}
+#filters{width:220px;flex:none;padding:14px}
+#filters h3{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:6px 4px 6px}
+#filters h3+h3,#filters .f+h3{margin-top:16px}
+.f{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;border-radius:var(--r);cursor:pointer;font-size:13.5px;color:var(--muted)}
+.f span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f:hover{background:var(--chip-2);color:var(--ink)} .f.on{background:var(--chip-2);color:var(--ink);box-shadow:0 0 0 1px var(--line-2) inset}
+.f .n{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+#list{flex:1;padding:12px 14px;min-width:0}
+.it{display:flex;gap:14px;padding:14px 14px 13px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;cursor:pointer;
+  transition:background .15s,border-color .15s;align-items:flex-start}
+.it:hover{background:var(--chip)} .it.on{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+.th{flex:none;width:128px;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:var(--chip-2);border:1px solid var(--line);display:grid;place-items:center;
+  font:600 10.5px var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.th.sq{width:72px;aspect-ratio:1}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.bd{flex:1;min-width:0}
+.it .t{font:600 16px/1.35 var(--serif);margin:0 0 4px}
+.it .m{font-size:12.5px;color:var(--muted)}
+.it .nt{font-size:13px;color:var(--faint);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg{display:inline-block;font-size:11px;border-radius:999px;padding:0 8px;margin:4px 4px 0 0;background:var(--chip-2);border:1px solid var(--line);color:var(--accent-ink)}
+.kind{font:500 10.5px var(--sans);border-radius:999px;padding:0 7px;border:1px solid var(--line-2);color:var(--muted);margin-left:6px;vertical-align:2px;white-space:nowrap}
+.kind.new{border-color:transparent;background:var(--grad);color:#fff}
+.kind.pick{color:var(--ok);border-color:currentColor}
+.star{flex:none;border:0;background:none;color:var(--faint);font-size:17px;cursor:pointer;padding:2px 6px;border-radius:var(--r);line-height:1}
+.star:hover{color:var(--ink);background:var(--chip-2)} .star.on{color:#d6aa3c}
+.empty{color:var(--muted);padding:30px 14px;text-align:center}
+.empty b{display:block;color:var(--ink);font:600 16px var(--serif);margin-bottom:4px}
+
+#detail{width:460px;flex:none;padding:18px 18px 30px}
+#detail h2{font:var(--t-item);margin:0 0 6px}
+#detail .m{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+#detail label{display:block;font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:14px 0 6px}
+.player{width:100%;aspect-ratio:16/9;border:0;border-radius:var(--r-lg);background:#000;display:block;margin:2px 0 12px;box-shadow:var(--shadow)}
+audio{width:100%;margin:2px 0 12px}
+.cover{width:100%;max-height:240px;object-fit:cover;border-radius:var(--r-lg);margin:2px 0 12px;display:block}
+#notes{width:100%;min-height:170px;resize:vertical;border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r-lg);padding:10px 12px;
+  font:13px/1.55 var(--mono);color:var(--ink);outline:none}
+#notes:focus,#tags:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+#tags{width:100%}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.abs{font-size:13.5px;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
+.saved{font-size:11.5px;color:var(--faint);text-transform:none;letter-spacing:0;font-weight:400}
+
+#sourcesView{flex:1;padding:16px 18px;min-width:0}
+#sourcesView h2{font:var(--t-sec);margin:0 0 4px}
+.src{display:flex;gap:12px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.src .bd .t{font:600 14.5px/1.35 var(--serif)}
+.src .err{color:var(--red);font-size:12px}
+.tog{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tog input{accent-color:var(--accent)}
+.addsrc{display:flex;gap:8px;margin:12px 0 8px;flex-wrap:wrap}.addsrc .inp{flex:1 1 320px}
+@media (max-width:1100px){#filters{display:none}}
+@media (max-width:900px){#detail{position:fixed;inset:12px 12px 12px auto;width:min(460px,calc(100vw - 24px));z-index:5;background:var(--glass-2)}}
+#filters .fh{display:flex;align-items:center;justify-content:space-between}
+#filters .fh button{border:0;background:none;color:var(--faint);cursor:pointer;font-size:14px;padding:0 4px}
+.f.fo .fx{display:none;margin-left:auto}.f.fo:hover .fx{display:inline-flex}
+.f.fo .fx button{border:0;background:none;color:var(--faint);cursor:pointer;padding:0 3px;font-size:11.5px}
+.f.drop{outline:2px dashed var(--accent);outline-offset:-2px}
+.fieldadd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-lg)}.fieldadd .meta{flex-basis:100%}
+.tps{display:flex;flex-direction:column;gap:6px;margin-top:8px}.tp{display:grid;grid-template-columns:minmax(120px,200px) 1fr auto;gap:6px}
+@media (max-width:640px){.tp{grid-template-columns:1fr auto}.tp .tt{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="glass">
+  <h1><span class="logo"></span>Talks</h1>
+  <span class="count" id="count" data-collapse="3"></span>
+  <span class="grow"></span>
+  <div class="seg" id="view" data-collapse="3"><button data-v="discover" class="on">Discover</button><button data-v="library">Saved</button><button data-v="sources">Sources</button></div>
+  <button class="btn" id="refreshBtn" data-collapse="2" title="Check every source for new videos and episodes now">Check for new</button>
+  <a class="btn" id="exportBtn" data-collapse="2" href="/api/talks/export" title="Save your saved talks as a Markdown file">Export</a>
+  <a class="navl" href="/desk">Desk</a><a class="navl" href="/library">Library</a><a class="navl" href="/feynman">Chat</a><a class="navl" href="/equations">Equations</a><a class="navl" href="/write">Write</a><a class="navl" href="/journals">Journals</a><a class="navl" href="/help" title="How to use Research Desk">Guide</a>
+</header>
+<main>
+  <aside id="filters" class="panel glass"></aside>
+  <section id="list" class="panel glass" data-disclose="search" data-disclose-src="the YouTube channels and podcast feeds you chose"><div id="tHead"></div>
+    <div class="tab-bar"><input class="inp" id="q" type="search" placeholder="Search titles, speakers, notes" aria-label="Search talks">
+      <input class="inp" id="addRef" type="url" placeholder="Save a link: YouTube, podcast, talk page" aria-label="Save a link" style="flex:0 1 280px"><button class="btn primary" id="addBtn">Save</button></div>
+    <div id="items"></div></section>
+  <section id="sourcesView" class="panel glass" hidden></section>
+  <aside id="detail" class="panel glass" hidden></aside>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>addEventListener('DOMContentLoaded',()=>makeResizable(document.querySelector('#detail'),'talks',340,820));</script>
+<script>
+const $=s=>document.querySelector(s);
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3500)}
+async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({error:'Bad response'}));if(!r.ok||j.error)throw new Error(j.error||'HTTP '+r.status);return j;}
+const KIND={video:'Video',podcast:'Podcast',talk:'Talk',series:'Lecture series'};
+const STATUS=[['queue','To watch'],['done','Watched'],['fav','Favourite']];
+let S={view:'discover',shelf:'all',topic:'',source:'',folder:'',folders:[],sel:null,items:{discover:[],library:[]},sources:[],state:null};
+try{S.view=localStorage.getItem('talks.view')||'discover'}catch(e){}
+{const v=new URLSearchParams(location.search).get('view');if(['discover','library','sources'].includes(v))S.view=v;}
+
+const tagsOf=s=>String(s||'').split(',').map(t=>t.trim()).filter(Boolean);
+const day=s=>{if(!s)return '';const d=new Date(s.length<=10?s+'T00:00:00Z':s+(s.endsWith('Z')||s.includes('+')?'':'Z'));
+  return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});};
+const ytId=u=>{const m=String(u||'').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);return m?m[1]:null;};
+const isNew=it=>!it.pick&&S.state&&S.state.last&&it.found_at>=S.state.last.started&&S.state.last.new_items>0;
+const pool=()=>S.items[S.view==='library'?'library':'discover'];
+const savedIds=()=>new Set(S.items.library.map(x=>x.id));
+
+/* ------------------------------------------------ data */
+async function loadState(){S.state=await (await fetch('/api/talks/state')).json();drawCount();}
+async function loadItems(which){
+  const v=which||(S.view==='library'?'library':'discover');
+  S.items[v]=(await (await fetch('/api/talks/items?view='+v)).json()).items;
+}
+async function loadFolders(){S.folders=(await (await fetch('/api/talks/folders')).json()).folders||[];
+  if(S.folder&&S.folder!=='__none'&&!S.folders.some(f=>f.id===S.folder))S.folder='';}
+async function loadAll(){await Promise.all([loadState(),loadItems('discover'),loadItems('library'),loadFolders()]);draw();}
+const folderName=id=>(S.folders.find(f=>f.id===id)||{}).name||'';
+async function folderCall(path,body){try{const r=await post('/api/talks/'+path,body);S.folders=r.folders||S.folders;return r;}catch(e){toast(e.message);return null;}}
+async function newFolder(){const name=prompt('New folder name');if(!name||!name.trim())return null;const r=await folderCall('folder',{name});return r&&r.folder;}
+async function fileTalk(id,folder){try{await update(id,{folder});toast(folder?'Filed in '+folderName(folder)+'.':'Taken out of its folder.');draw();if(S.sel===id)openDetail(id);}catch(e){toast(e.message)}}
+function exportHref(){return S.view==='library'&&S.folder?'/api/talks/export?folder='+encodeURIComponent(S.folder==='__none'?'':S.folder):'/api/talks/export';}
+async function loadSources(){S.sources=(await (await fetch('/api/talks/sources')).json()).sources;drawSources();}
+
+function drawCount(){
+  const st=S.state;if(!st)return;
+  const r=st.check;
+  if(r.running){$('#count').textContent=`Checking sources… ${r.done}/${r.total}`;return;}
+  const n=S.view==='library'?st.counts.library:S.view==='sources'?st.counts.sources:st.counts.discover;
+  const what=S.view==='library'?'saved':S.view==='sources'?'sources':'talks and episodes';
+  const last=st.last?`checked ${day(st.last.finished||st.last.started)}`:'not checked yet';
+  $('#count').textContent=`${n} ${what} · ${last} · checked again every ${st.refresh_days===7?'week':st.refresh_days+' days'}`;
+}
+
+/* ------------------------------------------------ shelves */
+const SHELVES={
+  discover:[['all','Everything',()=>true],['new','New this week',isNew],['pick','Picks to start with',it=>it.pick===1],
+    ['video','Videos',it=>it.kind==='video'],['podcast','Podcasts',it=>it.kind==='podcast'],['talk','Talks and series',it=>it.kind==='talk'||it.kind==='series']],
+  library:[['all','Everything',()=>true],['queue','To watch',it=>it.status==='queue'],['done','Watched',it=>it.status==='done'],['fav','Favourites',it=>it.status==='fav']]};
+function shelfFn(){return (SHELVES[S.view].find(s=>s[0]===S.shelf)||SHELVES[S.view][0])[2];}
+function itemTopics(it){return [...new Set([...tagsOf(it.topics),...(S.view==='library'?tagsOf(it.tags):[])])];}
+function matches(it){const q=$('#q').value.trim().toLowerCase();
+  return !q||[it.title,it.speaker,it.source_name,it.summary,it.notes,it.tags,it.topics].some(x=>String(x||'').toLowerCase().includes(q));}
+function inFolder(it){return S.view!=='library'||!S.folder||(S.folder==='__none'?!it.folder:it.folder===S.folder);}
+function shown(){const f=shelfFn();
+  return pool().filter(it=>f(it)&&inFolder(it)&&(!S.topic||itemTopics(it).includes(S.topic))&&(!S.source||it.source_name===S.source)&&matches(it));}
+
+function drawFilters(){
+  const P=pool(),count=f=>P.filter(f).length;
+  const topics={},sources={};
+  P.forEach(it=>{itemTopics(it).forEach(t=>topics[t]=(topics[t]||0)+1);if(it.source_name)sources[it.source_name]=(sources[it.source_name]||0)+1;});
+  const list=(obj,key,cur)=>Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="f ${cur===k?'on':''}" data-${key}="${esc(k)}"><span>${esc(k)}</span><span class="n">${n}</span></div>`).join('');
+  const L=S.items.library,fRow=(id,name,n,own)=>`<div class="f fo ${S.folder===id?'on':''}" data-fo="${esc(id)}" data-drop="1"><span>${id==='__none'?'◌':'▸'} ${esc(name)}</span>
+      <span class="fx">${own?`<button data-fr="${esc(id)}" title="Rename folder">✎</button><button data-fd="${esc(id)}" title="Delete folder (its talks stay saved)">✕</button>`:''}</span><span class="n">${n}</span></div>`;
+  const foldersHTML=S.view!=='library'?'':`<h3 class="fh">Folders<button id="foAdd" title="New folder">+</button></h3>
+    ${S.folders.map(f=>fRow(f.id,f.name,L.filter(x=>x.folder===f.id).length,true)).join('')}
+    ${S.folders.length?fRow('__none','Not in a folder',L.filter(x=>!x.folder).length):'<p class="meta" style="padding:0 8px;margin:0">Make folders for courses, journal clubs or projects, then drag saved talks onto them.</p>'}`;
+  $('#filters').innerHTML=`<h3>Shelves</h3>${SHELVES[S.view].map(([k,n,f])=>`<div class="f ${S.shelf===k&&!S.topic&&!S.source?'on':''}" data-s="${k}"><span>${n}</span><span class="n">${count(f)}</span></div>`).join('')}
+    ${foldersHTML}
+    <h3>Topics</h3>${list(topics,'t',S.topic)||'<p class="meta" style="padding:0 8px">No topics yet.</p>'}
+    <h3>From</h3>${list(sources,'src',S.source)}`;
+  $('#filters').querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>{S.shelf=e.dataset.s;S.topic='';S.source='';draw();});
+  $('#filters').querySelectorAll('[data-fo]').forEach(e=>{
+    e.onclick=ev=>{if(ev.target.closest('button'))return;S.folder=S.folder===e.dataset.fo?'':e.dataset.fo;draw();};
+    e.ondragover=ev=>{if([...ev.dataTransfer.types].includes('text/x-talk')){ev.preventDefault();e.classList.add('drop');}};
+    e.ondragleave=()=>e.classList.remove('drop');
+    e.ondrop=ev=>{ev.preventDefault();e.classList.remove('drop');const id=ev.dataTransfer.getData('text/x-talk');if(id)fileTalk(id,e.dataset.fo==='__none'?'':e.dataset.fo);};});
+  $('#filters').querySelectorAll('[data-fr]').forEach(b=>b.onclick=async()=>{const name=prompt('Rename folder',folderName(b.dataset.fr));
+    if(name&&name.trim()&&await folderCall('folder',{id:b.dataset.fr,name}))draw();});
+  $('#filters').querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{const k=S.items.library.filter(x=>x.folder===b.dataset.fd).length;
+    if(!confirm(`Delete the folder "${folderName(b.dataset.fd)}"?${k?` Its ${k} talk${k>1?'s stay':' stays'} saved.`:''}`))return;
+    if(await folderCall('folder-delete',{id:b.dataset.fd})){S.items.library.forEach(x=>{if(x.folder===b.dataset.fd)x.folder='';});if(S.folder===b.dataset.fd)S.folder='';draw();}});
+  const fa=$('#foAdd');if(fa)fa.onclick=async()=>{const f=await newFolder();if(f){S.folder=f.id;draw();}};
+  $('#exportBtn').href=exportHref();$('#exportBtn').title=S.view==='library'&&S.folder?'Save the talks in this folder as a Markdown file':'Save your saved talks as a Markdown file';
+  $('#filters').querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{S.topic=S.topic===e.dataset.t?'':e.dataset.t;draw();});
+  $('#filters').querySelectorAll('[data-src]').forEach(e=>e.onclick=()=>{S.source=S.source===e.dataset.src?'':e.dataset.src;draw();});
+}
+
+/* ------------------------------------------------ list */
+function thumb(it){const sq=it.kind==='podcast';
+  const label=esc(KIND[it.kind]||'Link');
+  return `<div class="th ${sq?'sq':''}">${it.thumb?`<img src="${esc(it.thumb)}" alt="" loading="lazy" onerror="this.replaceWith('${label}')">`:label}</div>`;}
+function meta(it){return [it.speaker,it.source_name,day(it.published),it.duration].filter(Boolean).map(esc).join(' · ');}
+const VIEW_NOTE={discover:['Discover','New talks, lectures and episodes from your sources, on your topics.'],library:['Saved','The talks you saved, by shelf and folder.']};
+function drawList(){
+  const items=shown(),saved=savedIds(),[vt,vn]=VIEW_NOTE[S.view]||VIEW_NOTE.discover;
+  const shelf=(SHELVES[S.view].find(s=>s[0]===S.shelf)||SHELVES[S.view][0])[1];
+  const where=S.topic?'Topic: '+S.topic:S.source?'Source: '+S.source:S.view==='library'&&S.folder?(S.folder==='__none'?'Not in a folder':'Folder: '+folderName(S.folder)):shelf;
+  $('#tHead').innerHTML=tabHead(esc(vt)+(where&&where!=='Everything'?' · '+esc(where):''),esc(vn),`<span class="meta">${items.length} of ${pool().length}</span>`);
+  $('#items').innerHTML=items.map(it=>`<div class="it ${S.sel===it.id?'on':''}" data-id="${esc(it.id)}" draggable="true">
+      ${thumb(it)}
+      <div class="bd"><div class="t">${esc(it.title)}<span class="kind">${esc(KIND[it.kind]||'Link')}</span>${isNew(it)?'<span class="kind new">New</span>':''}${it.pick&&S.view==='discover'?'<span class="kind pick">Pick</span>':''}${S.view==='library'?`<span class="kind">${esc((STATUS.find(s=>s[0]===it.status)||[])[1]||'')}</span>`:''}</div>
+        <div class="m">${meta(it)}${S.view==='library'&&it.folder&&!S.folder?` · ▸ ${esc(folderName(it.folder))}`:''}</div>
+        ${itemTopics(it).map(t=>`<span class="tg">${esc(t)}</span>`).join('')}
+        ${S.view==='library'&&it.notes?`<div class="nt">${esc(it.notes.replace(/\s+/g,' ').slice(0,160))}</div>`:''}</div>
+      <button class="star ${saved.has(it.id)?'on':''}" data-star="${esc(it.id)}" title="${saved.has(it.id)?'Saved':'Save it'}" aria-label="Save">${saved.has(it.id)?'★':'☆'}</button>
+    </div>`).join('')||emptyHTML();
+  $('#items').querySelectorAll('[data-id]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('[data-star]'))return;openDetail(e.dataset.id);});
+  $('#items').querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>toggleSave(b.dataset.star));
+  $('#items').querySelectorAll('[data-id]').forEach(e=>e.ondragstart=ev=>{ev.dataTransfer.setData('text/x-talk',e.dataset.id);ev.dataTransfer.effectAllowed='move';});
+}
+function emptyHTML(){
+  if(S.view==='library'&&!S.items.library.length)return `<div class="empty"><b>Nothing saved yet</b>Press ☆ on anything in Discover, or paste a link in “Save a link” above.</div>`;
+  if(!pool().length)return `<div class="empty"><b>Nothing here yet</b>Press “Check for new” to look through your sources.</div>`;
+  return `<div class="empty"><b>Nothing matches</b>Clear the search, or pick another shelf or topic.</div>`;
+}
+
+/* ------------------------------------------------ saving */
+function find(id){return S.items.discover.find(x=>x.id===id)||S.items.library.find(x=>x.id===id);}
+function replace(it){for(const k of ['discover','library']){const i=S.items[k].findIndex(x=>x.id===it.id);if(i>=0)S.items[k][i]=it;}
+  const inLib=S.items.library.findIndex(x=>x.id===it.id);
+  if(it.saved&&inLib<0)S.items.library.unshift(it);if(!it.saved&&inLib>=0)S.items.library.splice(inLib,1);
+  if(it.hidden)S.items.discover=S.items.discover.filter(x=>x.id!==it.id);}
+async function update(id,fields){const it=await post('/api/talks/item/'+encodeURIComponent(id),fields);replace(it);loadState();return it;}
+async function toggleSave(id){const it=find(id);if(!it)return;
+  try{await update(id,{saved:it.saved?0:1});toast(it.saved?'Removed from Saved.':'Saved.');draw();}catch(e){toast(e.message)}}
+
+$('#addBtn').onclick=async()=>{const v=$('#addRef').value.trim();if(!v)return;
+  $('#addBtn').disabled=true;$('#addBtn').textContent='Saving…';
+  try{const it=await post('/api/talks/add',{url:v,folder:S.view==='library'&&S.folder&&S.folder!=='__none'?S.folder:undefined});$('#addRef').value='';replace(it);toast('Saved: '+it.title);
+    setView('library');S.shelf='all';draw();openDetail(it.id);loadState();}
+  catch(e){toast(e.message)}finally{$('#addBtn').disabled=false;$('#addBtn').textContent='Save';}};
+$('#addRef').onkeydown=e=>{if(e.key==='Enter')$('#addBtn').click()};
+
+/* ------------------------------------------------ detail panel: watch or listen here, keep notes */
+function player(it){
+  const vid=ytId(it.url);
+  if(vid)return `<iframe class="player" src="https://www.youtube-nocookie.com/embed/${vid}?rel=0" title="${esc(it.title)}" referrerpolicy="strict-origin-when-cross-origin"
+    allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  if(it.media_url)return `${it.thumb?`<img class="cover" src="${esc(it.thumb)}" alt="" onerror="this.remove()">`:''}<audio controls preload="none" src="${esc(it.media_url)}"></audio>`;
+  return it.thumb?`<img class="cover" src="${esc(it.thumb)}" alt="" onerror="this.remove()">`:'';
+}
+function openDetail(id){
+  const it=find(id);const d=$('#detail');if(!it){d.hidden=true;S.sel=null;return;}
+  S.sel=id;document.querySelectorAll('.it').forEach(e=>e.classList.toggle('on',e.dataset.id===id));
+  d.hidden=false;
+  d.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><h2>${esc(it.title)}</h2><button class="icon" id="dClose" aria-label="Close">✕</button></div>
+    <div class="m">${meta(it)} · <span class="kind" style="margin:0">${esc(KIND[it.kind]||'Link')}</span></div>
+    ${player(it)}
+    <div class="row"><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">Open ↗</a>
+      <a class="btn" href="/feynman?q=${encodeURIComponent(`About this ${(KIND[it.kind]||'talk').toLowerCase()}: "${it.title}"${it.speaker?' by '+it.speaker:''} ${it.url}\n\n`)}" title="Start a chat about it">Ask Feynman</a>
+      <button class="btn ${it.saved?'':'primary'}" id="dSave">${it.saved?'Unsave':'Save'}</button>
+      ${!it.saved&&!it.pick?'<button class="btn" id="dHide" title="Hide it from Discover">Not for me</button>':''}</div>
+    ${it.saved?`<label for="dFolder">Folder</label><select class="inp" id="dFolder" style="width:100%"><option value="">Not in a folder</option>${S.folders.map(f=>`<option value="${esc(f.id)}" ${it.folder===f.id?'selected':''}>▸ ${esc(f.name)}</option>`).join('')}<option value="__new">+ New folder…</option></select>
+    <label>Status</label><div class="seg" id="dStatus">${STATUS.map(([k,n])=>`<button data-st="${k}" class="${it.status===k?'on':''}">${n}</button>`).join('')}</div>
+    <label for="tags">Tags</label><input class="inp" id="tags" value="${esc(it.tags||'')}" placeholder="comma separated, e.g. MIPS, for journal club">
+    <label for="notes">Notes <span class="saved" id="savedNote"></span></label>
+    <textarea id="notes" placeholder="Your notes: key ideas, timestamps like 23:10, papers to follow up.">${esc(it.notes||'')}</textarea>`:''}
+    ${it.topics?`<label>Topics</label>${tagsOf(it.topics).map(t=>`<span class="tg">${esc(t)}</span>`).join('')}`:''}
+    ${it.summary?`<label>About</label><div class="abs">${esc(it.summary)}</div>`:''}`;
+  $('#dClose').onclick=()=>{d.hidden=true;S.sel=null;drawList();};
+  $('#dSave').onclick=async()=>{await toggleSave(it.id);openDetail(it.id);};
+  if($('#dHide'))$('#dHide').onclick=async()=>{await update(it.id,{hidden:1});d.hidden=true;S.sel=null;toast('Hidden from Discover.');draw();};
+  if($('#dFolder'))$('#dFolder').onchange=async e=>{let v=e.target.value;
+    if(v==='__new'){const f=await newFolder();if(!f){e.target.value=it.folder||'';return;}v=f.id;}fileTalk(it.id,v);};
+  d.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{await update(it.id,{status:b.dataset.st});openDetail(it.id);drawFilters();drawList();});
+  const save=async(field,value)=>{if((it[field]||'')===value)return;try{await update(it.id,{[field]:value});
+    const s=$('#savedNote');if(s){s.textContent='Saved';setTimeout(()=>{const x=$('#savedNote');if(x)x.textContent=''},1500);}drawFilters();drawList();}catch(e){toast(e.message)}};
+  if($('#notes')){let timer;$('#notes').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>save('notes',$('#notes').value),1200);};
+    $('#notes').onblur=()=>{clearTimeout(timer);save('notes',$('#notes').value);};}
+  if($('#tags')){$('#tags').onblur=()=>save('tags',tagsOf($('#tags').value).join(', '));$('#tags').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};}
+}
+
+/* ------------------------------------------------ topics: the keywords that decide what is kept (no AI; talks.score) */
+let TOPICS=null;
+async function drawTopics(){const box=$('#topicsBox');if(!box)return;
+  if(!TOPICS)TOPICS=await fetch('/api/talks/topics').then(r=>r.json()).catch(()=>null);if(!TOPICS){box.innerHTML='';return;}
+  const T=TOPICS,rows=Object.entries(T.topics);
+  box.innerHTML=`<h3 style="margin:18px 0 4px">Your topics</h3>
+    <div class="meta">A talk or episode is kept when its title or description names these keywords (more if in the title). ${T.custom?'These are your own topics.':'These are the starter topics (only the general “giving talks” one). Make them yours: fill them from your research profile, add a field’s channels and topics above, or write your own.'}</div>
+    <div class="tps">${rows.map(([n,t],i)=>`<div class="tp" data-i="${i}"><input class="inp tn" value="${esc(n)}" placeholder="Topic name"><input class="inp tt" value="${esc(t.terms.join(', '))}" placeholder="Keywords, separated by commas"><button class="btn" data-rmt="${i}" title="Remove this topic">✕</button></div>`).join('')}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="tpAdd">+ Topic</button><button class="btn" id="tpProf" title="One topic per search term in Profile › Feed set-up">Fill from my research profile</button>
+      ${T.custom?'<button class="btn" id="tpReset">Back to the starter topics</button>':''}<span class="grow"></span><button class="btn primary" id="tpSave">Save topics</button></div>`;
+  const read=()=>Object.fromEntries([...box.querySelectorAll('.tp')].map(r=>[r.querySelector('.tn').value.trim(),r.querySelector('.tt').value.split(',').map(x=>x.trim()).filter(Boolean)]).filter(([n,t])=>n&&t.length));
+  box.querySelector('#tpAdd').onclick=()=>{T.topics=Object.assign(read(),{'':{terms:[]}});drawTopics();box.querySelector('.tp:last-child .tn').focus();};
+  box.querySelectorAll('[data-rmt]').forEach(b=>b.onclick=()=>{b.closest('.tp').remove();});
+  box.querySelector('#tpProf').onclick=()=>{if(!Object.keys(T.from_profile).filter(k=>k!=='giving talks').length)return toast('Add search terms in Profile › Feed set-up on the Desk first.');
+    T.topics=Object.fromEntries(Object.entries(T.from_profile).map(([k,v])=>[k,{terms:v.terms}]));drawTopics();toast('Filled from your profile. Edit them if you like, then Save topics.');};
+  const save=async(body,msg)=>{try{const r=await post('/api/talks/topics',body);TOPICS=null;toast(msg+(r.dropped?` ${r.dropped} talk${r.dropped===1?'':'s'} that no longer fit were removed (saved ones stay).`:'')+' Press “Check for new” to fetch talks on them.',6000);
+      await loadAll();drawTopics();}catch(e){toast(e.message);}};
+  box.querySelector('#tpSave').onclick=()=>save({topics:read()},'Topics saved.');
+  if(box.querySelector('#tpReset'))box.querySelector('#tpReset').onclick=()=>save({reset:true},'Back to the starter topics.');}
+/* ------------------------------------------------ sources */
+function drawSources(){
+  const v=$('#sourcesView');
+  v.innerHTML=`${tabHead('Sources','Research Desk checks these once a week, with its scheduled refresh. From channels that post on every subject it keeps only the talks and episodes on your topics.')}
+    <div class="addsrc tab-bar"><input class="inp" id="srcRef" placeholder="A YouTube channel (https://www.youtube.com/@ICTStalks), a podcast feed, an Apple Podcasts link, or a podcast's name">
+      <button class="btn primary" id="srcAdd">Add source</button></div>
+    <div class="fieldadd"><b>Channels for your field</b> <select class="inp" id="fldSel"><option value="">Choose a field…</option></select>
+      <label class="meta" style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" id="fldTop" checked> and its topics</label><button class="btn" id="fldAdd">Add</button>
+      <div class="meta" id="fldInfo"></div></div>
+    <div id="topicsBox"></div>
+    <h3 style="margin:18px 0 6px">Channels and podcasts</h3>
+    ${S.sources.map(s=>`<div class="src">
+      <div class="th sq" style="width:44px">${s.kind==='youtube'?'YT':'POD'}</div>
+      <div class="bd"><div class="t"><a href="${esc(s.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${esc(s.name)}</a></div>
+        <div class="m">${s.kind==='youtube'?'YouTube channel':'Podcast'} · ${s.n} kept${s.last_checked?' · checked '+day(s.last_checked):''}${s.about?' · '+esc(s.about):''}</div>
+        ${s.last_error?`<div class="err">Last check failed: ${esc(s.last_error)}</div>`:''}</div>
+      <label class="tog" title="Off: keep everything this source posts"><input type="checkbox" data-filter="${esc(s.id)}" ${s.filter?'checked':''}>Only my topics</label>
+      <label class="tog"><input type="checkbox" data-enabled="${esc(s.id)}" ${s.enabled?'checked':''}>Check weekly</label>
+      <button class="btn" data-rm="${esc(s.id)}">Remove</button></div>`).join('')}`;
+  $('#srcAdd').onclick=async()=>{const ref=$('#srcRef').value.trim();if(!ref)return;const b=$('#srcAdd');b.disabled=true;b.textContent='Looking it up…';
+    try{const s=await post('/api/talks/sources/add',{ref});toast('Added '+s.name+'. Press “Check for new” to fetch it now.');await loadSources();}
+    catch(e){toast(e.message)}finally{b.disabled=false;b.textContent='Add source';}};
+  $('#srcRef').onkeydown=e=>{if(e.key==='Enter')$('#srcAdd').click()};
+  drawTopics();
+  fetch('/api/fields').then(r=>r.json()).then(r=>{const F=r.fields||[],sel=$('#fldSel');if(!sel)return;
+    sel.innerHTML='<option value="">Choose a field…</option>'+F.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+    sel.onchange=()=>{const f=F.find(x=>x.id===sel.value);$('#fldInfo').textContent=f?'Adds: '+f.sources.join(', ')+'. Topics: '+f.topics.join(', ')+'.':'';};
+    $('#fldAdd').onclick=async()=>{if(!sel.value)return toast('Choose a field first.');const b=$('#fldAdd');b.disabled=true;
+      try{const x=await post('/api/talks/field',{id:sel.value,topics:$('#fldTop').checked});TOPICS=null;
+        toast(`${x.added} channel${x.added===1?'':'s'} added${$('#fldTop').checked?' with the field\'s topics':''}. Checking them for talks now.`,5000);await loadSources();await loadAll();}
+      catch(e){toast(e.message);}b.disabled=false;};}).catch(()=>{});
+  v.querySelectorAll('[data-filter]').forEach(c=>c.onchange=()=>post('/api/talks/source/'+encodeURIComponent(c.dataset.filter),{filter:c.checked}).then(()=>toast(c.checked?'Keeping only talks on your topics from now on.':'Keeping everything from now on.')).catch(e=>toast(e.message)));
+  v.querySelectorAll('[data-enabled]').forEach(c=>c.onchange=()=>post('/api/talks/source/'+encodeURIComponent(c.dataset.enabled),{enabled:c.checked}).catch(e=>toast(e.message)));
+  v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Remove? Saved items stay';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Remove';}},4000);return;}
+    await post('/api/talks/source/'+encodeURIComponent(b.dataset.rm)+'/delete');toast('Source removed. Talks you saved are kept.');await loadSources();await loadItems('discover');});
+}
+
+/* ------------------------------------------------ refresh */
+$('#refreshBtn').onclick=async()=>{
+  try{await post('/api/talks/check');}catch(e){return toast(e.message);}
+  $('#refreshBtn').disabled=true;$('#refreshBtn').innerHTML='<span class="spin"></span>Checking…';
+  const tick=async()=>{await loadState();
+    if(S.state.check.running)return setTimeout(tick,1500);
+    $('#refreshBtn').disabled=false;$('#refreshBtn').textContent='Check for new';
+    await loadAll();if(S.view==='sources')loadSources();
+    const l=S.state.last;toast(l?`${l.new_items} new${l.errors?` · ${l.errors} source${l.errors===1?'':'s'} could not be reached`:''}.`:'Done.');};
+  setTimeout(tick,1200);};
+$('#exportBtn').onclick=e=>{e.preventDefault();saveAs('/api/talks/export','research-desk-talks.md','text/markdown').catch(err=>toast(err.message));};
+
+/* ------------------------------------------------ views */
+function setView(v){S.view=v;S.shelf='all';S.topic='';S.source='';try{localStorage.setItem('talks.view',v)}catch(e){}
+  document.querySelectorAll('#view button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));}
+function draw(){
+  const src=S.view==='sources';
+  $('#filters').hidden=src;$('#list').hidden=src;$('#sourcesView').hidden=!src;$('#q').hidden=src;
+  if(src){$('#detail').hidden=true;drawCount();return;}
+  drawCount();drawFilters();drawList();
+  if(S.sel&&find(S.sel)&&!$('#detail').hidden)document.querySelectorAll('.it').forEach(e=>e.classList.toggle('on',e.dataset.id===S.sel));
+}
+document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>{setView(b.dataset.v);draw();if(S.view==='sources')loadSources();});
+$('#q').oninput=()=>drawList();
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#detail').hidden){$('#detail').hidden=true;S.sel=null;drawList();}});
+
+(async()=>{
+  const want=new URLSearchParams(location.search).get('talk');
+  setView(S.view);await loadAll();if(S.view==='sources')loadSources();
+  if(want){if(!S.items.discover.some(x=>x.id===want)&&S.items.library.some(x=>x.id===want)){setView('library');draw();}openDetail(want);}
+  if(S.state.check.running)$('#refreshBtn').click();})();
+</script>
+</body>
+</html>

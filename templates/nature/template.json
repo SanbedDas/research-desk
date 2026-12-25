@@ -1,0 +1,8 @@
+{
+  "name": "Nature",
+  "category": "Multidisciplinary",
+  "description": "The nature class from CTAN, which follows Nature's layout. Nature takes most first submissions in any reasonable format; its own templates and the current rules are on nature.com.",
+  "main": "main.tex",
+  "order": 45,
+  "package": "nature"
+}

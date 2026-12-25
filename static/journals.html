@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journals · Research Desk</title>
+<script src="/appearance.js"></script>
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="stylesheet" href="/theme.css">
+<style>
+body{display:flex;flex-direction:column;gap:12px;padding:12px;font-size:14px;line-height:1.55;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 16px;border-radius:var(--r-lg);flex-wrap:nowrap;min-width:0}
+header h1,header .tabs{flex:none;white-space:nowrap}
+header h1{font:600 20px/1 var(--serif);margin:0;display:flex;align-items:center;gap:10px}
+.navl{font-size:12.5px;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:var(--r)}.navl:hover{color:var(--ink);background:var(--chip-2)}
+.inp{border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r);padding:6px 10px;outline:none;font:inherit;font-size:13px;color:inherit;min-width:0}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+
+.tabs{display:inline-flex;padding:3px;border-radius:var(--r-lg);background:var(--glass-3);border:1px solid var(--line);gap:2px}
+.tabs button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:4px 12px;border-radius:var(--r);cursor:pointer}
+.tabs button.on{background:var(--chip-2);color:var(--ink);box-shadow:0 0 0 1px var(--line-2) inset}
+main{flex:1;display:flex;gap:12px;min-height:0}
+.panel{border-radius:var(--r-lg);min-height:0;overflow-y:auto}
+#filters{width:230px;flex:none;padding:14px}
+#filters h3{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:12px 2px 6px}
+#filters h3:first-child{margin-top:2px}
+#filters select,#filters .inp{width:100%}
+#filters label.ck{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--muted);margin:5px 2px;cursor:pointer}
+.pubs{border:1px solid var(--line-2);border-radius:var(--r);margin-top:4px;overflow:hidden}
+.pubs div{padding:5px 9px;font-size:12.5px;cursor:pointer}.pubs div:hover{background:var(--chip-2)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;border:1px solid var(--line-2);border-radius:999px;padding:1px 9px;margin:2px 3px 2px 0;background:var(--glass-3);cursor:pointer}
+.chip button{border:0;background:none;color:var(--faint);cursor:pointer;padding:0}
+#list{flex:1;padding:12px 14px;min-width:0}
+.top{display:flex;align-items:center;gap:10px;margin:0 0 8px;flex-wrap:wrap}
+.top .meta{font-size:12.5px}
+.j{display:flex;gap:14px;padding:14px 14px 13px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;cursor:pointer;transition:background .15s,border-color .15s}
+.j:hover{background:var(--chip)}.j.on{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+.j .tx{flex:1;min-width:0}
+.j .nm{font:600 16.5px/1.3 var(--serif)}
+.j .pb{font-size:13px;color:var(--muted);margin-top:2px}
+.j .mt{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.j .mt b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.badge{font-size:10.5px;border-radius:999px;padding:0 7px;border:1px solid var(--line-2);color:var(--muted);vertical-align:2px;margin-left:5px}
+.badge.oa{color:#2f9e74;border-color:rgba(47,158,116,.45)}.badge.pre{color:#c98a2e;border-color:rgba(201,138,46,.5)}
+.jifb{color:var(--accent)!important}.jifb b{color:var(--accent)!important}
+.jif{border:1px solid var(--line);border-radius:var(--r-lg);padding:10px 12px;background:var(--glass-3);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.jif .v{font:600 22px/1.1 var(--serif);font-variant-numeric:tabular-nums}.jif .l{font-size:12px;color:var(--muted)}
+.jif form{display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%}.jif form .inp{width:auto}
+.score{flex:none;text-align:right;min-width:74px}
+.score .v{font:600 19px/1.1 var(--serif);font-variant-numeric:tabular-nums}.score .l{font-size:10.5px;color:var(--faint)}
+.empty{color:var(--muted);padding:40px 14px;text-align:center;line-height:1.7}
+.more{display:block;margin:6px auto 16px}
+.tabs.sm button{font-size:12px;padding:2px 10px}
+.top .grow{flex:1}.top select{font-size:12.5px;padding:3px 8px;border-radius:var(--r)}
+.top label{font-size:12px;color:var(--faint);display:flex;align-items:center;gap:6px}
+.pg{border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:8px;background:var(--glass-3)}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;border-radius:var(--r-lg)}.ph:hover{background:var(--chip)}
+.ph .chev{color:var(--faint);transition:transform .15s;width:10px}.pg.open .chev{transform:rotate(90deg)}
+.ph .pn{font:600 14.5px/1.3 var(--serif);flex:1;min-width:0}.ph .pc{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ph [data-only]{opacity:0;transition:opacity .15s}.ph:hover [data-only],.pg.open [data-only]{opacity:1}
+.pb2{padding:0 10px}.pg.open .pb2{padding:2px 10px 8px}
+.btn.sm{font-size:11.5px;padding:2px 9px}
+#detail{width:470px;flex:none;padding:18px 18px 28px}
+#detail[hidden]{display:none}
+#detail h2{font:var(--t-item);margin:0 0 2px}
+#detail .pb{color:var(--muted);font-size:13px;margin-bottom:10px}
+#detail h4{font:var(--t-label);text-transform:uppercase;letter-spacing:var(--t-label-ls);color:var(--faint);margin:16px 0 6px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fact{border:1px solid var(--line);border-radius:var(--r-lg);padding:8px 10px;background:var(--glass-3)}
+.fact .v{font:600 17px/1.2 var(--serif);font-variant-numeric:tabular-nums}.fact .l{font-size:11px;color:var(--faint);line-height:1.3;margin-top:2px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}.kv dt{color:var(--faint)}.kv dd{margin:0}
+.summary{font-size:13.5px;line-height:1.6}
+.attrib{font-size:11px;color:var(--faint);margin-top:4px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.spark{width:100%;height:70px;display:block}
+.tp{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;border-bottom:1px solid var(--line)}.tp span:last-child{color:var(--faint)}
+.lists{font:11px var(--mono);color:var(--muted);line-height:1.6}
+#paste{width:100%;min-height:140px;resize:vertical;border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r-lg);padding:10px 12px;font:13px/1.5 var(--sans);color:var(--ink);outline:none}
+.note{font-size:12px;color:var(--faint);line-height:1.55}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:100;background:var(--pop);border:1px solid var(--line-2);border-radius:var(--r-lg);padding:9px 16px;font-size:13px;display:none;box-shadow:var(--shadow);max-width:80vw}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line-2);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:1150px){#filters{display:none}}
+@media (max-width:900px){#detail{position:fixed;inset:12px 12px 12px auto;width:min(470px,calc(100vw - 24px));z-index:5;background:var(--glass-2)}}
+</style>
+</head>
+<body>
+<header class="glass">
+  <h1><span class="logo"></span>Journals</h1>
+  <span class="tabs" id="tabs" data-collapse="1"><button data-t="find" class="on">Find journals</button><button data-t="paper">For my paper</button><button data-t="saved">Saved</button></span>
+  <span class="grow"></span>
+  <button class="btn" data-collapse="2" id="setBtn" title="An optional free OpenAlex key, for more searches a day">Settings</button>
+  <a class="navl" href="/desk">Desk</a><a class="navl" href="/library">Library</a><a class="navl" href="/talks">Talks</a><a class="navl" href="/feynman">Chat</a><a class="navl" href="/equations">Equations</a><a class="navl" href="/write">Write</a><a class="navl" href="/help" title="How to use Research Desk">Guide</a>
+</header>
+<main>
+  <aside id="filters" class="panel glass">
+    <h3>Field</h3><select class="inp" id="fField"><option value="">All fields</option></select>
+    <h3>Publisher</h3><input class="inp" id="fPub" placeholder="e.g. Elsevier, APS, Springer"><div id="pubPick"></div><div id="pubChip"></div>
+    <h3>Show</h3>
+    <label class="ck"><input type="checkbox" id="fOA"> Open access journals</label>
+    <label class="ck"><input type="checkbox" id="fDOAJ"> Listed in DOAJ</label>
+    <label class="ck"><input type="checkbox" id="fActive" checked> Active journals only</label>
+    <h3>Journals of your library</h3><div id="libJ" class="note">Loading…</div>
+    <p class="note" style="margin-top:14px">Data: <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a> (CC0), founding dates from Wikidata, summaries from Wikipedia. Metrics are OpenAlex's; the official Journal Impact Factor (Clarivate) is licensed, so you add it yourself on a journal's page and it shows as <b>JIF</b>.</p>
+  </aside>
+  <section id="list" class="panel glass" data-disclose="search" data-disclose-src="OpenAlex, Wikidata and Wikipedia"><div id="jHead"></div>
+    <div class="tab-bar" id="jBar"><input class="inp" id="q" type="search" placeholder="Journal name, subject, ISSN or publisher" aria-label="Search journals"></div>
+    <div id="jBody"></div></section>
+  <aside id="detail" class="panel glass" hidden></aside>
+</main>
+<div id="toast" role="status"></div>
+<script src="/common.js"></script>
+<script src="/motion.js"></script>
+<script>addEventListener('DOMContentLoaded',()=>makeResizable(document.querySelector('#detail'),'journals',340,820));</script>
+<script>
+const $=s=>document.querySelector(s);
+const ST={view:'list',groups:{},pubs:null,tab:'find',q:'',field:'',pub:null,sort:'',oa:false,doaj:false,active:true,list:[],count:0,next:null,sel:null,saved:[],loading:false,seq:0,paper:[]};
+function toast(t,ms){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms||3500);}
+async function api(u,b){const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'1'},body:JSON.stringify(b)});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));return j;}
+const num=n=>n==null?'—':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
+const flag=cc=>cc&&cc.length===2?String.fromCodePoint(...[...cc.toUpperCase()].map(c=>127397+c.charCodeAt(0))):'';
+function card(j,extra){const saved=ST.saved.some(s=>s.id===j.id);
+  return `<div class="j ${ST.sel===j.id?'on':''}" data-id="${j.id}"><div class="tx">
+    <div class="nm">${esc(j.name)}${j.oa?'<span class="badge oa">open access</span>':''}${j.preprint?'<span class="badge pre">preprint server</span>':''}${saved?'<span class="badge">★ saved</span>':''}</div>
+    <div class="pb">${esc(j.publisher||'Publisher unknown')}${j.country?' · '+flag(j.country)+' '+esc(j.country):''}${j.issn?' · ISSN '+esc(j.issn):''}</div>
+    <div class="mt">${jifTag(j)}<span>h-index <b>${num(j.h_index)}</b></span><span><b>${num(j.per_year)}</b> articles a year</span><span><b>${num(j.citations)}</b> citations</span>
+      ${j.apc_usd!=null?`<span>APC <b>$${num(j.apc_usd)}</b></span>`:''}${j.first_year?`<span>since <b>${j.first_year}</b></span>`:''}${extra||''}</div></div>
+    <div class="score"><div class="v">${j.impact?j.impact.toFixed(1):'—'}</div><div class="l">citations per paper<br>(2-yr, OpenAlex)</div></div></div>`;}
+const jifTag=j=>j.jif?`<span class="jifb" title="Official Journal Impact Factor (Clarivate JCR) ${j.jif.year}, added by you">JIF ${j.jif.year} <b>${(+j.jif.value).toFixed(1)}</b></span>`:'';
+function setJif(id,jif){[ST.list,ST.saved,ST.paper||[]].forEach(L=>L.forEach(x=>{if(x.id===id){if(jif)x.jif=jif;else delete x.jif;}}));}
+function bindCards(box){box.querySelectorAll('.j').forEach(el=>el.onclick=()=>openDetail(el.dataset.id));}
+async function runSearch(more){
+  if(ST.view==='pub'&&!more&&!ST.pub)return runPub();if(ST.pub)ST.view='list';
+  const seq=++ST.seq;ST.loading=true;const box=$('#jBody');
+  if(!more){ST.list=[];ST.next=null;box.innerHTML='<p class="empty"><span class="spin"></span> Searching…</p>';}
+  const p=new URLSearchParams({q:ST.q,field:ST.field,publisher:ST.pub?ST.pub.id:'',sort:ST.sort,oa:ST.oa?1:'',doaj:ST.doaj?1:'',active:ST.active?1:0,page:more?ST.next:1,fresh:ST.fresh?1:''});
+  try{const r=await api('/api/journals/search?'+p);if(seq!==ST.seq)return;ST.list=ST.list.concat(r.journals);ST.count=r.count;ST.hidden=(more?ST.hidden||0:0)+(r.hidden||0);ST.next=r.next;drawFind();}
+  catch(e){if(seq===ST.seq)box.innerHTML=`<p class="empty">${esc(e.message)}</p>`;}finally{ST.loading=false;}}
+const SORTS_FIND=[['','Best match (or h-index)'],['name','Name A–Z'],['name_desc','Name Z–A'],['newest','Newest first'],['oldest','Oldest first'],
+  ['impact','Citations per paper (impact)'],['h','h-index'],['size','Most articles'],['citations','Most citations']];
+const SORT_NOTE={name:'In OpenAlex’s order: names that start with a symbol or a number come first. Add a search word, field or publisher to narrow it.',
+  name_desc:'In OpenAlex’s order: names in non-Latin scripts (Korean, Arabic, Chinese…) come before Z. Add a search word, field or publisher to narrow it.',
+  newest:'By the year of the first article OpenAlex has from each journal.',
+  oldest:'By the year of the first article OpenAlex has from each journal. A few journals carry a wrong early year from stray records.'};
+const SORTS_PAPER=[['','Closest match']].concat(SORTS_FIND.slice(1));
+const SORTS_SAVED=[['','Recently saved'],['jif','Impact Factor (yours)'],['name','Name A–Z'],['name_desc','Name Z–A']];
+const sortMenu=(opts,val)=>`<label>Sort <select class="inp" id="sortSel" aria-label="Sort">${opts.map(([v,t])=>`<option value="${v}" ${v===(val||'')?'selected':''}>${t}</option>`).join('')}</select></label>`;
+const refreshBtn=()=>`<button class="btn sm" id="refresh" title="Ask OpenAlex again instead of using the copy saved today">↻ Refresh</button>`;
+function bindTop(onSort){const s=$('#sortSel');if(s)s.onchange=()=>onSort(s.value);const r=$('#refresh');if(r)r.onclick=()=>refreshAll();}
+function sortLocal(list,key){const by={name:(a,b)=>(a.name||'').localeCompare(b.name||''),name_desc:(a,b)=>(b.name||'').localeCompare(a.name||''),
+    newest:(a,b)=>(b.first_year||0)-(a.first_year||0),oldest:(a,b)=>(a.first_year||9999)-(b.first_year||9999),impact:(a,b)=>(b.impact||0)-(a.impact||0),
+    h:(a,b)=>(b.h_index||0)-(a.h_index||0),size:(a,b)=>(b.works||0)-(a.works||0),citations:(a,b)=>(b.citations||0)-(a.citations||0),jif:(a,b)=>((b.jif||{}).value??-1)-((a.jif||{}).value??-1)}[key];
+  return by?[...list].sort(by):list;}
+async function refreshAll(){ST.fresh=true;toast('Refreshing from OpenAlex…',2000);
+  try{ST.saved=(await api('/api/journals/saved')).journals;}catch(_){}loadLibJ();
+  if(ST.tab==='find')(ST.view==='pub'?runPub():runSearch());else if(ST.tab==='paper'&&ST.text){$('#goPaper')&&$('#goPaper').click();}else redraw();
+  if(ST.sel)openDetail(ST.sel);setTimeout(()=>ST.fresh=false,0);}
+const VIEWSW=()=>`<span class="tabs sm" id="viewSw"><button data-v="list" class="${ST.view==='pub'?'':'on'}">List</button><button data-v="pub" class="${ST.view==='pub'?'on':''}" title="Group the journals by publishing house">By publisher</button></span>`;
+function bindView(){document.querySelectorAll('#viewSw button').forEach(b=>b.onclick=()=>{if(b.dataset.v===ST.view)return;ST.view=b.dataset.v;
+  if(ST.view==='pub'){if(ST.pub){ST.pub=null;drawPub();}runPub();}else runSearch();});}
+function drawFind(){if(ST.view==='pub')return drawPubView();const box=$('#jBody');
+  const filt=[ST.field&&($('#fField').selectedOptions[0]||{}).text,ST.pub&&ST.pub.name,ST.oa&&'open access',ST.doaj&&'DOAJ'].filter(Boolean).join(' · ');
+  box.innerHTML=`<div class="top">${VIEWSW()}${sortMenu(SORTS_FIND,ST.sort)}${refreshBtn()}<span class="grow"></span><span class="meta"><b>${ST.count.toLocaleString()}</b> journal${ST.count===1?'':'s'}${ST.q?` matching “${esc(ST.q)}”`:''}${filt?' · '+esc(filt):''}${ST.active?' · active only':''}</span>${ST.hidden?`<span class="note">${ST.hidden} journal${ST.hidden===1?'':'s'} with under 20 articles a year left out of this ranking</span>`:''}</div>`+
+    (SORT_NOTE[ST.sort]?`<p class="note" style="margin:-2px 2px 8px">${SORT_NOTE[ST.sort]}</p>`:'')+
+    (ST.list.length?ST.list.map(j=>card(j)).join(''):'<p class="empty">No journals match. Try fewer words, another field, or untick "Active journals only".</p>')+
+    (ST.next?'<button class="btn more" id="more">Show more</button>':'');
+  bindCards(box);bindView();bindTop(v=>{ST.sort=v;runSearch();});const m=$('#more');if(m)m.onclick=()=>{m.disabled=true;m.textContent='Loading…';runSearch(true);};}
+/* --- by publisher: the publishing houses behind the matching journals; each opens to its journals */
+function filterParams(extra){return new URLSearchParams(Object.assign({q:ST.q,field:ST.field,oa:ST.oa?1:'',doaj:ST.doaj?1:'',active:ST.active?1:0,fresh:ST.fresh?1:''},extra||{}));}
+async function runPub(){const seq=++ST.seq,box=$('#jBody');ST.groups={};
+  box.innerHTML=`<div class="top">${VIEWSW()}</div><p class="empty"><span class="spin"></span> Counting journals by publisher…</p>`;bindView();
+  try{const r=await api('/api/journals/by-publisher?'+filterParams());if(seq!==ST.seq)return;ST.pubs=r;drawPubView();}
+  catch(e){if(seq===ST.seq){box.innerHTML=`<div class="top">${VIEWSW()}</div><p class="empty">${esc(e.message)}</p>`;bindView();}}}
+function drawPubView(){const box=$('#jBody'),r=ST.pubs||{publishers:[]};
+  const filt=[ST.field&&($('#fField').selectedOptions[0]||{}).text,ST.oa&&'open access',ST.doaj&&'DOAJ'].filter(Boolean).join(' · ');
+  const total=r.publishers.reduce((a,p)=>a+p.count,0)+(r.unknown||0);
+  const pubs=ST.sort==='name'?[...r.publishers].sort((a,b)=>a.name.localeCompare(b.name)):ST.sort==='name_desc'?[...r.publishers].sort((a,b)=>b.name.localeCompare(a.name)):r.publishers;
+  box.innerHTML=`<div class="top">${VIEWSW()}${sortMenu(SORTS_FIND,ST.sort)}${refreshBtn()}<span class="grow"></span><span class="meta"><b>${r.publishers.length.toLocaleString()}</b> publisher${r.publishers.length===1?'':'s'}, ${total.toLocaleString()} journals${ST.q?` matching “${esc(ST.q)}”`:''}${filt?' · '+esc(filt):''}${ST.active?' · active only':''}</span>
+    ${r.unknown?`<span class="note">${r.unknown.toLocaleString()} with no publisher recorded</span>`:''}</div>`+
+    (pubs.length?pubs.map(p=>{const g=ST.groups[p.id]||{};return `<div class="pg ${g.open?'open':''}" data-p="${p.id}">
+      <div class="ph"><span class="chev">▸</span><span class="pn">${esc(p.name)}</span><span class="pc">${p.count.toLocaleString()} journal${p.count===1?'':'s'}</span>
+        <button class="btn sm" data-only title="Show only this publisher's journals, with the filters">Only these</button></div>
+      <div class="pb2">${g.open?(g.list?g.list.map(j=>card(j)).join('')+(g.next?'<button class="btn more" data-more>Show more</button>':''):'<p class="note"><span class="spin"></span> Loading…</p>'):''}</div></div>`;}).join('')
+    :'<p class="empty">No journals match. Try fewer words, another field, or untick "Active journals only".</p>')+
+    (r.total>r.publishers.length?`<p class="note" style="text-align:center">Showing the ${r.publishers.length} largest publishers. Narrow the search or filters to see others.</p>`:'');
+  bindView();bindCards(box);bindTop(v=>{ST.sort=v;ST.groups={};drawPubView();});
+  box.querySelectorAll('.pg').forEach(el=>{const id=el.dataset.p,p=r.publishers.find(x=>x.id===id);
+    el.querySelector('.ph').onclick=e=>{if(e.target.closest('[data-only]'))return;const g=ST.groups[id]=ST.groups[id]||{};g.open=!g.open;drawPubView();if(g.open&&!g.list)loadPub(id,1);};
+    el.querySelector('[data-only]').onclick=()=>{ST.pub={id,name:p.name};ST.view='list';drawPub();runSearch();};
+    const m=el.querySelector('[data-more]');if(m)m.onclick=()=>{m.disabled=true;m.textContent='Loading…';loadPub(id,ST.groups[id].next);};});}
+async function loadPub(id,page){const g=ST.groups[id];
+  try{const r=await api('/api/journals/search?'+filterParams({publisher:id,sort:ST.sort||'h',page}));
+    g.list=(page>1?g.list||[]:[]).concat(r.journals);g.next=r.next;}catch(e){g.list=g.list||[];toast(e.message);}
+  if(ST.view==='pub')drawPubView();}
+/* --- details */
+function spark(years,key,label){const ys=years.filter(y=>y[key]!=null&&y.year<new Date().getFullYear());  // this year is not over yet
+if(ys.length<2)return '';
+  const max=Math.max(...ys.map(y=>y[key]))||1,w=420,h=60,step=w/(ys.length-1);
+  const pts=ys.map((y,i)=>`${(i*step).toFixed(1)},${(h-4-(y[key]/max)*(h-12)).toFixed(1)}`).join(' ');
+  return `<div class="note" style="display:flex;justify-content:space-between"><span>${label}</span><span>${ys[0].year}–${ys[ys.length-1].year}, peak ${num(max)}</span></div>
+    <svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;}
+async function openDetail(id){ST.sel=id;document.querySelectorAll('.j').forEach(el=>el.classList.toggle('on',el.dataset.id===id));
+  const d=$('#detail');d.hidden=false;d.innerHTML='<p class="note"><span class="spin"></span> Loading the journal…</p>';
+  let j;try{j=await api('/api/journals/source/'+id+(ST.fresh?'?fresh=1':''));}catch(e){d.innerHTML=`<p class="note">${esc(e.message)}</p>`;return;}
+  if(ST.sel!==id)return;const saved=ST.saved.some(s=>s.id===id),w=j.wiki||{};
+  const summary=w.summary||((w.description?w.description[0].toUpperCase()+w.description.slice(1)+'. ':'')+
+    `${j.name} is ${j.oa?'an open-access':'a'} journal${j.publisher?' published by '+j.publisher:''}${j.founded?', founded in '+j.founded:''}. It has published ${num(j.works)} articles${j.per_year?` (about ${num(j.per_year)} a year recently)`:''}${j.fields.length?' in '+j.fields.join(', '):''}.`);
+  d.innerHTML=`<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0"><h2>${esc(j.name)}</h2>
+      <div class="pb">${esc(j.publisher||'Publisher unknown')}${j.country?' · '+flag(j.country)+' '+esc(j.country):''}</div></div><button class="icon" id="dClose" aria-label="Close">✕</button></div>
+    <div class="links">${j.homepage?`<a class="btn primary" href="${esc(j.homepage)}" target="_blank" rel="noopener">Visit the journal ↗</a>`:''}
+      <button class="btn" id="dSave">${saved?'★ Saved':'☆ Save'}</button>
+      ${j.templates.map(t=>`<a class="btn" href="/write" data-tpl="${esc(t.id)}" title="Start a paper from the ${esc(t.name)} template">Write for it</a>`).join('')}</div>
+    <h4>About</h4><div class="summary">${esc(summary)}</div>
+    ${w.summary?`<div class="attrib">From <a href="${esc(w.wikipedia)}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA).</div>`:''}
+    <h4>Impact Factor</h4><div class="jif" id="dJif"></div>
+    <h4>Metrics</h4>
+    <div class="facts">
+      <div class="fact"><div class="v">${j.impact?j.impact.toFixed(2):'—'}</div><div class="l">citations per paper, 2-year mean (OpenAlex)</div></div>
+      <div class="fact"><div class="v">${num(j.h_index)}</div><div class="l">h-index</div></div>
+      <div class="fact"><div class="v">${num(j.i10_index)}</div><div class="l">papers with 10+ citations</div></div>
+      <div class="fact"><div class="v">${num(j.works)}</div><div class="l">articles in total</div></div>
+      <div class="fact"><div class="v">${num(j.per_year)}</div><div class="l">articles a year (recent)</div></div>
+      <div class="fact"><div class="v">${num(j.citations)}</div><div class="l">citations in total</div></div>
+      <div class="fact"><div class="v">${j.age!=null?j.age+' yr':'—'}</div><div class="l">${j.founded?'founded '+j.founded:'age unknown'}</div></div>
+      <div class="fact"><div class="v">${j.oa?'Yes':'No'}</div><div class="l">fully open access${j.doaj?' · in DOAJ':''}</div></div>
+      <div class="fact"><div class="v">${j.apc_usd!=null?'$'+num(j.apc_usd):'—'}</div><div class="l">article charge (APC)</div></div>
+    </div>
+    <p class="note" style="margin-top:6px">Citations per paper: the average citations this year to papers from the previous two years, from OpenAlex. It is computed like an impact factor but over OpenAlex's papers and citations, so it usually differs from the official Journal Impact Factor (Clarivate) or CiteScore (Scopus). Founding year from ${esc(j.founded_source)}.</p>
+    ${j.years.length>1?`<h4>Over the years</h4>${spark(j.years,'works','Articles per year')}${spark(j.years,'citations','Citations per year')}`:''}
+    ${j.topics.length?`<h4>Main topics</h4>${j.topics.map(t=>`<div class="tp"><span>${esc(t.name)}</span><span>${esc(t.field)}</span></div>`).join('')}`:''}
+    <h4>Details</h4><dl class="kv">
+      ${j.issns.length?`<dt>ISSN</dt><dd>${j.issns.map(esc).join(', ')}</dd>`:''}
+      ${j.also.length?`<dt>Also known as</dt><dd>${j.also.map(esc).join('; ')}</dd>`:''}
+      <dt>Publishing</dt><dd>${j.first_year||'?'} to ${j.last_year||'?'} in OpenAlex</dd>
+      ${j.listed_in.length?`<dt>Listed in</dt><dd class="lists">${j.listed_in.map(esc).join(' · ')}</dd>`:''}
+    </dl>
+    <div class="links">${j.doaj_url?`<a class="btn" href="${esc(j.doaj_url)}" target="_blank" rel="noopener">DOAJ ↗</a>`:''}
+      ${w.wikipedia?`<a class="btn" href="${esc(w.wikipedia)}" target="_blank" rel="noopener">Wikipedia ↗</a>`:''}
+      <a class="btn" href="${esc(j.openalex)}" target="_blank" rel="noopener">OpenAlex ↗</a>
+      <a class="btn" href="https://scholar.google.com/scholar?q=source:%22${encodeURIComponent(j.name)}%22" target="_blank" rel="noopener">Its papers on Google Scholar ↗</a></div>`;
+  drawJif(j);
+  $('#dClose').onclick=()=>{d.hidden=true;ST.sel=null;document.querySelectorAll('.j.on').forEach(x=>x.classList.remove('on'));};
+  $('#dSave').onclick=async()=>{try{const r=saved?await api('/api/journals/unsave/'+id,{}):await api('/api/journals/save',{id,name:j.name,publisher:j.publisher,issn:j.issn});
+      ST.saved=r.journals;toast(saved?'Removed from Saved.':'Saved. Find it under Saved.');openDetail(id);redraw();}catch(e){toast(e.message);}};
+  d.querySelectorAll('[data-tpl]').forEach(a=>a.onclick=async e=>{e.preventDefault();
+    try{const r=await api('/api/tex/project',{name:'Paper for '+j.name,template:a.dataset.tpl});location.href='/write#p='+r.id;}catch(err){toast(err.message);}});}
+/* --- the official Impact Factor: Clarivate's figure is licensed, so the user adds it */
+function drawJif(j,edit){const box=$('#dJif');if(!box)return;const f=j.jif,y=new Date().getFullYear();
+  const look=`<a class="btn" href="https://www.google.com/search?q=${encodeURIComponent('"'+j.name+'" journal impact factor')}" target="_blank" rel="noopener">Look it up ↗</a>`+
+    (j.homepage?`<a class="btn" href="${esc(j.homepage)}" target="_blank" rel="noopener">Journal's site ↗</a>`:'');
+  if(edit){box.innerHTML=`<form id="jifF"><input class="inp" id="jifV" inputmode="decimal" placeholder="e.g. 5.4" size="7" value="${f?f.value:''}" aria-label="Impact Factor">
+      <input class="inp" id="jifY" inputmode="numeric" size="5" value="${f?f.year:y-1}" aria-label="JCR year" title="The JCR year the figure is for">
+      <input class="inp" id="jifS" type="url" placeholder="Source link (optional)" value="${f?esc(f.source):''}" style="flex:1;min-width:150px" aria-label="Source link">
+      <button class="btn primary">Save</button>${f?'<button type="button" class="btn" id="jifX">Remove</button>':''}<button type="button" class="btn" id="jifC">Cancel</button></form>
+      <div class="l">From Clarivate's Journal Citation Reports, or the journal's own site. ${look}</div>`;
+    const save=async v=>{try{const r=await api('/api/journals/impact-factor',{id:j.id,value:v,year:$('#jifY').value,source:$('#jifS').value});
+        j.jif=r.jif||undefined;setJif(j.id,r.jif);toast(r.jif?'Impact Factor saved.':'Impact Factor removed.');drawJif(j);redraw();}catch(e){toast(e.message);}};
+    $('#jifF').onsubmit=e=>{e.preventDefault();save($('#jifV').value);};
+    $('#jifC').onclick=()=>drawJif(j);if($('#jifX'))$('#jifX').onclick=()=>save('');$('#jifV').focus();return;}
+  box.innerHTML=f?`<div><div class="v">${(+f.value).toFixed(f.value<10?2:1)}</div><div class="l">JIF ${f.year} · added by you${f.source?` · <a href="${esc(f.source)}" target="_blank" rel="noopener">source ↗</a>`:''}</div></div>
+      <span class="grow" style="flex:1"></span><button class="btn" id="jifE">Edit</button>`
+    :`<div style="flex:1;min-width:180px"><div class="l">The official Journal Impact Factor is Clarivate's licensed data, so the desk cannot fetch it. Add it once and it shows on this journal everywhere.</div></div>
+      <button class="btn primary" id="jifE">Add it</button>${look}`;
+  $('#jifE').onclick=()=>drawJif(j,true);}
+/* --- tabs */
+const TAB_HEAD={find:['Find journals','Journals by name, subject, ISSN or publisher, with their metrics, age and a summary. Filter on the left.'],
+  paper:['For my paper','Paste your title and abstract: the journals that published the papers closest to it.'],saved:['Saved journals','Your shortlist of where to submit.']};
+function drawHead(){const [t,n]=TAB_HEAD[ST.tab]||TAB_HEAD.find;$('#jHead').innerHTML=tabHead(t,n);$('#jBar').hidden=ST.tab!=='find';}
+function redraw(){drawHead();if(ST.tab==='find')drawFind();else if(ST.tab==='paper')drawPaper();else drawSaved();}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#filters').style.display=ST.tab==='find'?'':'none';drawHead();
+  if(ST.tab==='find'){ST.list.length?drawFind():runSearch();}else redraw();if(window.refitBars)refitBars();});
+function drawPaper(){const box=$('#jBody');
+  box.innerHTML=`<p class="note" style="margin:0 0 8px">Research Desk finds the 200 papers from the last eight years in OpenAlex that share the most words with your text, and ranks the journals they appeared in.</p>
+    <textarea id="paste" placeholder="Title&#10;&#10;Abstract…">${esc(ST.text||'')}</textarea>
+    <div style="display:flex;gap:8px;margin:8px 0 12px"><button class="btn primary" id="goPaper">Find journals</button><span class="note" style="align-self:center">Your text is sent to OpenAlex as a search, nowhere else.</span></div>
+    <div id="paperOut" data-disclose="search" data-disclose-what="journals that published papers like yours" data-disclose-src="OpenAlex">${ST.paper.length?`<div class="top">${sortMenu(SORTS_PAPER,ST.psort)}<span class="grow"></span><span class="meta">${ST.paper.length} journals</span></div>`+
+      sortLocal(ST.paper,ST.psort).map(j=>card(j,`<span><b>${j.matches}</b> of the 200 closest papers</span>`)).join(''):''}</div>`;
+  bindCards($('#paperOut'));bindTop(v=>{ST.psort=v;drawPaper();});
+  $('#goPaper').onclick=async()=>{ST.text=$('#paste').value;const out=$('#paperOut');out.innerHTML='<p class="empty"><span class="spin"></span> Looking for similar papers…</p>';
+    try{ST.paper=(await api('/api/journals/suggest',{text:ST.text,fresh:!!ST.fresh})).journals;drawPaper();}catch(e){out.innerHTML=`<p class="empty">${esc(e.message)}</p>`;}};}
+function drawSaved(){const box=$('#jBody');
+  box.innerHTML=ST.saved.length?`<div class="top">${sortMenu(SORTS_SAVED,ST.ssort)}<span class="grow"></span><span class="meta">${ST.saved.length} saved journal${ST.saved.length===1?'':'s'}</span></div>`+
+    sortLocal(ST.saved,ST.ssort).map(s=>`<div class="j" data-id="${s.id}"><div class="tx"><div class="nm">${esc(s.name)}</div><div class="pb">${esc(s.publisher||'')}${s.issn?' · ISSN '+esc(s.issn):''}</div>${s.jif?`<div class="mt">${jifTag(s)}</div>`:''}</div></div>`).join('')
+    :'<p class="empty">No saved journals yet. Open a journal and choose ☆ Save to keep a shortlist of where to submit.</p>';
+  bindCards(box);bindTop(v=>{ST.ssort=v;drawSaved();});}
+/* --- filters */
+let qT=null;$('#q').oninput=()=>{clearTimeout(qT);qT=setTimeout(()=>{ST.q=$('#q').value.trim();
+  if(ST.q&&ST.view==='pub')ST.view='list';  // a name typed in the search means journals, not their publishers
+  runSearch();},400);};
+$('#fField').onchange=e=>{ST.field=e.target.value;runSearch();};
+$('#fOA').onchange=e=>{ST.oa=e.target.checked;runSearch();};$('#fDOAJ').onchange=e=>{ST.doaj=e.target.checked;runSearch();};$('#fActive').onchange=e=>{ST.active=e.target.checked;runSearch();};
+let pT=null;$('#fPub').oninput=()=>{clearTimeout(pT);pT=setTimeout(async()=>{const q=$('#fPub').value.trim(),box=$('#pubPick');if(q.length<2){box.innerHTML='';return;}
+  try{const ps=(await api('/api/journals/publishers?q='+encodeURIComponent(q))).publishers;
+    box.innerHTML=ps.length?`<div class="pubs">${ps.map(p=>`<div data-p="${p.id}" data-n="${esc(p.name)}">${esc(p.name)} <span class="note">${num(p.works)} works</span></div>`).join('')}</div>`:'<p class="note">No publisher found.</p>';
+    box.querySelectorAll('[data-p]').forEach(el=>el.onclick=()=>{ST.pub={id:el.dataset.p,name:el.dataset.n};box.innerHTML='';$('#fPub').value='';drawPub();runSearch();});}catch(e){box.innerHTML=`<p class="note">${esc(e.message)}</p>`;}},350);};
+function drawPub(){$('#pubChip').innerHTML=ST.pub?`<span class="chip">${esc(ST.pub.name)} <button title="Any publisher">✕</button></span>`:'';
+  const b=$('#pubChip button');if(b)b.onclick=()=>{ST.pub=null;drawPub();runSearch();};}
+$('#setBtn').onclick=async()=>{let has=false;try{has=(await api('/api/journals/settings')).has_key;}catch(_){}
+  const k=prompt((has?'An OpenAlex key is set. ':'')+'OpenAlex gives each network a small free daily budget of searches. For more, get a free key at openalex.org/settings/api and paste it here (leave empty to remove it):','');
+  if(k===null)return;try{const r=await api('/api/journals/settings',{openalex_api_key:k});toast(r.has_key?'Key saved.':'Key removed.');}catch(e){toast(e.message);}};
+async function loadLibJ(){
+  try{const lj=(await api('/api/journals/library')).journals;
+    $('#libJ').innerHTML=lj.length?lj.map(x=>`<span class="chip" data-n="${esc(x.name)}" title="${x.papers} of your papers">${esc(x.name)}</span>`).join(''):'Save papers to your library to see their journals here.';
+    $('#libJ').querySelectorAll('[data-n]').forEach(c=>c.onclick=()=>{$('#q').value=c.dataset.n;ST.q=c.dataset.n;runSearch();});}catch(_){$('#libJ').textContent='';}}
+/* --- start */
+(async()=>{
+  drawHead();
+  try{const f=(await api('/api/journals/fields')).fields;$('#fField').innerHTML+=f.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');}catch(_){}
+  try{ST.saved=(await api('/api/journals/saved')).journals;}catch(_){}
+  loadLibJ();
+  const p=new URLSearchParams(location.search);if(p.get('q')){$('#q').value=p.get('q');ST.q=p.get('q');}
+  const t=p.get('tab');if(t==='paper'||t==='saved')document.querySelector(`#tabs [data-t="${t}"]`).click();else runSearch();
+  if(p.get('id'))openDetail(p.get('id'));
+})();
+</script>
+</body>
+</html>

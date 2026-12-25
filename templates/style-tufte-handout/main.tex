@@ -1,0 +1,91 @@
+\documentclass[a4paper,justified,nols]{tufte-handout}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{keyresult}{enhanced, breakable, colback=ACC!6, colframe=ACC!70!black, boxrule=0pt, leftrule=2.5pt,
+  sharp corners, left=10pt, right=8pt, top=6pt, bottom=6pt, fontupper=\itshape}
+\colorlet{ACC}{orange!70!black}
+\colorlet{FIGC}{black}
+
+\hypersetup{colorlinks=true,allcolors=ACC!80!black}
+\usepackage{cleveref}
+\newcommand{\aside}[1]{\sidenote{#1}}
+
+\title{How tissues make patterns}
+\author{Your Name\\[2pt]\small Department, Institution}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+An embryo begins almost uniform and ends with stripes, spots and digits. Turing showed that two substances
+which react and diffuse can break that uniformity by themselves \citep{turing1952}.\aside{Turing called these
+substances \emph{morphogens}, makers of form.} Gierer and Meinhardt gave the idea its lasting form: an activator that
+acts nearby and an inhibitor that acts far away \citep{gierer1972}.
+
+\subsection{The question}
+Diffusion smooths things out, so how can it create a pattern? The answer lies in a competition: a small peak of
+activator grows on the spot, while the inhibitor it makes spreads and stops other peaks nearby.
+
+\begin{keyresult}
+A pattern can form only if the inhibitor spreads much faster than the activator, $D_h \gg D_a$.
+\end{keyresult}
+
+\section{Model}
+\label{sec:model}
+The activator $a$ makes more of itself and is held back by the inhibitor $h$,
+\begin{equation}
+  \frac{\partial a}{\partial t} = D_a \nabla^2 a + \rho\,\frac{a^2}{h} - \mu a,
+  \label{eq:model}
+\end{equation}
+while the inhibitor is made by the activator and decays,
+\begin{equation}
+  \frac{\partial h}{\partial t} = D_h \nabla^2 h + \rho\,a^2 - \nu h,
+\end{equation}
+so that the spacing of the peaks grows with the distances the two substances travel before they decay.
+Equation~\eqref{eq:model} is solved with the values of Table~\ref{tab:values}.
+
+\begin{figure}[htb]
+  \centering
+  \begin{tikzpicture}
+    \draw[FIGC!50, ->] (0,0) -- (5.2,0) node[right, FIGC] {\small position};
+    \draw[ACC, very thick] plot[domain=0:5, samples=90, smooth] (\x,{0.25+1.5*exp(-12*(\x-0.9)^2)+1.5*exp(-12*(\x-2.5)^2)+1.5*exp(-12*(\x-4.1)^2)});
+    \draw[FIGC!60, thick, dashed] plot[domain=0:5, samples=60, smooth] (\x,{0.8+0.2*cos(deg(2*pi*(\x-0.9)/1.6))});
+    \node[ACC, right] at (4.4,1.6) {\small $a$}; \node[FIGC, right] at (5,0.75) {\small $h$};
+  \end{tikzpicture}
+  \caption{Sharp peaks of activator (solid) sit on a broad, shallow profile of inhibitor (dashed).}
+  \label{fig:main}
+\end{figure}
+
+\section{Results}
+Figure~\ref{fig:main} sketches the steady state. The peaks are evenly spaced although nothing in the tissue
+marks their places: the spacing comes from the reaction and the spreading alone.
+
+\begin{table}[htb]
+  \centering
+  \caption{An example set of values (illustrative).}
+  \label{tab:values}
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Quantity & Value & Unit \\
+    \midrule
+    Activator diffusion $D_a$ & 0.1 & \si{\square\micro\metre\per\second} \\
+    Inhibitor diffusion $D_h$ & 10 & \si{\square\micro\metre\per\second} \\
+    Activator decay $\mu$ & $10^{-3}$ & \si{\per\second} \\
+    Inhibitor decay $\nu$ & $2\times10^{-3}$ & \si{\per\second} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Discussion}
+The same rule, activation nearby and inhibition far away, has been proposed for hair follicles, fish skin and
+shells. The next step is to learn which molecules play the two parts, and how growth and pattern work \emph{together}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

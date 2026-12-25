@@ -1,0 +1,70 @@
+\documentclass[11pt,a4paper,oneside,openany]{book}
+\usepackage[T1]{fontenc}
+\usepackage{ebgaramond}
+\usepackage[cmintegrals,cmbraces]{newtxmath}
+\usepackage{microtype}
+\usepackage[textwidth=13cm,top=3cm,bottom=3.2cm]{geometry}
+\usepackage{xcolor}
+\definecolor{paper}{HTML}{F6EFDF}   % page colour: try FDF6E3, EFE6D2, F4ECD8
+\definecolor{ink}{HTML}{3B2F2A}
+\definecolor{rubric}{HTML}{8C2F1B}  % the red of old printed books
+\pagecolor{paper}\color{ink}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{pgfornament}           % printer's ornaments: \pgfornament[width=..]{1..196}
+\usepackage{lettrine}              % drop caps
+\usepackage{GoudyIn}               % Goudy initials for the drop caps
+\renewcommand{\LettrineFontHook}{\color{rubric}\GoudyInfamily{}}
+\setlength{\DefaultNindent}{0.4em}
+\usepackage{epigraph}
+\setlength{\epigraphrule}{0pt}\setlength{\epigraphwidth}{0.6\textwidth}
+\renewcommand{\textflush}{flushright}\renewcommand{\epigraphsize}{\small\itshape}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]{\centering\color{ink}}
+  {\pgfornament[width=3.2cm,color=rubric]{88}\\[6pt]\scshape\large Chapter \thechapter}{6pt}{\Huge\scshape}
+  [\vspace{4pt}{\color{rubric}\pgfornament[width=5cm]{75}}]
+\titleformat{\section}{\centering\large\scshape\color{rubric}}{\thesection}{0.6em}{}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[C]{\small\scshape\leftmark}
+\fancyfoot[C]{\color{rubric}\pgfornament[width=0.6cm]{3}\enspace\thepage\enspace\pgfornament[width=0.6cm,symmetry=v]{3}}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\newcommand{\divider}{\par\medskip{\centering\color{rubric}\pgfornament[width=4cm]{87}\par}\medskip}
+\usepackage[numbers]{natbib}
+\usepackage[colorlinks,allcolors=rubric]{hyperref}
+
+\begin{document}
+\begin{titlepage}
+  \centering\vspace*{2cm}
+  {\color{rubric}\pgfornament[width=9cm]{84}}\\[1.2cm]
+  {\Huge\scshape How tissues make patterns}\\[0.5cm]
+  {\large\itshape On stripes, spots and the growth of form}\\[1.2cm]
+  {\color{rubric}\pgfornament[width=4cm]{41}}\\[1.2cm]
+  {\Large Your Name}\\[5cm]
+  {\scshape A thesis submitted for the degree of Doctor of Philosophy}\\[4pt]
+  Department, Institution \\ \the\year\\[1cm]
+  {\color{rubric}\pgfornament[width=9cm,symmetry=h]{84}}
+\end{titlepage}
+\tableofcontents
+\chapter{Introduction}
+\epigraph{There is grandeur in this view of life.}{Charles Darwin, \emph{On the Origin of Species}}
+\lettrine[lines=3]{A}{n embryo} begins almost uniform and ends with stripes, spots and digits. Turing showed that two
+substances which react and diffuse can break that uniformity by themselves \citep{turing1952}. Neither needs a plan of
+the finished form: each follows only what happens around it, and the pattern appears.
+\divider
+A small difference between neighbouring cells is enough to begin.
+\section{The question}
+\lettrine[lines=2]{D}{iffusion} smooths things out, so how can it create a pattern? The answer lies in a competition. A
+small peak of activator grows on the spot, while the inhibitor it makes spreads and stops other peaks nearby.
+\chapter{Model}
+\epigraph{Everything should be made as simple as possible, but not simpler.}{attributed to A.\ Einstein}
+\lettrine[lines=3]{T}{wo} substances are enough \citep{gierer1972}. The activator makes more of itself and is held back by
+the inhibitor, which spreads faster and reaches further:
+\begin{equation}
+  \frac{\partial a}{\partial t} = D_a \nabla^2 a + \rho\,\frac{a^2}{h} - \mu a.
+\end{equation}
+The distance between the peaks is set by how far the two substances travel before they decay.
+\divider
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

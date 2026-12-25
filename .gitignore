@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+/pdftext
+/mac/*.app
+.venv/
+*.log
+
+# promotional slides and the tools that make them (kept local)
+promo/
+
