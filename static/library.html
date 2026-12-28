@@ -136,7 +136,7 @@ body.dropping #pdfWrap .drop,body.dropping #list{border-color:var(--accent);back
 <main>
   <aside id="filters" class="panel glass"></aside>
   <section id="list" class="panel glass"><div id="lHead"></div>
-    <div class="tab-bar" id="lBar"><label class="lq" title="Every word must match. Years: 2013, 2010-2015, >2015. Exact words: &quot;action potential&quot;. Or name the field: author:marchetti year:2013"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input class="inp" id="q" type="search" placeholder="" aria-label="Search library" autocomplete="off" spellcheck="false"></label>
+    <div class="tab-bar" id="lBar"><label class="lq" title="Every word must match. Years: 2013, 2010-2015, >2015. Exact words: &quot;action potential&quot;. Or name the field: author:hodgkin year:1952"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input class="inp" id="q" type="search" placeholder="" aria-label="Search library" autocomplete="off" spellcheck="false"></label>
       <select class="inp" id="qIn" aria-label="Search in"><option value="any">Everything</option><option value="title">Title</option><option value="authors">Author</option><option value="year">Year</option><option value="venue">Journal</option><option value="notes">Notes and tags</option></select>
       <span class="ladd"><input class="inp" id="addRef" type="text" placeholder="Add by arXiv link or id, or DOI" aria-label="Add a paper"><button class="btn primary" id="addBtn">Add</button></span></div>
     <div id="items"></div></section>
@@ -195,7 +195,7 @@ function drawFilters(){
   $('#filters').querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{tagFilter=tagFilter===e.dataset.t?'':e.dataset.t;drawFilters();drawList();});
 }
 /* search: every word must be found, in any order; accents and capitals do not matter. A field can be picked in the menu
-   or named (author:marchetti year:2010-2015 "exact words"). Best matches first; the abstract counts least. */
+   or named (author:hodgkin year:1950-1955 "exact words"). Best matches first; the abstract counts least. */
 const fold=t=>[...String(t||'')].map(c=>c.normalize('NFKD')[0].toLowerCase()).join('');  // one letter stays one letter, so positions hold
 const Q_FIELD={title:'title',author:'authors',authors:'authors',by:'authors',year:'year',journal:'venue',venue:'venue',notes:'notes',note:'notes',tag:'notes',tags:'notes',doi:'id'};
 const Q_HINT={any:'Search title, author, year, journal, notes…',title:'Words in the title',authors:'Author, such as Hodgkin',year:'2013, 2010-2015, >2015 or <2000',venue:'Journal, such as Nature',notes:'Words in your notes and tags'};
