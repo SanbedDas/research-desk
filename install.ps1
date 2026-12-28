@@ -52,7 +52,7 @@ foreach ($d in @($App, (Join-Path $App 'static'), (Join-Path $App 'examples'), (
   New-Item -ItemType Directory -Force -Path $d | Out-Null
 }
 Get-ChildItem -Path $Src -Filter '*.py' -File | ForEach-Object { Copy-Item -Force $_.FullName $App }
-foreach ($f in @('config.default.json', 'seed.json', 'talks.json', 'fields.json')) {
+foreach ($f in @('config.default.json', 'seed.json', 'talks.json', 'fields.json', 'VERSION', 'LICENSE', '*.md', 'requirements*.txt')) {
   Copy-Item -Force (Join-Path $Src $f) $App
 }
 Copy-Item -Force (Join-Path $Src 'static\*') (Join-Path $App 'static')
@@ -66,8 +66,8 @@ Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $App 'templ
 Copy-Item -Recurse -Force (Join-Path $Src 'templates') (Join-Path $App 'templates')
 if (Test-Path (Join-Path $App 'relay')) { Remove-Item -Recurse -Force (Join-Path $App 'relay') }
 Copy-Item -Recurse -Force (Join-Path $Src 'relay') (Join-Path $App 'relay')
-Copy-Item -Force (Join-Path $Src 'COLLABORATION.md') $App
-Copy-Item -Force (Join-Path $Src 'ADDONS.md') $App
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $App 'mac')
+Copy-Item -Recurse -Force (Join-Path $Src 'mac') (Join-Path $App 'mac')
 $cfgPath = Join-Path $HomeDir 'config.json'
 if (-not (Test-Path $cfgPath)) { [IO.File]::WriteAllText($cfgPath, '{}') }
 
@@ -75,11 +75,11 @@ if (-not (Test-Path $cfgPath)) { [IO.File]::WriteAllText($cfgPath, '{}') }
 Write-Host '2/6  Setting up Python environment'
 if (-not (Test-Path $VPy)) { & $Python.exe @($Python.args + @('-m', 'venv', $Venv)) }
 & $VPy -m pip install --quiet --upgrade pip
-& $VPy -m pip install --quiet 'anthropic>=0.40' 'pypdf>=4' 'keyring>=24'
-# sharing projects with a code (COLLABORATION.md); optional: the rest works without it
-& $VPy -m pip install --quiet 'aiortc>=1.9' 'websockets>=13' 'spake2>=0.9' 'cryptography>=42'
-if ($LASTEXITCODE -ne 0) { Write-Host '  (Sharing with a code was not installed; everything else works. Run install.ps1 again later to add it.)' }
+& $VPy -m pip install --quiet -r (Join-Path $Src 'requirements.txt')
 if ($LASTEXITCODE -ne 0) { throw 'pip could not install the packages Research Desk needs.' }
+# sharing projects with a code (COLLABORATION.md); optional: the rest works without it
+& $VPy -m pip install --quiet -r (Join-Path $Src 'requirements-sharing.txt')
+if ($LASTEXITCODE -ne 0) { Write-Host '  (Sharing with a code was not installed; everything else works. Run install.ps1 again later to add it.)' }
 
 # ---------------------------------------------------------------- 3. optional API key (Windows Credential Manager)
 Write-Host '3/6  Anthropic API key (optional)'

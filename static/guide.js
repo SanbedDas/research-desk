@@ -219,6 +219,14 @@ not fit are hidden, and **Back to the starter topics** restores the ones Researc
 
 **Channels for your field** (top of Sources) adds a field's lecture channels and podcasts, and its topics if you tick
 that box: twelve fields are ready, and \`fields.json\` lists them. Any other channel can be added by its link.`},
+{id:'library-search',area:'Library',title:'Find a paper in your library',keywords:'search find filter author year title journal notes tags range',link:'/library?view=list',
+body:`Click the magnifier at the top of the Library, or press **/**. Type anything you remember: words of the title, an author, a year, the journal, your notes or tags. **Every word must match**, in any order, so \`hodgkin 1952\` finds that author in that year. Accents and capitals do not matter.
+
+- **Years:** \`1952\`, a range \`2010-2015\`, \`>2015\`, \`<2000\`, or a decade \`1950s\`.
+- **One field only:** pick it in the menu beside the box, or name it: \`author:turing\`, \`year:1952\`, \`journal:nature\`, \`title:clock\`, \`tag:review\`.
+- **Exact words:** put them in quotes: \`"theory of epidemics"\`.
+
+The best matches come first, and what matched is marked. Papers where only the abstract matches come last. In **Graph**, the matching papers stay bright and the rest fade.`},
 {id:'library-graph',area:'Library',title:'The Library\'s graph',keywords:'graph network citations connections authors tags',link:'/library?view=graph',
 body:`The Library's own graph shows your papers with more kinds of link than citations: shared authors, links in your notes, tags and followed peers (tick which). For citations alone, laid out in time, use the **[Knowledge graph](/graph)**. Search highlights matching papers; a paper you drag stays where you put it.`},
 {id:'citedby',area:'Library',title:'Who cites a paper',keywords:'cited by citations openalex hover',link:'/library',
@@ -379,6 +387,15 @@ thesis, report, slides, poster, cover letter, response to referees and CV.
 body:`**Save** lets you choose a folder for the PDF, the sources or both, or a \`.zip\`; you can keep that folder up to date
 after every compile.`},
 
+{id:'updates',area:'Settings',title:'Update Research Desk',keywords:'update upgrade new version latest features release look check go back downgrade rollback install',link:'/settings#updates',
+body:`**[Settings → Updates](/settings#updates)** → **Look for updates**. If there is a newer version you see what is new in it; **Update now** installs it. It takes a minute or two and the page reloads by itself.
+
+- The new version is **tried first** on this computer, with a copy of your database. If it does not start, nothing is changed.
+- Your papers, notes, projects and settings stay as they are.
+- **Go back** returns to the version you had before.
+- The desk looks once a day and shows a line in the sidebar when there is something new. It never installs by itself; the checkbox turns the daily look off.
+
+**Why:** new features and fixes arrive without a terminal, and a bad update cannot leave you without your desk.`},
 {id:'theme',area:'Settings',title:'Appearance: theme, accent colour and sidebar',keywords:'theme dark light mode motion animation background contours stars dots appearance colour color accent palette personalise customise sidebar fold collapse contrast settings',link:'/settings',
 body:`**Settings → Appearance** (the gear at the foot of the sidebar), or the ◐ menu in any page header:
 - **Theme**: **Light** (warm paper), **Dark** (for long reading) or **System**, which follows your computer and changes with it.

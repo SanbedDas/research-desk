@@ -27,9 +27,9 @@ document.addEventListener('click',e=>{
 /* ---- the sidebar: one pill marks the page you are on (it glides between pages, see view transitions in theme.css),
    another follows the pointer */
 function rail(){
-  const r=document.getElementById('rail');if(!r||r.querySelector('.r-on'))return;
+  const r=document.getElementById('rail');if(!r||r.querySelector('.rd-pill'))return;
   const mk=c=>{const i=document.createElement('i');i.className=c;i.setAttribute('aria-hidden','true');r.prepend(i);return i;};
-  const hov=mk('r-hov'),cur=mk('r-on');
+  const hov=mk('rd-pill-hov'),cur=mk('rd-pill');
   const put=(el,a)=>{el.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`;el.style.width=a.offsetWidth+'px';el.style.height=a.offsetHeight+'px';};
   const place=()=>{const a=r.querySelector('a.on');cur.hidden=!a||!a.offsetWidth;if(!cur.hidden)put(cur,a);};
   place();r.classList.add('r-live');

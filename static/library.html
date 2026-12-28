@@ -18,7 +18,11 @@ header h1{font:600 20px/1 var(--serif);margin:0;display:flex;align-items:center;
 .count{font-size:12.5px;color:var(--muted)}
 .inp{border:1px solid var(--line-2);background:var(--glass-3);border-radius:var(--r);padding:6px 10px;outline:none;font-size:13px;min-width:0}
 .inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
-#q{width:200px}#addRef{width:260px}
+.ladd{flex:1 1 230px;max-width:320px;display:flex;gap:6px;min-width:0}#addRef{flex:1;min-width:0}
+.lq{position:relative;flex:2 1 260px;min-width:0;display:flex}.lq svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.lq:focus-within svg{color:var(--accent-ink)}#q{flex:1;width:100%;padding-left:32px}#qIn{flex:none;width:auto}
+::highlight(rd-find){background-color:color-mix(in srgb,var(--accent) 32%,transparent)}
+.it .inabs{font-size:12px;color:var(--faint);margin-top:4px}
 .seg{display:inline-flex;padding:3px;border-radius:var(--r-lg);background:var(--glass-3);border:1px solid var(--line);gap:2px}
 .seg button{border:0;background:none;color:var(--muted);font-size:12.5px;padding:4px 12px;border-radius:var(--r);cursor:pointer}
 .seg button.on{background:var(--chip-2);color:var(--ink);box-shadow:0 0 0 1px var(--line-2) inset}
@@ -124,6 +128,7 @@ body.dropping #pdfWrap .drop,body.dropping #list{border-color:var(--accent);back
   <h1><span class="logo"></span>Library</h1>
   <span class="count" id="count" data-collapse="3"></span>
   <span class="grow"></span>
+  <button class="icon" id="findBtn" title="Search your library ( / )" aria-label="Search your library"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
   <div class="seg" id="view" data-collapse="3"><button data-v="list" class="on">List</button><button data-v="graph">Graph</button><button data-v="pdfs" title="PDFs on this computer: open any of them here">PDFs</button></div>
   <a class="btn" data-collapse="2" href="/api/library/bibtex" title="Save the whole library as BibTeX" onclick="event.preventDefault();saveAs('/api/library/bibtex','research-desk-library.bib','application/x-bibtex').catch(e=>toast(e.message))">BibTeX</a>
   <a class="navl" href="/desk">Desk</a><a class="navl" href="/talks">Talks</a><a class="navl" href="/feynman">Chat</a><a class="navl" href="/equations">Equations</a><a class="navl" href="/write">Write</a><a class="navl" href="/journals">Journals</a><a class="navl" href="/help" title="How to use Research Desk">Guide</a>
@@ -131,8 +136,9 @@ body.dropping #pdfWrap .drop,body.dropping #list{border-color:var(--accent);back
 <main>
   <aside id="filters" class="panel glass"></aside>
   <section id="list" class="panel glass"><div id="lHead"></div>
-    <div class="tab-bar" id="lBar"><input class="inp" id="q" type="search" placeholder="Search title, author, notes, tags" aria-label="Search library">
-      <input class="inp" id="addRef" type="text" placeholder="Add by arXiv link or id, or DOI" aria-label="Add a paper" style="flex:0 1 260px"><button class="btn primary" id="addBtn">Add</button></div>
+    <div class="tab-bar" id="lBar"><label class="lq" title="Every word must match. Years: 2013, 2010-2015, >2015. Exact words: &quot;action potential&quot;. Or name the field: author:marchetti year:2013"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input class="inp" id="q" type="search" placeholder="" aria-label="Search library" autocomplete="off" spellcheck="false"></label>
+      <select class="inp" id="qIn" aria-label="Search in"><option value="any">Everything</option><option value="title">Title</option><option value="authors">Author</option><option value="year">Year</option><option value="venue">Journal</option><option value="notes">Notes and tags</option></select>
+      <span class="ladd"><input class="inp" id="addRef" type="text" placeholder="Add by arXiv link or id, or DOI" aria-label="Add a paper"><button class="btn primary" id="addBtn">Add</button></span></div>
     <div id="items"></div></section>
   <section id="pdfWrap" class="panel glass" hidden aria-label="PDFs on this computer"></section>
   <section id="graphWrap" class="glass" hidden>
@@ -188,9 +194,52 @@ function drawFilters(){
   $('#filters').querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>{filter=e.dataset.f;tagFilter='';drawFilters();drawList();});
   $('#filters').querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{tagFilter=tagFilter===e.dataset.t?'':e.dataset.t;drawFilters();drawList();});
 }
-function matches(p){const q=$('#q').value.trim().toLowerCase();
-  return !q||[p.title,p.authors,p.notes,p.tags,p.venue,p.doi].some(x=>(x||'').toLowerCase().includes(q));}
-function shown(){return L.filter(p=>SHELF[filter](p)&&(!tagFilter||tagsOf(p).includes(tagFilter))&&matches(p));}
+/* search: every word must be found, in any order; accents and capitals do not matter. A field can be picked in the menu
+   or named (author:marchetti year:2010-2015 "exact words"). Best matches first; the abstract counts least. */
+const fold=t=>[...String(t||'')].map(c=>c.normalize('NFKD')[0].toLowerCase()).join('');  // one letter stays one letter, so positions hold
+const Q_FIELD={title:'title',author:'authors',authors:'authors',by:'authors',year:'year',journal:'venue',venue:'venue',notes:'notes',note:'notes',tag:'notes',tags:'notes',doi:'id'};
+const Q_HINT={any:'Search title, author, year, journal, notes…',title:'Words in the title',authors:'Author, such as Hodgkin',year:'2013, 2010-2015, >2015 or <2000',venue:'Journal, such as Nature',notes:'Words in your notes and tags'};
+function yearTest(t){let m;
+  if(m=t.match(/^(\d{4})[-–](\d{4})$/)){const a=Math.min(m[1],m[2]),b=Math.max(m[1],m[2]);return y=>y>=a&&y<=b;}
+  if(m=t.match(/^(?:>=?|since)(\d{4})$/)||t.match(/^(\d{4})[-–]$/)){const a=+m[1]+(/^>\d/.test(t)?1:0);return y=>y>=a;}
+  if(m=t.match(/^<(=?)(\d{4})$/)){const b=+m[2]-(m[1]?0:1);return y=>y>0&&y<=b;}
+  if(m=t.match(/^[-–](\d{4})$/))return y=>y>0&&y<=+m[1];
+  if(m=t.match(/^(\d{3})0s$/))return y=>Math.floor(y/10)===+m[1];
+  if(/^(1[5-9]|20)\d\d$/.test(t))return y=>y===+t;
+  return null;}
+let QK=null,QT=[];
+function terms(){const raw=$('#q').value,inn=$('#qIn').value,k=inn+'|'+raw;if(k===QK)return QT;QK=k;QT=[];
+  const s=raw.replace(/(\d{4})\s*(?:[-–]|\bto\b)\s*(\d{4})/g,'$1-$2').replace(/([<>]=?|\bsince)\s+(\d{4})/gi,'$1$2');
+  for(const m of s.matchAll(/(?:([a-z]+):\s*)?(?:"([^"]+)"|([^\s"]+))/gi)){
+    const f=m[1]&&Q_FIELD[m[1].toLowerCase()];let t=fold(m[2]||m[3]).trim();if(m[1]&&!f)t=fold(m[1])+':'+t;
+    if(!m[2]&&/^[a-z]+:$/.test(t)&&Q_FIELD[t.slice(0,-1)])continue;  // a field named, its word not typed yet
+    if(!m[2])t=t.replace(/^[,;.()]+|[,;.()]+$/g,'');if(!t)continue;
+    const field=f||inn;QT.push({t,field,yr:field==='any'||field==='year'?yearTest(t):null});}
+  return QT;}
+const isWord=c=>!!c&&/[\p{L}\p{N}]/u.test(c);
+function findIn(text,t,start){let i=-1;while((i=text.indexOf(t,i+1))>=0)if(!start||!isWord(text[i-1]))return i;return -1;}  // start: only at the beginning of a word
+function hay(p){return p._h||(p._h={title:fold(p.title),authors:fold(p.authors),venue:fold(p.venue),notes:fold(p.notes),tags:fold(p.tags),id:fold(p.id+' '+(p.doi||'')),abstract:fold(p.abstract),year:+String(p.year||'').slice(0,4)||0});}
+function scoreOf(p){const h=hay(p);let sum=0;p._abs=false;  // 0: no match
+  for(const {t,field,yr} of terms()){let s=0;const any=field==='any',on=(f,w)=>{if((any||field===f)&&findIn(h[f],t,true)>=0)s=Math.max(s,w);};
+    if(yr){if(yr(h.year))s=6;}else if((any||field==='year')&&/^\d{2,3}$/.test(t)&&String(h.year).startsWith(t))s=2;  // a year being typed
+    on('title',6);on('authors',6);on('venue',3);on('notes',3);
+    if((any||field==='notes')&&findIn(h.tags,t.replace(/^#/,''),true)>=0)s=Math.max(s,4);
+    if(!s&&t.length>2){if((any||field==='title')&&h.title.includes(t))s=2;else if((any||field==='venue')&&h.venue.includes(t))s=2;}
+    if(!s&&!yr&&(any?t.length>4:field==='id')&&h.id.includes(t))s=5;
+    if(!s&&any&&!yr&&t.length>2&&findIn(h.abstract,t,true)>=0){s=1;p._abs=true;}
+    if(!s)return 0;sum+=s;}
+  return sum||1;}
+const matches=p=>!terms().length||scoreOf(p)>0;
+function byBest(ps){if(!terms().length)return ps;const w=new Map(ps.map(p=>[p,scoreOf(p)]));return [...ps].sort((a,b)=>w.get(b)-w.get(a));}
+function authorsShown(p){const T=terms().filter(x=>!x.yr&&(x.field==='any'||x.field==='authors')),all=String(p.authors||'').split(/,| and /).map(x=>x.trim()).filter(Boolean);
+  const more=T.length?all.slice(4).filter(a=>T.some(x=>findIn(fold(a),x.t,true)>=0)):[];  // a match hidden behind "et al." is shown
+  return more.length?authorLinks(all.slice(0,4).concat(more.slice(0,6)).join(', '))+(all.length>4+more.length?' et al.':''):authorLinks(p.authors,4);}
+function markFound(){if(!window.Highlight||!CSS.highlights)return;CSS.highlights.delete('rd-find');const T=terms();if(!T.length)return;const R=[];
+  for(const el of $('#items').querySelectorAll('.t>span:first-child,.m,.nt,.tg')){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;
+    while(n=w.nextNode()){if(n.parentElement.closest('.katex'))continue;const x=fold(n.data);if(x.length!==n.data.length)continue;
+      for(const {t,yr} of T){let i=-1;while((i=x.indexOf(t,i+1))>=0){if(isWord(x[i-1])&&(yr||t.length<3||el.className==='m'))continue;const g=new Range();g.setStart(n,i);g.setEnd(n,i+t.length);R.push(g);if(R.length>3000)break;}}}}
+  CSS.highlights.set('rd-find',new Highlight(...R));}
+function shown(){return byBest(L.filter(p=>SHELF[filter](p)&&(!tagFilter||tagsOf(p).includes(tagFilter))&&matches(p)));}
 const SHELF_NOTE={all:['Everything','All you keep: saved, read, useful, added, and the papers of your own work.'],Core:['Core papers','The papers of your own work and profile.'],
   Useful:['Useful','Papers you marked Useful.'],Read:['Read','Papers you marked Read.'],Saved:['Saved','Papers you saved from the feed.'],Added:['Added by you','Papers you added by link, DOI or PDF.']};
 function drawList(){
@@ -198,15 +247,20 @@ function drawList(){
   $('#lHead').innerHTML=tabHead(esc(ttl),esc(note),`<span class="meta">${ps.length}${q?' matching “'+esc(q)+'”':''} of ${L.filter(SHELF[filter]).length}</span>`);
   $('#items').innerHTML=ps.map(p=>`<div class="it ${sel===p.id?'on':''}" data-id="${esc(p.id)}">
      <div class="t"><span data-cite="${esc(p.id)}">${esc(p.title)}</span><span class="kind">${why(p)}</span></div>
-     <div class="m">${authorLinks(p.authors,4)}${p.year?', '+esc(p.year):''}${p.venue?' · '+esc(p.venue):''} ${doiHTML(p.doi)}</div>
+     <div class="m">${authorsShown(p)}${p.year?', '+esc(p.year):''}${p.venue?' · '+esc(p.venue):''} ${doiHTML(p.doi)}</div>
      ${tagsOf(p).map(t=>`<span class="tg">#${esc(t)}</span>`).join('')}
-     ${p.notes?`<div class="nt">${esc(p.notes.replace(/\s+/g,' ').slice(0,160))}</div>`:''}</div>`).join('')||
-    `<div class="empty">${L.length?'Nothing matches.':'Your library is empty. Mark papers Read, Useful or Save on the desk, or add one by arXiv id or DOI above.'}</div>`;
+     ${p.notes?`<div class="nt">${esc(p.notes.replace(/\s+/g,' ').slice(0,160))}</div>`:''}${q&&p._abs?'<div class="inabs">Found in the abstract</div>':''}</div>`).join('')||
+    `<div class="empty">${L.length?(q?'No paper matches “'+esc(q)+'”'+((filter!=='all'||tagFilter)&&L.some(matches)?` here, but ${L.filter(matches).length} in Everything. <button class="btn" id="qAll">Show</button>`:'.'):'Nothing here yet.'):'Your library is empty. Mark papers Read, Useful or Save on the desk, or add one by arXiv id or DOI above.'}</div>`;
   $('#items').querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
   if(G)highlightSearch();
-  $('#items').querySelectorAll('.it .t').forEach(renderMath);
+  const qa=$('#qAll');if(qa)qa.onclick=()=>{filter='all';tagFilter='';drawFilters();drawList();};
+  $('#items').querySelectorAll('.it .t').forEach(renderMath);markFound();
 }
-$('#q').oninput=()=>{drawList();if(G)draw();};
+const search=()=>{drawList();$('#list').scrollTop=0;if(G)draw();};
+$('#q').oninput=search;$('#qIn').onchange=()=>{$('#q').placeholder=Q_HINT[$('#qIn').value];search();$('#q').focus();};$('#q').placeholder=Q_HINT.any;
+function openSearch(){if(view==='pdfs')document.querySelector('#view [data-v="list"]').click();$('#q').focus();$('#q').select();}
+$('#findBtn').onclick=openSearch;
+addEventListener('keydown',e=>{if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();openSearch();}});
 
 /* ------------------------------------------------ adding */
 $('#addBtn').onclick=async()=>{const v=$('#addRef').value.trim();if(!v)return;
@@ -454,8 +508,8 @@ async function loadGraph(keepView){
 document.querySelectorAll('[data-e]').forEach(c=>c.onchange=()=>loadGraph(true));
 $('#linkBtn').onclick=async()=>{await post('/api/library/link');toast('Looking up citations on OpenAlex. This takes about a second per paper.');setTimeout(()=>loadGraph(true),1500);};
 function neighbors(id){const s=new Set([id]);if(!G)return s;G.edges.forEach(l=>{if(l.source.id===id)s.add(l.target.id);if(l.target.id===id)s.add(l.source.id);});return s;}
-function searchHits(){const q=$('#q').value.trim().toLowerCase();if(!q||!G)return null;
-  return new Set(G.nodes.filter(n=>[n.title,n.authors,n.notes,n.tags].some(x=>(x||'').toLowerCase().includes(q))).map(n=>n.id));}
+function searchHits(){if(!terms().length||!G)return null;const h=new Set(L.filter(matches).map(p=>p.id)),q=fold($('#q').value.trim());
+  G.nodes.forEach(n=>{if(n.hub&&fold(n.title).includes(q))h.add(n.id);});return h;}
 function highlightSearch(){draw()}
 // graph colours for the current theme (the canvas cannot read CSS variables by itself)
 let EDGE,GC;
@@ -523,7 +577,8 @@ cv.addEventListener('mousemove',ev=>{const n=nodeAt(ev);const id=n?n.id:null;if(
 cv.addEventListener('mouseleave',()=>{hover=null;$('#tip').style.display='none';draw();});
 cv.addEventListener('click',ev=>{if(dragging)return;const n=nodeAt(ev);if(!n)return;
   if(n.hub){$('#q').value=n.hub==='tag'?n.title.slice(1):n.title;draw();return;}openDetail(n.id);});
-function fit(){if(!G||!G.nodes.length)return;const xs=G.nodes.map(n=>n.x),ys=G.nodes.map(n=>n.y);
+function fit(){if(!G||!G.nodes.length)return;if(!W)resize();if(!W)return;  // hidden behind the list: fitting to no width would zoom to 0
+  const xs=G.nodes.map(n=>n.x),ys=G.nodes.map(n=>n.y);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const k=Math.min(2.2,.85*Math.min(W/(x1-x0+80),H/(y1-y0+80)));
   d3.select(cv).transition().duration(500).call(zoom.transform,d3.zoomIdentity.translate(-k*(x0+x1)/2,-k*(y0+y1)/2).scale(k));}

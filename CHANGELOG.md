@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.64.0 (2026-12-25)
+
+**Added**
+- **Updates.** *Settings → Updates → Look for updates* finds the newest version, shows what is new in it, and **Update now** installs
+  it. The new version is checked and tried first, on a copy of your database; the old one is kept, and comes back by itself if the
+  new one does not start. *Go back* returns to it by hand. Your papers, notes and files are not touched.
+- The desk looks once a day and tells you when there is a new version (Settings → Updates turns this off). It never installs one
+  by itself. A line in the sidebar shows when an update is waiting.
+- `desk.py update` does the same from a terminal; `--check` only looks.
+- **Library search.** A magnifier at the top of the Library (or the / key) finds papers by title, author, year, journal, notes or tags.
+  Every word must match, in any order: `hodgkin 1952`. Years can be a range (`2010-2015`, `>2015`), and a menu limits the search to one
+  field. The best matches come first and what matched is marked.
+
+**Fixed**
+- The Knowledge graph page was blank since 0.63.0: the sidebar's moving highlight shared a class name with the graph's right panel, and
+  its styling pushed the graph off the screen.
+- The Library's Graph view could open blank: it was fitted to the window while still hidden behind the list, which set its zoom to 0.
+- An add-on that stopped answering is now shown as such; the desk no longer keeps starting second copies of it.
+- The installers now copy the version number, so Settings → About shows it on every installation.
+
 ## 0.63.0 (2026-12-24)
 
 **Added**

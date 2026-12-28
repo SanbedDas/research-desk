@@ -235,6 +235,7 @@ body.has-rail{padding-left:calc(var(--rail-w) + 14px)!important}
 #rail a:hover,#rail button:hover{background:var(--chip-2);color:var(--ink)}
 #rail a.on{background:var(--chip-2);color:var(--ink);font-weight:550}
 #rail a.on svg{color:var(--accent)}
+#rail a.r-upd,#rail a.r-upd svg{color:var(--accent-ink)}#rail a.r-upd{font-weight:550}
 :root[data-accent="prominent"] #rail a.on{background:var(--accent-soft);color:var(--accent-ink)}
 #rail a.on::before{content:"";position:absolute;left:-8px;top:7px;bottom:7px;width:2px;border-radius:2px;background:var(--accent)}
 #rail .r-logo{display:flex;align-items:center;gap:9px;padding:2px 9px 12px;margin-bottom:6px;font:600 15px var(--serif);color:var(--ink);letter-spacing:-.01em}
@@ -300,25 +301,25 @@ body.has-rail{padding-left:calc(var(--rail-w) + 14px)!important}
 :root{--spring:cubic-bezier(.2,.9,.3,1)}
 @supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,0.091,0.284,0.498,0.687,0.832,0.933,0.994,1.026,1.037,1.037,1.031,1.023,1.015,1.009,1.004,1.001,0.999,0.999,0.999,0.999,0.999,0.999,1,1)}}
 #backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.r-on,.r-hov{display:none}
+.rd-pill,.rd-pill-hov{display:none}
 /* pages: the new page fades in while the sidebar stays put and its pill glides to the new page (appearance.js skips
    this when motion is off) */
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.17s}
 :root[data-motion="on"]:not(.vt-theme) #rail{view-transition-name:rd-rail}
-:root[data-motion="on"]:not(.vt-theme) .r-on{view-transition-name:rd-rail-on}
+:root[data-motion="on"]:not(.vt-theme) .rd-pill{view-transition-name:rd-rail-on}
 ::view-transition-old(rd-rail),::view-transition-old(rd-rail-on){display:none}
 ::view-transition-new(rd-rail),::view-transition-new(rd-rail-on){animation:none}
 ::view-transition-group(rd-rail-on){animation-duration:.42s;animation-timing-function:var(--spring)}
 /* a change of theme: the new one opens in a circle over the old (motion.js) */
 .vt-theme::view-transition-old(root),.vt-theme::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @media (min-width:761px){
-  :root[data-motion="on"] .r-on:not([hidden]),:root[data-motion="on"] .r-hov{display:block;position:absolute;left:0;top:0;border-radius:var(--r);background:var(--chip-2);pointer-events:none}
-  :root[data-motion="on"] .r-on.live{transition:transform .42s var(--spring),width .16s,height .16s}
-  :root[data-motion="on"] .r-on::before{content:"";position:absolute;left:-8px;top:7px;bottom:7px;width:2px;border-radius:2px;background:var(--accent)}
-  :root[data-motion="on"][data-accent="prominent"] .r-on{background:color-mix(in srgb,var(--accent) 17%,transparent)}
-  :root[data-motion="on"] .r-hov{opacity:0;transition:transform .3s var(--spring),width .16s,height .16s,opacity .15s}
-  :root[data-motion="on"] .r-hov.show{opacity:.75}
+  :root[data-motion="on"] .rd-pill:not([hidden]),:root[data-motion="on"] .rd-pill-hov{display:block;position:absolute;left:0;top:0;border-radius:var(--r);background:var(--chip-2);pointer-events:none}
+  :root[data-motion="on"] .rd-pill.live{transition:transform .42s var(--spring),width .16s,height .16s}
+  :root[data-motion="on"] .rd-pill::before{content:"";position:absolute;left:-8px;top:7px;bottom:7px;width:2px;border-radius:2px;background:var(--accent)}
+  :root[data-motion="on"][data-accent="prominent"] .rd-pill{background:color-mix(in srgb,var(--accent) 17%,transparent)}
+  :root[data-motion="on"] .rd-pill-hov{opacity:0;transition:transform .3s var(--spring),width .16s,height .16s,opacity .15s}
+  :root[data-motion="on"] .rd-pill-hov.show{opacity:.75}
   :root[data-motion="on"] #rail.r-live>a:not(.r-logo),:root[data-motion="on"] #rail.r-live>button,:root[data-motion="on"] #rail.r-live .r-ao a{background:none!important}
   :root[data-motion="on"] #rail.r-live a.on::before{display:none}
 }

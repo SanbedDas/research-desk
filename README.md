@@ -214,8 +214,11 @@ powershell -ExecutionPolicy Bypass -File install.ps1    # Windows, in the cloned
 The installer sets up the app in `~/.research-desk`, starts its local server and opens the window. A first-run dialog
 asks about your field and current questions: **pick one of twelve fields** to fill in the arXiv and bioRxiv
 categories, example keywords and that field's lecture channels, then make the keywords your own (or load a fictional
-example researcher to look around). Nothing from anyone else's field is preloaded. Run the installer again at any
-time to update; your data is kept.
+example researcher to look around). Nothing from anyone else's field is preloaded. Your data stays when you update.
+
+**Updating:** *Settings → Updates → Look for updates*, then **Update now**. The new version is tried on your computer before it
+replaces the old one, and the old one comes back if anything goes wrong. (Versions before 0.64 update by running the installer
+again from a fresh copy of this repository: `git pull && ./install.sh`.)
 
 For the AI features, install [Feynman](https://github.com/companion-inc/feynman), the research agent the chat, reports,
 ranking runs on, and sign it in with an API key (see [Requirements](#requirements)). Without it the desk still works:
@@ -781,6 +784,8 @@ Desk folder, `~/.research-desk`, `~/.feynman`). The server refuses requests from
 - **OpenAlex**, as you type a peer's name or something to watch on the Radar: the typed text (from the third character).
 - **OpenAlex, Wikidata and Wikipedia**, when you use Journals: your search words, or for *For my paper* the words of
   the text you paste.
+- **GitHub**, once a day, for the list of Research Desk's releases (Settings → Updates turns this off), and for a new version when
+  you install one. Nothing about you or your desk is sent.
 - **Your shared folder or Git remote**, only for projects you share: the project's files and comments.
 - **Zotero**, only if you connect it: the Zotero app on this computer, or zotero.org with your own key.
 - **GitHub and CTAN mirrors**, when you install a LaTeX engine or Typst, or a document needs a package: the package

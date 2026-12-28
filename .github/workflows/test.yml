@@ -22,6 +22,8 @@ jobs:
         run: bash install.sh --ci
       - name: Smoke test
         run: python3 tests/smoke_test.py
+      - name: Updating itself (good and bad releases, with a stand-in for GitHub)
+        run: ~/.research-desk/venv/bin/python tests/check_update.py
       - name: Show logs on failure
         if: failure()
         run: cat ~/.research-desk/server.err ~/.research-desk/desk.log 2>/dev/null || true
@@ -45,6 +47,9 @@ jobs:
         run: powershell -ExecutionPolicy Bypass -File install.ps1 -CI
       - name: Smoke test
         run: python tests/smoke_test.py
+      - name: Updating itself (good and bad releases, with a stand-in for GitHub)
+        shell: powershell
+        run: '& "$env:USERPROFILE\.research-desk\venv\Scripts\python.exe" tests/check_update.py'
       - name: Show logs on failure
         if: failure()
         shell: powershell

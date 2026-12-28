@@ -92,6 +92,14 @@ section.set .why{color:var(--muted);font-size:12.5px;margin:6px 0 0}
 .about .name{font:var(--t-sec);margin:0}
 .about .ver{color:var(--muted);font-size:12.5px;margin-left:8px;font-family:inherit}
 .about .tag{font-family:var(--serif);font-size:19px;line-height:1.35;margin:10px 0 4px;color:var(--ink)}
+.upd .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.upd .top b{font:600 17px/1.3 var(--serif)}.upd .top .st{display:block;font:400 12.5px/1.5 var(--sans);color:var(--muted)}
+.upd .err{color:var(--danger,#b0432f);font-size:13px;margin:10px 0 0}
+.upd .bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:12px}.upd .bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.upd .new{margin-top:14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:4px 16px 10px;max-height:320px;overflow:auto;font-size:13.5px}
+.upd .new h4,.upd .new h3{font:600 15px/1.3 var(--serif);margin:12px 0 4px}.upd .new p{margin:6px 0}.upd .new ul{margin:4px 0;padding-left:18px}.upd .new li{margin:3px 0}
+.upd label{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:12px;color:var(--muted)}
+.upd .lnk{border:0;background:none;color:var(--accent-ink);cursor:pointer;font:inherit;font-size:13px;padding:0;margin-top:8px;text-decoration:underline;text-underline-offset:2px}
 .about .love{margin:0;color:var(--muted)}
 .about .love b{color:var(--ink);font-weight:600}
 .about .heart{color:#E0566B}
@@ -190,6 +198,11 @@ section.set .why{color:var(--muted);font-size:12.5px;margin:6px 0 0}
   </div>
 </section>
 
+<section class="set" aria-labelledby="hUpd" id="updates" hidden>
+  <div><h2 id="hUpd">Updates</h2><p class="why">New versions come from the project’s releases on GitHub. Each one is tried on this computer first, with a copy of your database, and only then takes the old one’s place. Your papers, notes and files are not touched.</p></div>
+  <div class="upd" id="updBox"></div>
+</section>
+
 <section class="set" aria-labelledby="hAbout">
   <div><h2 id="hAbout">About</h2></div>
   <div class="about">
@@ -244,7 +257,7 @@ function stDraw(d){const box=$('#stBox');
   $('#stNow').onclick=async()=>{const b=$('#stNow');b.disabled=true;b.textContent='Copying…';
     try{stDraw(await stCall('/api/storage/copy',{}));stToast('Copies written and the database backed up.');}catch(e){stToast(e.message);b.disabled=false;b.textContent='Copy and back up now';}};}
 /* Settings -> Add-ons (addons.py) */
-const AO_ST={running:['Running','ok'],outside:['Running (started outside the desk)','ok'],starting:['Starting…',''],stopped:['Not running','bad'],off:['Turned off','']};
+const AO_ST={running:['Running','ok'],outside:['Running (started outside the desk)','ok'],starting:['Starting…',''],stopped:['Not running','bad'],stuck:['Running, but not answering','bad'],off:['Turned off','']};
 async function aoDraw(){const box=$('#aoBox');let d;try{d=await stCall('/api/addons');}catch(e){box.innerHTML=`<p class="meta">${esc(e.message)}</p>`;return;}
   if(d.web){box.innerHTML='<p class="meta">Add-ons run only in the installed app, not in the browser version.</p>';return;}
   const A=d.addons||[];
@@ -335,6 +348,36 @@ function preview(el,m,p){const d=A.derive(p[m],m,p.strength);
       <div class="sel">Selected row: Threshold notes</div>
       <div class="chart" aria-hidden="true">${[30,45,38,60,52,75,68,90].map(h=>`<i style="height:${h}%"></i>`).join('')}</div></div>`;}
 
+/* Updates (updater.py) */
+const UPD=['Starting','Downloading','Checking','Installing what','Trying','Installing','Building','Restarting'];
+let updT=null,updWas='';
+function updDraw(u){const box=$('#updBox');if(u.web){$('#updates').hidden=true;return;}$('#updates').hidden=false;
+  const n=u.latest,when=u.checked?new Date(u.checked*1000).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'';
+  const mb=b=>b>1e6?Math.round(b/1e5)/10+' MB':Math.max(1,Math.round(b/1e3))+' KB';
+  updWas=updWas||u.version;
+  if(u.phase){let i=UPD.map(x=>u.phase.startsWith(x)).lastIndexOf(true);const pc=(u.phase.match(/(\d+)%/)||[])[1];
+    box.innerHTML=`<div class="top"><span><b>Updating${n?' to '+esc(n.version):''}</b><span class="st" role="status">${esc(u.phase)}… You can keep this page open; it reloads when the new version is up.</span></span></div>
+      <div class="bar"><i style="width:${Math.round((i+(pc?pc/100:.4))/UPD.length*100)}%"></i></div>`;
+    clearTimeout(updT);updT=setTimeout(updPoll,900);return;}
+  const last=u.last&&Date.now()/1000-u.last.at<86400*3&&(!u.last.ok||u.last.to===u.version)?(u.last.ok?`Updated from ${esc(u.last.from)}.`:`${esc(u.last.to)} did not start on this computer, so ${esc(u.last.from)} was put back. Nothing was lost.`):'';
+  const notes=t=>md(String(t||'').replace(/\r/g,'').replace(/\n[ \t]+(?=[^\s\-*])/g,' '));
+  box.innerHTML=`<div class="top"><span><b>${n?`Research Desk ${esc(n.version)} is available`:u.checked?'You have the latest version':`Version ${esc(u.version)}`}</b>
+      <span class="st">${n?`You have ${esc(u.version)} · ${mb(n.size)}`:`Version ${esc(u.version)}`}${when?` · looked ${esc(when)}`:' · not looked yet'}${last?'<br>'+last:''}</span></span><span class="grow"></span>
+      ${n&&!u.blocked?'<button class="btn primary" id="updGo">Update now</button>':''}<button class="btn" id="updLook">Look for updates</button></div>
+    ${u.error?`<p class="err" role="alert">${esc(u.error)}</p>`:''}${u.blocked?`<p class="meta">${esc(u.blocked)}</p>`:''}
+    ${n?`<div class="new" tabindex="0" aria-label="What is new">${n.notes.map(x=>`<h3>What is new in ${esc(x.version)}</h3>${notes(x.notes)}`).join('')}</div>`:''}
+    <label><input type="checkbox" id="updAuto" ${u.auto?'checked':''}> Look once a day and tell me. It never installs anything by itself.</label>
+    ${u.back&&!u.blocked?`<button class="lnk" id="updBack">Go back to ${esc(u.back)}</button>`:''}`;
+  $('#updLook').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Looking…';
+    try{const j=await stCall('/api/update/look',{});updDraw(j);toast(j.latest?`Version ${j.latest.version} is available.`:'You have the latest version.');codeCheck();}
+    catch(err){toast(err.message);b.disabled=false;b.textContent='Look for updates';}};
+  $('#updAuto').onchange=e=>stCall('/api/update/auto',{on:e.target.checked}).then(flash).catch(err=>toast(err.message));
+  const go=(id,url)=>{const b=$(id);if(b)b.onclick=async()=>{b.disabled=true;try{updDraw(await stCall(url,{}));}catch(err){toast(err.message);b.disabled=false;}};};
+  go('#updGo','/api/update/install');go('#updBack','/api/update/back');}
+async function updPoll(){try{const u=await stCall('/api/update');
+    if(updWas&&u.version!==updWas){location.hash='updates';location.reload();return;}updDraw(u);}
+  catch(e){clearTimeout(updT);updT=setTimeout(updPoll,1000);}}  // restarting: ask again
+updPoll().then(()=>{if(location.hash==='#updates')$('#updates').scrollIntoView();});
 $('#reset').onclick=()=>{set(Object.assign({},A.DEFAULTS));toast('Restored the Research Desk palette.');};
 function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2500)}
 addEventListener('rd-appearance',draw);

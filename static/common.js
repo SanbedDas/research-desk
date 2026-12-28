@@ -596,12 +596,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* An open page notices when Research Desk's code was updated and offers a reload (a page keeps running the code it loaded) */
 let CODE_V=null;
-async function codeCheck(){try{const v=(await (await fetch('/api/version',{cache:'no-store'})).json()).v;
+function updMark(v){const r=document.getElementById('rail');if(!r)return;let a=r.querySelector('.r-upd');  // a newer version was found: a line above Settings
+  if(!v){if(a)a.remove();return;}if(a)return;const s=r.querySelector('a[data-r="/settings"]');if(!s)return;
+  a=document.createElement('a');a.className='r-upd';a.href='/settings#updates';a.title='Research Desk '+v+' is available';
+  a.innerHTML=railIcon('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>')+'<span>Update to '+esc(v)+'</span>';s.before(a);}
+async function codeCheck(){try{const d=await (await fetch('/api/version',{cache:'no-store'})).json(),v=d.v;updMark(d.update);
   if(CODE_V===null){CODE_V=v;return;}
   if(v!==CODE_V&&!document.getElementById('updBar')){const b=document.createElement('div');b.id='updBar';
     b.innerHTML='Research Desk was updated. <button class="btn primary">Reload</button><button class="icon" aria-label="Later">&#10005;</button>';
     document.body.appendChild(b);b.querySelector('.btn').onclick=()=>location.reload();b.querySelector('.icon').onclick=()=>b.remove();}}catch(e){}}
-codeCheck();setInterval(codeCheck,120000);addEventListener('focus',codeCheck);
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',codeCheck):codeCheck();setInterval(codeCheck,120000);addEventListener('focus',codeCheck);
 
 /* Author names on papers: click one to follow or unfollow that person (Peers). authorLinks(authors, max) gives the
    names as buttons; the menu asks the desk whether the name is followed (any spelling of the same person). */

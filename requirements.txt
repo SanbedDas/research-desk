@@ -1,0 +1,4 @@
+# What the desk needs (install.sh, install.ps1 and updater.py install it into ~/.research-desk/venv)
+anthropic>=0.40
+pypdf>=4
+keyring>=24; sys_platform != "darwin"

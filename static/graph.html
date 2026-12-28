@@ -170,6 +170,7 @@ function start(keep){const ids=visible(),nodes=G.nodes.filter(n=>ids.has(n.id)),
     .force('x',T?(()=>{for(const n of nodes)if(n.fx==null){n.x=n.year?G.tx.f(n.year):G.tx.f(G.tx.y1)+60;n.vx=0;}}):d3.forceX().strength(.04))  // on the Timeline a paper stays in its year's column
     .force('y',d3.forceY().strength(T?.025:.04))
     .force('collide',d3.forceCollide(d=>radius(d)+3)).alphaDecay(.03).alpha(keep?.15:1).on('tick',draw).on('end',()=>{if(!G.fitted&&!G.touched){G.fitted=true;fit();}});  // never jump while you are working in it
+  if(T)sim.force('x')();  // in their columns from the start, so the first fit sees the real width
   G.vis={nodes,links};pinned();}
 function pinned(){const n=G.nodes.filter(n=>n.fx!=null).length;$('#unpinB').hidden=!n;$('#unpinB').textContent=`Release moved (${n})`;}
 function restart(){start();setTimeout(fit,700);}

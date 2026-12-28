@@ -77,6 +77,7 @@ import aimodels  # noqa: E402  (model calls with fallbacks for the AI helpers)
 import router as agentrouter  # noqa: E402  (which models may read your own PDFs: local ones unless you allowed online ones)
 import writer  # noqa: E402  (LaTeX projects, compiling, SyncTeX)
 import ars  # noqa: E402  (Academic Research Skills inside Feynman)
+import updater  # noqa: E402  (Settings -> Updates)
 import texengines  # noqa: E402  (pdfLaTeX / XeLaTeX / LuaLaTeX / Tectonic, TinyTeX)
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -115,6 +116,20 @@ def app_version():
 
 
 addons.setup(DATA_DIR, app_version(), log, storage)
+
+
+def busy_now():
+    """What would be cut short by a restart, or ''."""
+    if any(c.streaming for c in list(fychat.CHATS.values())):
+        return "A chat is still answering. Update when it has finished."
+    with closing(db()) as con:
+        r = con.execute("SELECT label, kind FROM jobs WHERE status IN ('queued','running')").fetchone()
+    if r:
+        return "“%s” is still running. Update when it has finished." % (r[0] or r[1])
+    lock = platforms.FileLock(LOCK_PATH)
+    free = lock.acquire()
+    lock.release() if free else lock.f.close()
+    return "" if free else "The feed is being refreshed. Update when it has finished."
 
 
 def load_config():
@@ -1375,6 +1390,8 @@ class Handler(BaseHTTPRequestHandler):
         if url.path not in static and re.fullmatch(r"/[a-z][a-z0-9-]{1,40}", url.path) and addons.by_path(url.path):
             with open(os.path.join(APP_DIR, "static", "addon.html"), "rb") as f:  # an add-on's page, in a frame
                 return self._send(200, f.read(), "text/html; charset=utf-8")
+        if url.path == "/api/update":  # Settings -> Updates (updater.py)
+            return self._send(200, {"web": True} if load_config().get("web") else updater.status())
         if url.path == "/api/addons":
             if load_config().get("web"):
                 return self._send(200, {"web": True, "addons": []})
@@ -1579,7 +1596,7 @@ class Handler(BaseHTTPRequestHandler):
                 schema = migrations.version(con)
             return self._send(200, {"v": "%s-%d" % (open(os.path.join(APP_DIR, "VERSION")).read().strip() if os.path.isfile(os.path.join(APP_DIR, "VERSION")) else "",
                                                      max(os.path.getmtime(os.path.join(st, f)) for f in os.listdir(st))),
-                                    "schema": schema})
+                                    "schema": schema, "update": "" if load_config().get("web") else (updater.latest() or {}).get("version", "")})
         if url.path.startswith("/note-files/"):
             try:
                 path = noteexport.image_path(DATA_DIR, url.path)
@@ -1766,6 +1783,14 @@ class Handler(BaseHTTPRequestHandler):
         parts = [urllib.parse.unquote(x) for x in urllib.parse.urlsplit(self.path).path.strip("/").split("/")]
         if parts[:2] in (["api", "library"], ["api", "paper"], ["api", "inbox"], ["api", "reader"], ["api", "mcp"]):
             threading.Timer(0.6, library.kick).start()  # a paper may have joined the library: its references, at once
+        if parts[:2] == ["api", "update"] and len(parts) == 3:
+            if load_config().get("web"):
+                return self._send(400, {"error": "The web version is always the latest."})
+            do = {"look": updater.look, "install": updater.install, "back": updater.go_back, "auto": lambda: updater.set_auto(body.get("on"))}.get(parts[2])
+            try:
+                return self._send(200, do()) if do else self._send(404, {"error": "not found"})
+            except (ValueError, OSError) as e:
+                return self._send(400, {"error": str(e)})
         if parts[:2] == ["api", "addons"] and len(parts) == 3:
             if load_config().get("web"):
                 return self._send(400, {"error": "Add-ons run only in the installed app."})
@@ -3317,6 +3342,8 @@ def serve():
                 raise
             log("database busy at start-up, waiting")
             time.sleep(5)
+    if os.environ.get("RESEARCH_DESK_TRIAL"):  # an update trying this version out: the pages and the database, no background work
+        return ThreadingHTTPServer(("127.0.0.1", cfg["port"]), Handler).serve_forever()
     # your folder (Settings -> Your files): the first time, Write projects, research folders and saved PDFs move into it;
     # then readable copies and the daily backup. In its own thread, so the pages answer even while macOS asks about Documents
     collab.start(db, DATA_DIR, load_config, lambda: Handler._who(load_config())["name"], log, notify)
@@ -3329,9 +3356,60 @@ def serve():
     addons.CTX["desk_port"] = cfg["port"]
     if not cfg.get("web"):
         threading.Thread(target=addons.supervise, daemon=True).start()  # add-ons: keep them running, run their jobs
+        threading.Thread(target=updater.daily, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", cfg["port"]), Handler)
+    threading.Thread(target=updater.came_up, daemon=True).start()
+    updater.CTX["server"] = srv
     log("serving on 127.0.0.1:%d" % cfg["port"])
     srv.serve_forever()
+    time.sleep(300)  # stopped by before_restart: the updater's thread ends this process when the next one is up
+
+
+def cli_update(check=False):
+    base = "http://127.0.0.1:%d" % load_config()["port"]
+
+    def call(path, post=False):
+        r = urllib.request.Request(base + path, b"{}" if post else None, {"X-Desk": "1", "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(r, timeout=60) as f:
+                return json.loads(f.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            sys.exit(json.loads(e.read().decode("utf-8")).get("error") or str(e))
+        except OSError:
+            return None
+    s = call("/api/update/look", True)
+    if s is None:
+        sys.exit("The desk is not running. Open Research Desk first.")
+    if not s["latest"]:
+        return print("Research Desk %s is the latest version." % s["version"])
+    want = s["latest"]["version"]
+    print("Research Desk %s is available (you have %s)." % (want, s["version"]))
+    if check:
+        return
+    call("/api/update/install", True)
+    shown, end = "", time.time() + 1200
+    while time.time() < end:
+        time.sleep(1)
+        s = call("/api/update")
+        if s and s["version"] == want:
+            return print("Updated to %s." % want)
+        if s and s["error"]:
+            sys.exit(s["error"])
+        if s and s["phase"].split(" ")[0] != shown:
+            shown = s["phase"].split(" ")[0]
+            print("  " + s["phase"])
+    sys.exit("The update is taking too long. See desk.log.")
+
+
+def before_restart():
+    addons.stop_all()
+    srv = updater.CTX.get("server")
+    if srv:
+        srv.shutdown()
+        srv.server_close()
+
+
+updater.setup(APP_DIR, DATA_DIR, DB_PATH, app_version(), log, notify, load_config, busy_now, before_restart)
 
 
 if __name__ == "__main__":
@@ -3355,7 +3433,10 @@ if __name__ == "__main__":
         with closing(db()) as con:
             print(json.dumps(talks.rescore(con, load_config())))
     elif cmd == "serve":
+        updater.boot()
         serve()
+    elif cmd == "update":  # the same as Settings -> Updates -> Update now, from a terminal; "update --check" only looks
+        cli_update("--check" in sys.argv)
     elif cmd == "open":  # what the Start-menu / applications-menu launcher runs
         open_app("--print" in sys.argv)
     elif cmd == "doctor":

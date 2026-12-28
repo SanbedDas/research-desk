@@ -9,3 +9,4 @@ __pycache__/
 # promotional slides and the tools that make them (kept local)
 promo/
 
+dist/

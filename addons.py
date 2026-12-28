@@ -11,6 +11,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -23,6 +24,7 @@ MAX_ZIP = 50 * 1024 * 1024
 LOCK = threading.RLock()
 PROCS = {}      # id -> Popen started by the desk
 FAILS = {}      # id -> [times it stopped on its own]
+STUCK = set()   # ids whose port is held by a program that does not answer
 CTX = {}        # data_dir, version, log, storage
 
 
@@ -129,6 +131,15 @@ def _up(m, timeout=1.5):
         return False
 
 
+def _taken(m):
+    """Does something hold the add-on's port? (Asked when it gives no answer: a second copy could not start.)"""
+    try:
+        with socket.create_connection(("127.0.0.1", m["port"]), timeout=0.8):
+            return True
+    except OSError:
+        return False
+
+
 def _cmd(m, args):
     return [sys.executable, os.path.join(code_root(), m["id"], m["entry"])] + list(args)
 
@@ -158,7 +169,14 @@ def start(aid):
         if p and p.poll() is None:
             return True
         if _up(m, 0.8):
+            STUCK.discard(aid)
             return True  # already running, started some other way
+        if _taken(m):
+            if aid not in STUCK:
+                STUCK.add(aid)
+                CTX["log"]("add-on %s: a program is on port %d but does not answer; not starting a second one" % (aid, m["port"]))
+            return False
+        STUCK.discard(aid)
         kw = {"creationflags": 0x08000000} if os.name == "nt" else {}  # no console window on Windows
         PROCS[aid] = subprocess.Popen(_cmd(m, m["args"]), cwd=os.path.join(code_root(), aid), env=_env(m),
                                       stdout=_logf(aid), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **kw)
@@ -216,7 +234,7 @@ def status(m):
     if _up(m, 0.8):
         pid = _state().get("pids", {}).get(m["id"])
         return "running" if pid and _ours(pid) else "outside"  # "outside": running, but not started by the desk
-    return "stopped"
+    return "stuck" if _taken(m) else "stopped"
 
 
 def _due(job, last, now):

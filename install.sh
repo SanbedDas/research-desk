@@ -28,7 +28,8 @@ fi
 echo "1/6  Copying app to $APP"
 mkdir -p "$APP/static" "$APP/examples" "$APP/assets" "$HOME_DIR"
 cp "$SRC"/*.py \
-   "$SRC"/config.default.json "$SRC"/seed.json "$SRC"/talks.json "$SRC"/fields.json "$APP/"
+   "$SRC"/config.default.json "$SRC"/seed.json "$SRC"/talks.json "$SRC"/fields.json \
+   "$SRC"/VERSION "$SRC"/*.md "$SRC"/LICENSE "$SRC"/requirements*.txt "$APP/"
 cp "$SRC"/static/*.html "$SRC"/static/*.js "$SRC"/static/*.css "$SRC"/static/*.png "$APP/static/"
 rm -f "$APP/mentor.py" "$APP/static/mentor.html" "$APP/posters.py" "$APP/static/poster.html" "$APP/providers.py"  # removed in 0.6 / 0.9 / 0.11
 rm -f "$APP/agentflows.py" "$APP/paperdraft.py" "$APP/crate.py" "$APP/runtime.py" "$APP/tools.py" "$APP/studio.py" "$APP/memory.py" "$APP/runlog.py" "$APP/evidence.py" "$APP/compare.py" "$APP/gaps.py" "$APP/static/agent.html"  # removed in 0.56
@@ -36,18 +37,17 @@ cp "$SRC"/examples/*.json "$APP/examples/"
 rm -rf "$APP/skills" && cp -R "$SRC/skills" "$APP/skills"
 cp "$SRC"/assets/* "$APP/assets/"
 rm -rf "$APP/templates" && cp -R "$SRC"/templates "$APP/templates"
-rm -rf "$APP/relay" && cp -R "$SRC"/relay "$APP/relay" && cp "$SRC"/COLLABORATION.md "$SRC"/ADDONS.md "$APP/"  # sharing with a code; add-ons
+rm -rf "$APP/relay" && cp -R "$SRC"/relay "$APP/relay"  # sharing with a code
+rm -rf "$APP/mac" && cp -R "$SRC"/mac "$APP/mac"  # updater.py sees from it whether the window changed
 rm -f "$APP/pdftext"  # replaced by pypdf
 [ -f "$HOME_DIR/config.json" ] || echo '{}' > "$HOME_DIR/config.json"
 
 echo "2/6  Setting up Python environment"
 [ -d "$VENV" ] || python3 -m venv "$VENV"
 "$VENV/bin/pip" install --quiet --upgrade pip
-PKGS=("anthropic>=0.40" "pypdf>=4")
-[ "$OS" = Linux ] && PKGS+=("keyring>=24")
-"$VENV/bin/pip" install --quiet "${PKGS[@]}"
+"$VENV/bin/pip" install --quiet -r "$SRC/requirements.txt"
 # sharing projects with a code (COLLABORATION.md); optional: the rest works without it
-"$VENV/bin/pip" install --quiet "aiortc>=1.9" "websockets>=13" "spake2>=0.9" "cryptography>=42" \
+"$VENV/bin/pip" install --quiet -r "$SRC/requirements-sharing.txt" \
   || echo "  (Sharing with a code was not installed; everything else works. Run install.sh again later to add it.)"
 
 echo "3/6  Anthropic API key (optional)"
@@ -171,58 +171,12 @@ if [ "$OS" = Darwin ]; then
   APPDIR="$HOME/Applications/Research Desk.app"
   mkdir -p "$HOME/Applications"
   osascript -e 'quit app "Research Desk"' >/dev/null 2>&1 || true
-  rm -rf "$APPDIR"
   if xcrun --find swiftc >/dev/null 2>&1; then
     # A native window (WebKit) around the local server: its own Dock icon, menus and shortcuts, no browser.
-    mkdir -p "$APPDIR/Contents/MacOS" "$APPDIR/Contents/Resources"
-    xcrun swiftc -O -swift-version 5 "$SRC/mac/ResearchDesk.swift" -o "$APPDIR/Contents/MacOS/Research Desk"
-    TMPI="$(mktemp -d)"
-    mkdir -p "$TMPI/AppIcon.iconset"
-    for s in 16 32 128 256 512; do
-      sips -z $s $s "$SRC/assets/icon.png" --out "$TMPI/AppIcon.iconset/icon_${s}x${s}.png" >/dev/null
-      sips -z $((s*2)) $((s*2)) "$SRC/assets/icon.png" --out "$TMPI/AppIcon.iconset/icon_${s}x${s}@2x.png" >/dev/null
-    done
-    iconutil -c icns "$TMPI/AppIcon.iconset" -o "$APPDIR/Contents/Resources/AppIcon.icns"
-    rm -rf "$TMPI"
-    cat > "$APPDIR/Contents/Info.plist" << PL
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
-  <key>CFBundleName</key><string>Research Desk</string>
-  <key>CFBundleDisplayName</key><string>Research Desk</string>
-  <key>CFBundleIdentifier</key><string>com.researchdesk.app</string>
-  <key>CFBundleExecutable</key><string>Research Desk</string>
-  <key>CFBundleIconFile</key><string>AppIcon</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>$(cat "$SRC/VERSION" 2>/dev/null || echo 1.0)</string>
-  <key>CFBundleVersion</key><string>1</string>
-  <key>LSMinimumSystemVersion</key><string>12.0</string>
-  <key>LSApplicationCategoryType</key><string>public.app-category.education</string>
-  <key>NSHighResolutionCapable</key><true/>
-  <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
-  <key>RDURL</key><string>http://127.0.0.1:$PORT</string>
-  <key>CFBundleDocumentTypes</key><array><dict>
-    <key>CFBundleTypeName</key><string>PDF document</string>
-    <key>CFBundleTypeRole</key><string>Viewer</string>
-    <key>LSHandlerRank</key><string>Alternate</string>
-    <key>LSItemContentTypes</key><array><string>com.adobe.pdf</string></array>
-  </dict></array>
-</dict></plist>
-PL
-    codesign --force --deep -s - "$APPDIR" >/dev/null 2>&1 || true
-    # Notifications in Research Desk's name and icon: a small AppleScript applet next to the data (an osascript
-    # notification would show Script Editor's icon; see mac/notifier.applescript)
-    NOTIFIER="$HOME_DIR/Research Desk Notifier.app"
-    rm -rf "$NOTIFIER"
-    if osacompile -o "$NOTIFIER" "$SRC/mac/notifier.applescript" >/dev/null 2>&1; then
-      cp "$APPDIR/Contents/Resources/AppIcon.icns" "$NOTIFIER/Contents/Resources/applet.icns"
-      /usr/libexec/PlistBuddy -c "Set :CFBundleName Research Desk" -c "Add :CFBundleDisplayName string Research Desk" \
-        -c "Add :CFBundleIdentifier string com.researchdesk.notifier" -c "Add :LSUIElement bool true" \
-        "$NOTIFIER/Contents/Info.plist" >/dev/null 2>&1 || true
-      codesign --force --deep -s - "$NOTIFIER" >/dev/null 2>&1 || true
-    fi
+    bash "$SRC/mac/build-app.sh" "$SRC" "$HOME_DIR" "$PORT"
   else
     echo "     Swift tools not found (xcode-select --install), so the app opens in your browser instead."
+    rm -rf "$APPDIR"
     osacompile -o "$APPDIR" -e "open location \"http://127.0.0.1:$PORT\""
   fi
   if [ "$CI" = 0 ]; then

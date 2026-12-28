@@ -43,6 +43,8 @@ header h1{font:600 20px/1 var(--serif);margin:0;display:flex;align-items:center;
   for(let i=0;i<15;i++){await new Promise(r=>setTimeout(r,1000));
     const b=((await (await fetch('/api/addons')).json()).addons||[]).find(x=>x.id===a.id);
     if(b&&(b.status==='running'||b.status==='outside')){$('off').hidden=true;return show();}}
+  const b=((await (await fetch('/api/addons')).json()).addons||[]).find(x=>x.id===a.id);
+  if(b&&b.status==='stuck'){$('offT').textContent=a.name+' is running but does not answer';$('offM').textContent=`Something holds its port (${a.port}). Quit ${a.name} or restart your computer; the desk then starts it again.`;return;}
   $('offT').textContent=a.name+' did not start';$('offM').textContent='Its log is in Settings → Add-ons.';})();
 </script>
 </body>
